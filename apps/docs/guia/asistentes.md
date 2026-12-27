@@ -1,6 +1,6 @@
 # Asistentes conectados
 
-Puedes pedirle a tu asistente de IA (Claude, ChatGPT u otro) que trabaje con Comprobify por ti: «¿cuánto vendí este mes?», «¿quién me debe más de 30 días?», «factura a María López dos mesas a $150». El plan de la empresa debe incluir **Asistentes IA**.
+Puedes pedirle a tu asistente de IA (Claude, ChatGPT u otro) que trabaje con Comprobify por ti: «¿cuánto vendí este mes?», «¿quién me debe más de 30 días?», «factura a María López dos mesas a $150». El plan de la empresa debe incluir **Conexión con IA**.
 
 ## Conectar
 
@@ -25,7 +25,7 @@ El asistente sigue conectado mientras lo uses: solo te pedirá iniciar sesión o
 
 En tu **Cuenta**, **Asistentes conectados** lista los asistentes que conectaste, cada uno con su empresa y lo que puede hacer. **Desconectar** lo detiene en su siguiente pedido; para usarlo otra vez, conéctalo de nuevo desde el asistente.
 
-El propietario y los administradores ven los asistentes de todos los miembros en **Integraciones → Asistentes de IA**, y pueden desconectar cualquiera.
+El propietario y los administradores ven los asistentes de todos los miembros en **Integraciones → Conexión con IA**, y pueden desconectar cualquiera.
 
 ## Qué ve el proveedor del asistente
 

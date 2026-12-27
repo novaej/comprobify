@@ -53,6 +53,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The **Asistentes IA** module is now **Conexión con IA** (AI connection): the company connects its own assistant, such as Claude or ChatGPT; Comprobify provides none. Migration 0092 renames it where the super admin hadn't; the docs site and the app's texts follow. "Asistentes conectados" in the account keeps its name.
 - The legal texts, still drafts, describe the integrations without "cuando estén disponibles": what they say depends on the company's plan including them or the company using them.
 
 ### Fixed

@@ -1,8 +1,8 @@
-# Asistentes de IA (MCP)
+# Conexión con IA (MCP)
 
 Claude, ChatGPT y otros asistentes de IA pueden trabajar con Comprobify por medio de [MCP](https://modelcontextprotocol.io), el protocolo con el que un asistente usa herramientas de otro servicio. Consultan comprobantes, clientes, productos, cifras, cuentas por cobrar y existencias, y, si lo permites, emiten, anulan, registran cobros y ajustan existencias, siempre con una vista previa que confirmas antes.
 
-Está incluido en el módulo **Asistentes IA** del plan de la empresa.
+Está incluido en el módulo **Conexión con IA** del plan de la empresa.
 
 ## Conectar un asistente
 
@@ -21,7 +21,7 @@ Agrégala en tu asistente como un conector o servidor MCP remoto. Por ejemplo:
 El asistente abre una ventana de Comprobify donde:
 
 1. **Inicias sesión** con tu cuenta (y tu segundo factor, si lo tienes).
-2. **Eliges la empresa** con la que trabajará: una por conexión. Las copias de pruebas aparecen como _Ambiente de pruebas_. Solo se ofrecen las empresas con Asistentes IA en su plan.
+2. **Eliges la empresa** con la que trabajará: una por conexión. Las copias de pruebas aparecen como _Ambiente de pruebas_. Solo se ofrecen las empresas con Conexión con IA en su plan.
 3. **Autorizas** lo que podrá hacer: **Consultar**, o **Consultar y realizar operaciones** (si el plan lo permite).
 
 El asistente actúa **como tú**, con tus permisos y tus puntos de emisión: nunca puede hacer más que tú en la aplicación. Para conectarlo a otra empresa, conéctalo otra vez.
@@ -62,9 +62,9 @@ Cada vista previa sirve una sola vez y vence a los 10 minutos ([`CONFIRMATION_US
 ## Desconectar
 
 - Cada persona ve y desconecta sus asistentes en **Cuenta → Asistentes conectados**.
-- El propietario y los administradores ven los de todos los miembros en **Integraciones → Asistentes de IA**, y pueden desconectar cualquiera.
+- El propietario y los administradores ven los de todos los miembros en **Integraciones → Conexión con IA**, y pueden desconectar cualquiera.
 
-Desconectar lo detiene en su siguiente pedido. También se detiene si dejas de ser miembro de la empresa o si el plan deja de incluir Asistentes IA.
+Desconectar lo detiene en su siguiente pedido. También se detiene si dejas de ser miembro de la empresa o si el plan deja de incluir la Conexión con IA.
 
 ## Qué recibe el proveedor del asistente
 

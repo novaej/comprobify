@@ -4127,7 +4127,7 @@
           "description": "Conecta tu tienda o tu sistema: emite comprobantes y consulta clientes y productos con la API, y recibe un aviso cuando el SRI autoriza cada uno."
         },
         "assistants": {
-          "title": "Asistentes de IA",
+          "title": "Conexión con IA",
           "description": "Pregúntale a Claude o ChatGPT cuánto vendiste o quién te debe, y pídele emitir una factura: te muestra lo que hará y lo hace solo si lo apruebas."
         }
       }
@@ -4608,7 +4608,7 @@
       "body": "{assistant} quiere trabajar con Comprobify por ti. Elige la empresa con la que trabajará: podrá ver y hacer en ella lo que tú puedes, nada más.",
       "company": "Empresa",
       "test": "{name} · Ambiente de pruebas",
-      "none": "Ninguna de tus empresas tiene Asistentes IA en su plan. El dueño de la empresa puede agregarlo en Plan y pagos.",
+      "none": "Ninguna de tus empresas tiene Conexión con IA en su plan. El dueño de la empresa puede agregarla en Plan y pagos.",
       "continue": "Continuar",
       "continuing": "Continuando…"
     },
@@ -4637,7 +4637,7 @@
       "body": "Esta autorización venció o no es válida. Vuelve a conectar Comprobify desde tu asistente."
     },
     "errors": {
-      "FEATURE_NOT_ENABLED": "El plan de esta empresa no incluye Asistentes IA.",
+      "FEATURE_NOT_ENABLED": "El plan de esta empresa no incluye la Conexión con IA.",
       "NOT_A_MEMBER": "Ya no eres miembro de esta empresa.",
       "ASSISTANT_NOT_FOUND": "Este asistente ya no está registrado. Vuelve a conectar desde tu asistente.",
       "SESSION_EXPIRED": "Tu sesión terminó. Vuelve a conectar desde tu asistente.",
@@ -4647,7 +4647,7 @@
   "assistants": {
     "mineTitle": "Asistentes conectados",
     "mineDescription": "Los asistentes de IA (Claude, ChatGPT y otros) que autorizaste a trabajar como tú. Cada uno, en una empresa. Desconectarlo lo detiene en su siguiente pedido.",
-    "companyTitle": "Asistentes de IA",
+    "companyTitle": "Conexión con IA",
     "companyDescription": "Los asistentes que los miembros conectaron a esta empresa. Cada uno actúa como quien lo conectó, con sus permisos. Desconectarlo lo detiene en su siguiente pedido.",
     "table": {
       "assistant": "Asistente",
