@@ -7,16 +7,21 @@ import {
   fixedClock,
   goLive,
   listAuditEvents,
+  getAgreementTemplate,
+  listAgreementTemplates,
   personalize,
-  publishAgreements,
+  publicAgreement,
+  publishAgreementTemplate,
   resolveActor,
+  syncAgreementDrafts,
   type ActorContext,
   type CreatedOrganization,
+  type PlatformActor,
 } from '@comprobify/core';
 import { testRuc } from '@comprobify/core/testing';
-import { schema, type Database } from '@comprobify/db';
+import { agreementTemplateStatusTriggerBody, schema, type Database } from '@comprobify/db';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { appDatabase, asOwner, ownerDatabase } from './helpers';
+import { appDatabase, asOwner, ownerDatabase, superAdmin } from './helpers';
 
 const parties = {
   operator: {
@@ -34,6 +39,7 @@ describe('legal agreements', () => {
   let org: CreatedOrganization;
   let ruc: string;
   let ownerCtx: ActorContext;
+  let operator: PlatformActor;
 
   beforeAll(async () => {
     db = appDatabase();
@@ -52,19 +58,48 @@ describe('legal agreements', () => {
       issuePointCode: '001',
     });
     ownerCtx = await resolveActor(db, { userId: owner!.id, tenantId: org.twinTenantId, clock });
+    operator = await superAdmin(db);
   });
 
   afterAll(() => db.close());
 
-  it('publishes the three texts, which the app role can only read', async () => {
+  it('shows companies the published texts only, which never change again', async () => {
     const status = await agreementStatus(ownerCtx, db);
     expect(status.map((row) => row.type).sort()).toEqual(['DPA', 'PRIVACY', 'TERMS']);
     expect(status.every((row) => !row.accepted)).toBe(true);
+    // Outside system context nothing is written; inside it, a published version is frozen.
     await expect(
-      db.withSystem('test: write a template', ({ executeSql }) =>
+      db.withTenant({ tenantId: org.realTenantId }, ({ executeSql }) =>
         executeSql(`UPDATE agreement_templates SET content_markdown = 'x'`),
       ),
     ).rejects.toMatchObject({ code: '42501' });
+    await expect(
+      db.withSystem('test: rewrite a published text', ({ executeSql }) =>
+        executeSql(
+          `UPDATE agreement_templates SET content_markdown = 'x' WHERE status = 'PUBLISHED'`,
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '23514' });
+    const { rows } = await db.withSystem('test: read the trigger', ({ executeSql }) =>
+      executeSql(
+        `SELECT prosrc FROM pg_proc WHERE proname = 'app_agreement_template_status_check'`,
+      ),
+    );
+    expect((rows[0] as { prosrc: string }).prosrc).toContain(agreementTemplateStatusTriggerBody());
+  });
+
+  it('keeps the repo text as a draft nobody sees until the super admin publishes it', async () => {
+    const owner = ownerDatabase();
+    // The repo's texts are published by the setup: nothing to draft.
+    await expect(syncAgreementDrafts(owner)).resolves.toEqual([]);
+    await owner.close();
+    const published = await publicAgreement(db, 'PRIVACY', parties);
+    expect(published?.markdown).toContain('Operadora Prueba');
+    expect((await listAgreementTemplates(operator, db)).every((row) => !row.draft)).toBe(true);
+    await expect(publishAgreementTemplate(operator, db, 'PRIVACY')).rejects.toMatchObject({
+      code: 'AGREEMENT_NO_DRAFT',
+    });
+    await expect(publishAgreementTemplate(ownerCtx as never, db, 'PRIVACY')).rejects.toThrow();
   });
 
   it('personalizes every placeholder, and refuses an unknown one', () => {
@@ -149,21 +184,44 @@ describe('legal agreements', () => {
     });
   });
 
-  it('asks again when a new version is published', async () => {
+  it('asks again once a new version is published, and not while it is a draft', async () => {
+    const before = (await agreementStatus(ownerCtx, db)).find((row) => row.type === 'TERMS')!;
     await asOwner(async (owner) => {
+      await owner.query(`SELECT set_config('app.rls_system', 'on', false)`);
       await owner.query(
         `INSERT INTO agreement_templates (document_type, version, content_markdown, content_hash)
          SELECT 'TERMS', max(version) + 1, 'Nuevos términos para {{cliente.razonSocial}}', 'test-' || gen_random_uuid()
          FROM agreement_templates WHERE document_type = 'TERMS'`,
       );
     });
-    const terms = (await agreementStatus(ownerCtx, db)).find((row) => row.type === 'TERMS');
-    expect(terms).toMatchObject({ accepted: false });
-    expect(terms!.version).toBeGreaterThan(1);
+    // A draft: companies still see the version they accepted, and can't accept the draft.
+    expect((await agreementStatus(ownerCtx, db)).find((row) => row.type === 'TERMS')).toMatchObject(
+      { version: before.version, accepted: true },
+    );
+    const detail = await getAgreementTemplate(operator, db, 'TERMS');
+    expect(detail.draft?.version).toBe(before.version + 1);
+    expect(detail.draftMarkdown).toContain('Nuevos términos');
+    await expect(
+      db.withSystem('test: accept a draft', ({ executeSql }) =>
+        executeSql(
+          `INSERT INTO agreement_acceptances (tenant_id, template_id, document_type, version, content_markdown, content_hash, accepted_by)
+           SELECT $1, id, document_type, version, 'x', 'x', $2 FROM agreement_templates
+           WHERE document_type = 'TERMS' AND status = 'DRAFT'`,
+          [org.realTenantId, ownerCtx.userId],
+        ),
+      ),
+    ).rejects.toMatchObject({ code: '23514' });
 
-    // Put the repo's text back as the latest, as the migrate step would.
+    await expect(publishAgreementTemplate(operator, db, 'TERMS')).resolves.toEqual({
+      version: before.version + 1,
+    });
+    const terms = (await agreementStatus(ownerCtx, db)).find((row) => row.type === 'TERMS');
+    expect(terms).toMatchObject({ version: before.version + 1, accepted: false });
+
+    // Put the repo's text back as the latest, as the migrate step and the super admin would.
     const owner = ownerDatabase();
-    await expect(publishAgreements(owner)).resolves.toEqual(['TERMS']);
+    await expect(syncAgreementDrafts(owner)).resolves.toEqual(['TERMS']);
     await owner.close();
+    await publishAgreementTemplate(operator, db, 'TERMS');
   });
 });

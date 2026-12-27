@@ -4,7 +4,7 @@ import { assertSuperAdmin } from '../identity';
 import type { PlatformActor } from '../kernel';
 
 // The platform's own log (FR-ADM-1, ADR-011): what the super admins changed that reaches every
-// company: plans, modules, prices, the IVA, the email texts and failed jobs put back. Read in
+// company: plans, modules, prices, the IVA, the email texts, the legal texts and failed jobs put back. Read in
 // system context; the table is never updated.
 export const ACTIVITY_PAGE_SIZE = 25;
 
@@ -15,6 +15,7 @@ export const ACTIVITY_GROUPS = [
   'price',
   'iva',
   'email_template',
+  'agreement',
   'job',
   'document',
 ] as const;

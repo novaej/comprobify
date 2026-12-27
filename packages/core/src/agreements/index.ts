@@ -1,6 +1,15 @@
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
-import { AGREEMENT_TYPES, desc, eq, schema, type Database, type Tx } from '@comprobify/db';
+import {
+  and,
+  AGREEMENT_TYPES,
+  desc,
+  eq,
+  schema,
+  sql,
+  type Database,
+  type Tx,
+} from '@comprobify/db';
 import { auditActor, recordAudit } from '../audit';
 import { DomainError, requirePermission, type ActorContext } from '../kernel';
 
@@ -15,50 +24,65 @@ const FILES: Record<AgreementType, string> = {
 
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 
-// The migrate step: a text edited in the repo becomes the next version, so every
-// company is asked to accept it again (FR-ONB-8). Same text, nothing published.
-export async function publishAgreements(db: Database): Promise<AgreementType[]> {
-  const published: AgreementType[] = [];
-  await db.withSystem('publish legal texts from the repository', async ({ db: tx }) => {
+export async function repoAgreementText(type: AgreementType): Promise<string> {
+  return readFile(new URL(`./texts/${FILES[type]}`, import.meta.url), 'utf8');
+}
+
+// The migrate step (ADR-076): each text in the repo is the draft of its next version, written in
+// place as the repo changes. Nothing reaches a company or the public site until the super admin
+// publishes it; a text the same as the published version leaves no draft behind it.
+export async function syncAgreementDrafts(db: Database): Promise<AgreementType[]> {
+  const changed: AgreementType[] = [];
+  await db.withSystem('sync the legal texts from the repository', async ({ db: tx }) => {
     const { agreementTemplates } = schema;
     for (const type of AGREEMENT_TYPES) {
-      const content = await readFile(new URL(`./texts/${FILES[type]}`, import.meta.url), 'utf8');
-      const [current] = await tx
+      const content = await repoAgreementText(type);
+      const contentHash = hash(content);
+      const rows = await tx
         .select()
         .from(agreementTemplates)
         .where(eq(agreementTemplates.documentType, type))
-        .orderBy(desc(agreementTemplates.version))
-        .limit(1);
-      if (current?.contentHash === hash(content)) continue;
-      await tx.insert(agreementTemplates).values({
-        documentType: type,
-        version: (current?.version ?? 0) + 1,
-        contentMarkdown: content,
-        contentHash: hash(content),
-      });
-      published.push(type);
+        .orderBy(desc(agreementTemplates.version));
+      const draft = rows.find((row) => row.status === 'DRAFT');
+      const published = rows.find((row) => row.status === 'PUBLISHED');
+      if (draft) {
+        if (draft.contentHash === contentHash) continue;
+        await tx
+          .update(agreementTemplates)
+          .set({ contentMarkdown: content, contentHash, updatedAt: sql`now()` })
+          .where(eq(agreementTemplates.id, draft.id));
+      } else {
+        if (published?.contentHash === contentHash) continue;
+        await tx.insert(agreementTemplates).values({
+          documentType: type,
+          version: (published?.version ?? 0) + 1,
+          contentMarkdown: content,
+          contentHash,
+        });
+      }
+      changed.push(type);
     }
   });
-  return published;
+  return changed;
 }
 
 export type AgreementParties = {
   operator: { name: string; ruc: string; address: string; supportEmail: string };
 };
 
-// Every placeholder must be filled: a copy with a stray {{...}} is never shown or stored.
+// Every placeholder must be filled: a copy with a stray {{...}} is never shown or stored. With no
+// client, as on the public pages, a text that names one throws.
 export function personalize(
   markdown: string,
   parties: AgreementParties,
-  client: { legalName: string; ruc: string },
+  client: { legalName: string; ruc: string } | null,
 ): string {
   const values: Record<string, string> = {
     'operador.nombre': parties.operator.name,
     'operador.ruc': parties.operator.ruc,
     'operador.domicilio': parties.operator.address,
     'soporte.email': parties.operator.supportEmail,
-    'cliente.razonSocial': client.legalName,
-    'cliente.ruc': client.ruc,
+    ...(client && { 'cliente.razonSocial': client.legalName, 'cliente.ruc': client.ruc }),
   };
   return markdown.replace(/\{\{([a-zA-Z.]+)\}\}/g, (_, key: string) => {
     const value = values[key];
@@ -86,9 +110,14 @@ async function companyOf(db: Database, ctx: ActorContext): Promise<Company> {
   });
 }
 
+// The latest published version of each text; drafts are the super admin's alone (ADR-076).
 async function currentTemplates(tx: Tx['db']) {
   const { agreementTemplates } = schema;
-  const rows = await tx.select().from(agreementTemplates).orderBy(desc(agreementTemplates.version));
+  const rows = await tx
+    .select()
+    .from(agreementTemplates)
+    .where(eq(agreementTemplates.status, 'PUBLISHED'))
+    .orderBy(desc(agreementTemplates.version));
   return AGREEMENT_TYPES.map((type) => rows.find((row) => row.documentType === type)).filter(
     (row): row is NonNullable<typeof row> => Boolean(row),
   );
@@ -141,6 +170,37 @@ export async function companyAgreement(
   });
 }
 
+// The texts anyone may read, on the public site: the current version, with only the operator's
+// details filled in. The DPA names the company, so it is read in the app only.
+export const PUBLIC_AGREEMENTS = ['PRIVACY', 'TERMS'] as const satisfies readonly AgreementType[];
+export type PublicAgreementType = (typeof PUBLIC_AGREEMENTS)[number];
+
+export async function publicAgreement(
+  db: Database,
+  type: PublicAgreementType,
+  parties: AgreementParties,
+): Promise<{ markdown: string; version: number; publishedAt: Date } | null> {
+  const [template] = await db.withSystem('public legal page', ({ db: tx }) =>
+    tx
+      .select()
+      .from(schema.agreementTemplates)
+      .where(
+        and(
+          eq(schema.agreementTemplates.documentType, type),
+          eq(schema.agreementTemplates.status, 'PUBLISHED'),
+        ),
+      )
+      .orderBy(desc(schema.agreementTemplates.version))
+      .limit(1),
+  );
+  if (!template?.publishedAt) return null;
+  return {
+    markdown: personalize(template.contentMarkdown, parties, null),
+    version: template.version,
+    publishedAt: template.publishedAt,
+  };
+}
+
 // FR-ONB-8: one acceptance covers the three texts, each recorded as its own row with
 // the exact copy, who accepted it and from where. Owner only: it binds the company.
 export async function acceptAgreements(
@@ -153,8 +213,8 @@ export async function acceptAgreements(
   const company = await companyOf(db, ctx);
   await db.withSystem('record acceptance of the legal texts', async ({ db: tx }) => {
     const templates = await currentTemplates(tx);
-    if (templates.length === 0)
-      throw new DomainError('NO_AGREEMENTS', 'No legal texts are published');
+    if (templates.length < AGREEMENT_TYPES.length)
+      throw new DomainError('NO_AGREEMENTS', 'Not every legal text is published');
     const versions: string[] = [];
     for (const template of templates) {
       const content = personalize(template.contentMarkdown, parties, company);
@@ -186,9 +246,11 @@ export async function acceptAgreements(
   });
 }
 
-// For go-live: has the company accepted every current version?
+// For go-live: has the company accepted every current version? Until all three are published
+// there is nothing complete to accept, so nobody has.
 export async function agreementsAccepted(tx: Tx['db'], realTenantId: string): Promise<boolean> {
   const templates = await currentTemplates(tx);
+  if (templates.length < AGREEMENT_TYPES.length) return false;
   const accepted = await tx
     .select({ templateId: schema.agreementAcceptances.templateId })
     .from(schema.agreementAcceptances)

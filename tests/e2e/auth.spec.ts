@@ -22,6 +22,7 @@ import {
 import { createTestP12, testRuc } from '@comprobify/core/testing';
 import { createDatabase } from '@comprobify/db';
 import { Client } from 'pg';
+import { draftPrivacyChange, publishLegalTexts } from './legal';
 import { look } from './look';
 
 // The worker isn't needed: the link is read from the queued email.send job.
@@ -2111,6 +2112,9 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     const agreements = process.env.E2E_AGREEMENTS === 'true';
     const reminder = page.getByText('Acepta los documentos legales');
     if (agreements) {
+      // ADR-076: published, as the super admin would; then the owner is reminded on the next page.
+      await publishLegalTexts();
+      await page.reload();
       await expect(reminder).toBeVisible();
       await page.getByRole('link', { name: 'Revisar y aceptar' }).click();
       const list = page.getByRole('table', { name: 'Documentos legales' });
@@ -2877,5 +2881,36 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     // The account page offers it too, now that there is a company.
     await page.goto('/es/account');
     await expect(page.getByRole('link', { name: 'Nueva empresa' })).toBeVisible();
+  });
+
+  // Last: a new version asks every company to accept again.
+  test('publishes a new version of a legal text from the platform area (FR-ONB-8, ADR-076)', async ({
+    page,
+  }) => {
+    await draftPrivacyChange();
+    await signIn(page, email, newPassword);
+    await page.getByLabel('Código', { exact: true }).fill(await totp());
+    await page.getByRole('button', { name: 'Verificar' }).click();
+    await expect(page).toHaveURL(/\/es\/dashboard$/);
+    await page.goto('/es/admin/legal');
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Documentos legales');
+    const row = page.getByRole('row', { name: /Política de Privacidad/ });
+    const ready = row.getByText(/Versión (\d+) lista para publicar/);
+    await expect(ready).toBeVisible();
+    const version = (await ready.textContent())!.match(/\d+/)![0];
+    await look(page, 'admin-legal');
+    await row.getByRole('link', { name: 'Política de Privacidad' }).click();
+    await expect(page.getByText('Cambio de prueba.')).toBeVisible();
+    await look(page, 'admin-legal-document');
+    await page.getByRole('button', { name: `Publicar la versión ${version}` }).click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: `Publicar la versión ${version}` })
+      .click();
+    await expect(page.getByText('Documento publicado.')).toBeVisible();
+    await expect(page.getByText(`Publicada: versión ${version}`)).toBeVisible();
+    // The owner is asked to accept it.
+    await page.goto('/es/dashboard');
+    await expect(page.getByText('Acepta los documentos legales')).toBeVisible();
   });
 });

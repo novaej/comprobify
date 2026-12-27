@@ -779,6 +779,12 @@
       "document": "Documento",
       "version": "Versión",
       "status": "Estado"
+    },
+    "publicVersion": "Versión {version}, publicada el {date}.",
+    "spanishOnly": "Este texto está en español, la versión que rige.",
+    "publicDescription": {
+      "PRIVACY": "Cómo Comprobify trata los datos personales: qué datos, para qué, con quién se comparten, cuánto tiempo se guardan y cómo ejercer tus derechos.",
+      "TERMS": "Los términos que rigen el uso de Comprobify: el servicio, los planes y pagos, las integraciones y las responsabilidades de cada parte."
     }
   },
   "legalError": {
@@ -1173,7 +1179,9 @@
     "EMAIL_TEMPLATE_PLACEHOLDER_MISSING": "Al texto le falta un campo obligatorio de este correo.",
     "EMAIL_TEMPLATE_NO_DRAFT": "No hay un borrador.",
     "EMAIL_TEMPLATE_UNCHANGED": "El borrador es igual a la versión en uso.",
-    "JOB_NOT_FAILED": "Solo se puede reintentar un trabajo que falló."
+    "JOB_NOT_FAILED": "Solo se puede reintentar un trabajo que falló.",
+    "AGREEMENT_NO_DRAFT": "No hay un borrador para publicar.",
+    "AGREEMENT_UNCHANGED": "El borrador es igual a la versión publicada."
   },
   "pageTitles": {
     "login": "Iniciar sesión",
@@ -1248,7 +1256,9 @@
     "integrations": "Integraciones",
     "webhook": "Webhook",
     "assistantCompany": "Conectar un asistente",
-    "assistantConsent": "Autorizar un asistente"
+    "assistantConsent": "Autorizar un asistente",
+    "adminLegal": "Documentos legales",
+    "adminLegalDocument": "Documento legal"
   },
   "adminNav": {
     "title": "Administración",
@@ -1271,7 +1281,8 @@
     "notifications": "Avisos",
     "jobs": "Trabajos",
     "activity": "Registro",
-    "exchanges": "Respuestas del SRI"
+    "exchanges": "Respuestas del SRI",
+    "legal": "Documentos legales"
   },
   "catalog": {
     "plansTitle": "Planes",
@@ -3916,7 +3927,7 @@
   },
   "adminActivity": {
     "title": "Registro de administración",
-    "description": "Lo que los administradores cambiaron y que llega a todas las empresas: planes, módulos, precios, el IVA, los textos de los correos y los trabajos reintentados. No se modifica.",
+    "description": "Lo que los administradores cambiaron y que llega a todas las empresas: planes, módulos, precios, el IVA, los textos de los correos, los documentos legales y los trabajos reintentados. No se modifica.",
     "filter": "Filtrar por tipo",
     "all": "Todo",
     "groups": {
@@ -3926,7 +3937,8 @@
       "iva": "IVA",
       "email_template": "Correos",
       "job": "Trabajos",
-      "document": "Soporte"
+      "document": "Soporte",
+      "agreement": "Documentos legales"
     },
     "table": {
       "when": "Cuándo",
@@ -3962,7 +3974,8 @@
       "email_template_published": "Publicó un correo",
       "email_template_discarded": "Descartó el borrador de un correo",
       "email_template_test_sent": "Envió una prueba de un correo",
-      "document_exchanges_viewed": "Consultó las respuestas del SRI de un comprobante"
+      "document_exchanges_viewed": "Consultó las respuestas del SRI de un comprobante",
+      "agreement_published": "Publicó un documento legal"
     }
   },
   "adminExchanges": {
@@ -4249,7 +4262,10 @@
         "help": "Ayuda"
       },
       "tagline": "Facturación electrónica autorizada directamente con el SRI, y la gestión de tu negocio en el mismo lugar.",
-      "email": "Escríbenos"
+      "email": "Escríbenos",
+      "legal": "Legal",
+      "privacy": "Privacidad",
+      "terms": "Términos"
     }
   },
   "pricing": {
@@ -4662,5 +4678,30 @@
     "SESSION_EXPIRED": "Tu sesión terminó. Vuelve a iniciar sesión.",
     "FORBIDDEN": "No tienes permiso para hacer esto.",
     "UNKNOWN": "No se pudo desconectar. Vuelve a intentarlo."
+  },
+  "adminLegal": {
+    "title": "Documentos legales",
+    "description": "Los términos, la política de privacidad y el acuerdo de procesamiento de datos. El texto del repositorio es el borrador; al publicarlo pasa a ser la versión que aceptan las empresas y la que muestra el sitio público.",
+    "table": {
+      "document": "Documento",
+      "published": "Publicada",
+      "draft": "Borrador"
+    },
+    "none": "Sin publicar",
+    "version": "Versión {version}",
+    "publishedOn": "Versión {version}, publicada el {date} por {name}",
+    "publishedOnNoName": "Versión {version}, publicada el {date}",
+    "draftReady": "Versión {version} lista para publicar",
+    "noDraft": "Igual a la publicada",
+    "open": "Ver {document}",
+    "draftTitle": "Borrador: versión {version}",
+    "draftUpdated": "Actualizado desde el repositorio el {date}.",
+    "publishedTitle": "Publicada: versión {version}",
+    "noDraftText": "El texto del repositorio es el mismo que el publicado: no hay nada que publicar.",
+    "placeholders": "Los campos entre llaves, como {example}, se llenan con los datos del operador y, en el acuerdo, con los de la empresa.",
+    "publish": "Publicar la versión {version}",
+    "publishTitle": "¿Publicar la versión {version}?",
+    "publishDescription": "Será la versión que aceptan las empresas y la que muestra el sitio público. Una versión publicada no cambia; un cambio posterior será la siguiente.",
+    "published": "Documento publicado."
   }
 }

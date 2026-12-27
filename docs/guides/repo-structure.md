@@ -113,7 +113,7 @@ ESLint enforces it (`eslint.config.mjs`): core can't import Next.js or React, no
 
 ### `apps/worker`: the background process
 
-**Holds:** the worker's entry point (registers core's job handlers and starts the schedules), the migrate step (runs before each release: migrations, queues, the plan catalogue, the legal texts, the email templates), and small operator scripts (`super-admin`, `test-certificate`, `run-job`).
+**Holds:** the worker's entry point (registers core's job handlers and starts the schedules), the migrate step (runs before each release: migrations, queues, the plan catalogue, the legal texts' drafts, the email templates), and small operator scripts (`super-admin`, `test-certificate`, `run-job`).
 
 **Why a separate process:** sending to SRI, retrying, nightly checks and emails must not wait on a person's request, and must survive a restart. A job is queued in the same transaction as the change that needs it, so a change that doesn't commit leaves no job behind (ADR-005).
 

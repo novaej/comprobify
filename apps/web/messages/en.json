@@ -779,6 +779,12 @@
       "document": "Document",
       "version": "Version",
       "status": "Status"
+    },
+    "publicVersion": "Version {version}, published {date}.",
+    "spanishOnly": "This text is in Spanish, the version that governs.",
+    "publicDescription": {
+      "PRIVACY": "How Comprobify handles personal data: which data, what for, who it is shared with, how long it is kept and how to exercise your rights.",
+      "TERMS": "The terms that govern the use of Comprobify: the service, plans and payments, integrations and each party's responsibilities."
     }
   },
   "legalError": {
@@ -1173,7 +1179,9 @@
     "EMAIL_TEMPLATE_PLACEHOLDER_MISSING": "The text lacks a required field of this email.",
     "EMAIL_TEMPLATE_NO_DRAFT": "There is no draft.",
     "EMAIL_TEMPLATE_UNCHANGED": "The draft is the same as the version in use.",
-    "JOB_NOT_FAILED": "Only a job that failed can be retried."
+    "JOB_NOT_FAILED": "Only a job that failed can be retried.",
+    "AGREEMENT_NO_DRAFT": "There is no draft to publish.",
+    "AGREEMENT_UNCHANGED": "The draft is the same as the published version."
   },
   "pageTitles": {
     "login": "Sign in",
@@ -1248,7 +1256,9 @@
     "integrations": "Integrations",
     "webhook": "Webhook",
     "assistantCompany": "Connect an assistant",
-    "assistantConsent": "Authorize an assistant"
+    "assistantConsent": "Authorize an assistant",
+    "adminLegal": "Legal documents",
+    "adminLegalDocument": "Legal document"
   },
   "adminNav": {
     "title": "Administration",
@@ -1271,7 +1281,8 @@
     "notifications": "Notices",
     "jobs": "Jobs",
     "activity": "Log",
-    "exchanges": "SRI answers"
+    "exchanges": "SRI answers",
+    "legal": "Legal documents"
   },
   "catalog": {
     "plansTitle": "Plans",
@@ -3916,7 +3927,7 @@
   },
   "adminActivity": {
     "title": "Admin log",
-    "description": "What the administrators changed that reaches every company: plans, modules, prices, the IVA, the email texts and retried jobs. It is never edited.",
+    "description": "What the administrators changed that reaches every company: plans, modules, prices, the IVA, the email texts, the legal documents and retried jobs. It is never edited.",
     "filter": "Filter by type",
     "all": "All",
     "groups": {
@@ -3926,7 +3937,8 @@
       "iva": "IVA",
       "email_template": "Emails",
       "job": "Jobs",
-      "document": "Support"
+      "document": "Support",
+      "agreement": "Legal documents"
     },
     "table": {
       "when": "When",
@@ -3962,7 +3974,8 @@
       "email_template_published": "Published an email",
       "email_template_discarded": "Discarded an email draft",
       "email_template_test_sent": "Sent an email test",
-      "document_exchanges_viewed": "Looked up the SRI answers of a document"
+      "document_exchanges_viewed": "Looked up the SRI answers of a document",
+      "agreement_published": "Published a legal document"
     }
   },
   "adminExchanges": {
@@ -4249,7 +4262,10 @@
         "help": "Help"
       },
       "tagline": "Electronic invoicing authorized directly with the SRI, and your business management in the same place.",
-      "email": "Write to us"
+      "email": "Write to us",
+      "legal": "Legal",
+      "privacy": "Privacy",
+      "terms": "Terms"
     }
   },
   "pricing": {
@@ -4662,5 +4678,30 @@
     "SESSION_EXPIRED": "Your session has ended. Sign in again.",
     "FORBIDDEN": "You don't have permission to do this.",
     "UNKNOWN": "It couldn't be disconnected. Try again."
+  },
+  "adminLegal": {
+    "title": "Legal documents",
+    "description": "The terms, the privacy policy and the data processing agreement. The text in the repository is the draft; publishing makes it the version companies accept and the public site shows.",
+    "table": {
+      "document": "Document",
+      "published": "Published",
+      "draft": "Draft"
+    },
+    "none": "Not published",
+    "version": "Version {version}",
+    "publishedOn": "Version {version}, published {date} by {name}",
+    "publishedOnNoName": "Version {version}, published {date}",
+    "draftReady": "Version {version} ready to publish",
+    "noDraft": "Same as published",
+    "open": "View {document}",
+    "draftTitle": "Draft: version {version}",
+    "draftUpdated": "Updated from the repository on {date}.",
+    "publishedTitle": "Published: version {version}",
+    "noDraftText": "The text in the repository is the same as the published one: there is nothing to publish.",
+    "placeholders": "Fields in braces, such as {example}, are filled with the operator's details and, in the agreement, the company's.",
+    "publish": "Publish version {version}",
+    "publishTitle": "Publish version {version}?",
+    "publishDescription": "It becomes the version companies accept and the public site shows. A published version never changes; a later change becomes the next one.",
+    "published": "Document published."
   }
 }

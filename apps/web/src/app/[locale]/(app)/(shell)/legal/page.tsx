@@ -1,4 +1,4 @@
-import { agreementStatus } from '@comprobify/core';
+import { AGREEMENT_TYPES, agreementStatus } from '@comprobify/core';
 import { FileText } from 'lucide-react';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { EmptyState } from '@/components/empty-state';
@@ -31,8 +31,10 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
   const { actor } = await loadShell(locale);
   const { db, agreementParties } = await getRuntime();
   const t = await getTranslations('legal');
+  // Until the super admin publishes all three, there is nothing complete to accept (ADR-076).
+  const status = agreementParties ? await agreementStatus(actor, db) : [];
 
-  if (!agreementParties) {
+  if (!agreementParties || status.length < AGREEMENT_TYPES.length) {
     return (
       <div className="max-w-3xl">
         <PageHeader title={t('title')} />
@@ -47,7 +49,6 @@ export default async function LegalPage({ params }: { params: Promise<{ locale: 
     );
   }
 
-  const status = await agreementStatus(actor, db);
   const pending = status.some((row) => !row.accepted);
   const when = new Intl.DateTimeFormat(locale === 'en' ? 'en' : 'es-EC', {
     dateStyle: 'medium',

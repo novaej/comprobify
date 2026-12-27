@@ -33,7 +33,7 @@ Add the name to `LOG_EVENTS` with its levels and when it is written, and a row h
 | `prices.seeded` | `info` | The migrate step gave placeholder prices to what had none. |
 | `plans.defaulted` | `info` | The migrate step put companies without a plan on Gratis. |
 | `email_templates.seeded` | `info` | The migrate step stored email templates that were missing. |
-| `agreements.published` | `info` | The migrate step published a changed legal text. |
+| `agreements.drafted` | `info` | The migrate step wrote a changed legal text as the draft of its next version, for the super admin to publish (ADR-076). |
 | `jobs.reindexed` | `info` | The migrate step rebuilt a bloated pg-boss index. |
 | `jobs.reindex_failed` | `warn` | A pg-boss index could not be rebuilt; the next deploy tries again. |
 | `api.request` | `info`, `error` | A request to `/v1`: its route pattern, status, duration, company and key; `error` with the cause when it failed on our side. |

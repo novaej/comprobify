@@ -37,7 +37,7 @@ E2E_PORT=3100 pnpm test:e2e                        # its own app on another port
 
 The account tests read the verification and reset links from the queued `email.send` jobs, so they need `DATABASE_URL` and no worker. Without a proxy in front, the app sees a loopback address and skips the per-IP rate limits, so E2E runs can repeat; through the Docker stack, the sign-up limit of 5 per address per hour applies.
 
-When Playwright starts the app itself, it turns the legal texts on with test operator details, so CI covers accepting them before go-live. Against `E2E_BASE_URL` the tests follow that app's `AGREEMENTS_ENABLED`, which is off in `.env.example`.
+When Playwright starts the app itself, it turns the legal texts on with test operator details, so CI covers accepting them before go-live. The migrate step leaves them as drafts; `tests/e2e/legal.ts` publishes them in the database before the flows that need them, since the platform's publish screen needs two-step verification the suite turns on later, and the last test publishes a new version through that screen (ADR-076). Against `E2E_BASE_URL` the tests follow that app's `AGREEMENTS_ENABLED`, which is off in `.env.example`.
 
 Install the browser once with `pnpm --filter @comprobify/e2e-tests exec playwright install chromium`. Set the browser locale in a test that depends on language: the app picks it from `Accept-Language`.
 

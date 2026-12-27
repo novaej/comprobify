@@ -6,6 +6,9 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The legal texts are published by the super admin (ADR-076): the repo's text is a draft, which the migrate step keeps up to date, and **Administración → Documentos legales** shows it and publishes it as the next version, recorded in the platform log. Companies and the public site see published versions only. The versions the migrate step used to publish fold into one draft per text, numbered after the last one a company accepted: version 1 in production.
+- The privacy policy and the terms on the public site, at `/privacy` and `/terms`, linked from the footer and listed in the sitemap (ADR-076). Each shows its current published version, filled with the operator's details, and answers once one is published and those details are set, whether or not companies accept the texts yet; the data processing agreement stays in the app.
+
 - API keys and the **Integraciones** page (ADR-068), for owners and admins (a new `api_keys.manage` permission). A key is shown once and stored as a SHA-256 hash; a test key (`cpk_test_`) acts on the test copy, a live one (`cpk_live_`) on the real company once it has gone live. Its permissions come from presets (read only, issue documents, everything the API allows) or a chosen list, never more than its creator has; it can be limited to issue points and given a last day. Revoking takes effect on the next request; revoked keys stay listed with who revoked them. Creating and revoking are in the activity log. Behind the `API_KEYS` feature and `API_KEYS_MAX`: the API module is still coming soon, so only an exception from the operator turns it on. Keys are used by the read API below.
 
 - The read API (ADR-067, ADR-071), with those keys:
