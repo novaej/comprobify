@@ -45,8 +45,13 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
   setRequestLocale(locale);
   const t = await getTranslations('landing');
   const { signUpOpen } = await getRuntime();
-  // Closed, no prices are read or shown (ADR-059).
-  const plans = signUpOpen ? (await loadPublicPricing()).plans : [];
+  const pricing = await loadPublicPricing();
+  // Closed, no prices are shown (ADR-059); the modules on sale still decide which cards show.
+  const plans = signUpOpen ? pricing.plans : [];
+  const available = new Set([
+    ...pricing.plans.flatMap((plan) => plan.modules.map((module) => module.key)),
+    ...pricing.addOns.map((addOn) => addOn.key),
+  ]);
 
   return (
     <>
@@ -108,7 +113,7 @@ export default async function LandingPage({ params }: { params: Promise<{ locale
       <section className={SECTION}>
         <GridBackdrop side="left" />
         <div className="relative mx-auto max-w-6xl">
-          <LandingModules pricing={signUpOpen} />
+          <LandingModules pricing={signUpOpen} available={available} />
         </div>
       </section>
 

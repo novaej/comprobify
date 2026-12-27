@@ -4108,6 +4108,14 @@
         "reports": {
           "title": "Reports",
           "description": "A dashboard with what matters this month, sales, tax and purchase reports on screen or as CSV, and a monthly ZIP for your accountant."
+        },
+        "api": {
+          "title": "API and webhooks",
+          "description": "Connect your store or your system: issue documents and look up clients and products through the API, and get told when the SRI authorizes each one."
+        },
+        "assistants": {
+          "title": "AI assistants",
+          "description": "Ask Claude or ChatGPT how much you sold or who owes you, and have it issue an invoice: it shows you what it will do and does it only once you approve."
         }
       }
     },
@@ -4231,7 +4239,8 @@
       "account": "Go to my account",
       "menu": "Menu",
       "openMenu": "Open menu",
-      "closeMenu": "Close menu"
+      "closeMenu": "Close menu",
+      "apiDocs": "API"
     },
     "footer": {
       "groups": {

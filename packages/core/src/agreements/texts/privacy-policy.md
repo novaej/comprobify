@@ -2,7 +2,7 @@
 
 Esta Política de Privacidad describe cómo **{{operador.nombre}}**, persona natural con RUC **{{operador.ruc}}**, titular de la plataforma Comprobify ("Comprobify", "nosotros"), trata los datos personales en la prestación de su servicio de facturación electrónica y gestión empresarial (ERP) (el "Servicio"), en cumplimiento de la Ley Orgánica de Protección de Datos Personales de la República del Ecuador (la "LOPDP") y su Reglamento.
 
-El Servicio comprende la aplicación web, los procesos que la acompañan (envío de comprobantes al SRI, correos, tareas programadas) y, cuando estén disponibles, sus integraciones: la interfaz de programación (API), las notificaciones a sistemas del Cliente (webhooks) y la conexión con asistentes de inteligencia artificial. El sitio público y el sitio de documentación de Comprobify no requieren cuenta y no recogen datos personales más allá de los técnicos descritos en la sección 6.
+El Servicio comprende la aplicación web, los procesos que la acompañan (envío de comprobantes al SRI, correos, tareas programadas) y sus integraciones: la interfaz de programación (API), las notificaciones a sistemas del Cliente (webhooks) y la conexión con asistentes de inteligencia artificial. El sitio público y el sitio de documentación de Comprobify no requieren cuenta y no recogen datos personales más allá de los técnicos descritos en la sección 6.
 
 ## 1. Roles: quién es responsable de qué
 
@@ -30,7 +30,7 @@ Es importante distinguir dos roles, porque determinan quién decide qué se hace
 | Registro de actividad: qué usuario realizó cada acción relevante sobre la cuenta, la empresa y sus operaciones, y cuándo | Del Cliente y de cada usuario | Trazabilidad, seguridad y atención de incidencias (sección 6) |
 | Notificaciones en la aplicación y preferencias de notificación de cada usuario | De cada usuario | Avisar de lo que requiere atención por el canal que el usuario elige |
 | Dirección IP, user-agent, fecha, usuario y copia exacta de cada documento legal aceptado | Del usuario que acepta en nombre del Cliente | Evidencia de la aceptación de los Términos de Servicio, esta Política y el DPA |
-| Cuando estén disponibles: claves de la API (almacenadas solo como hash), autorizaciones otorgadas a asistentes de inteligencia artificial, direcciones de notificación (webhooks) configuradas, el registro de sus entregas y el registro de uso de la API | Del Cliente | Prestar las integraciones del Servicio y protegerlas (secciones 4 a 6) |
+| Si el Cliente usa las integraciones: claves de la API (almacenadas solo como hash), autorizaciones otorgadas a asistentes de inteligencia artificial, direcciones de notificación (webhooks) configuradas, el registro de sus entregas y el registro de uso de la API | Del Cliente | Prestar las integraciones del Servicio y protegerlas (secciones 4 a 6) |
 
 **Datos de tarjeta.** Cuando el Cliente paga con tarjeta, Comprobify **no recibe, no transmite y no almacena en ningún momento el número completo de la tarjeta ni su código de seguridad**. Esos datos se ingresan directamente en el formulario del procesador de pagos. De la respuesta del procesador, Comprobify conserva solo los datos indicados en la tabla; los datos de identificación del titular de la tarjeta que el procesador devuelva (correo, teléfono, documento) se descartan sin almacenarse.
 
@@ -66,7 +66,7 @@ Comprobify envía a los usuarios las comunicaciones necesarias para el Servicio:
 - **Payphone:** procesa los pagos con tarjeta de la suscripción del Cliente, cuando el Cliente elige ese medio. Comprobify recibe de Payphone solo el resultado de la transacción y los datos indicados en la sección 2.
 - **Autoridades competentes:** cuando una ley o una orden de autoridad competente lo exija.
 
-**Destinatarios que el Cliente elige.** Cuando el Cliente lo decide, el Servicio entrega datos a quienes él indica: el correo de un comprador o de un proveedor y, cuando estén disponibles las integraciones, la dirección de notificación (webhook) que configure, las aplicaciones a las que entregue una clave de la API y los asistentes de inteligencia artificial que autorice. Esas entregas son instrucciones del Cliente. El proveedor de una aplicación o de un asistente que el Cliente elige no es subencargado de Comprobify: trata los datos conforme a sus propios términos y a la relación que tenga con el Cliente.
+**Destinatarios que el Cliente elige.** Cuando el Cliente lo decide, el Servicio entrega datos a quienes él indica: el correo de un comprador o de un proveedor y, si usa las integraciones, la dirección de notificación (webhook) que configure, las aplicaciones a las que entregue una clave de la API y los asistentes de inteligencia artificial que autorice. Esas entregas son instrucciones del Cliente. El proveedor de una aplicación o de un asistente que el Cliente elige no es subencargado de Comprobify: trata los datos conforme a sus propios términos y a la relación que tenga con el Cliente.
 
 **Transferencias internacionales.** Los datos del Servicio se alojan y tratan fuera del Ecuador, principalmente en Estados Unidos, como se indica arriba. Esas transferencias se realizan solo para prestar el Servicio, con proveedores que mantienen medidas de seguridad apropiadas.
 
@@ -86,13 +86,13 @@ No vendemos ni compartimos datos personales con terceros para fines comerciales 
 - **Limitación de intentos** por correo electrónico y por dirección IP en el inicio de sesión, el registro, el restablecimiento de contraseña, la verificación y las invitaciones, y bloqueo temporal tras códigos de verificación incorrectos.
 - **Registros técnicos con una lista cerrada de campos**, que nunca incluyen contraseñas, claves, encabezados, cuerpos de solicitudes ni datos de certificados (sección 6).
 - **Respaldos diarios** de la base de datos, con recuperación a cualquier momento de los últimos siete (7) días, y un simulacro de restauración periódico.
-- **Integraciones, cuando estén disponibles:** las claves de la API se guardan solo como hash y pueden revocarse; las notificaciones a sistemas del Cliente van firmadas; un asistente de inteligencia artificial no realiza un cambio en un solo paso: primero recibe una vista previa de lo que haría, y solo lo realiza con un segundo pedido, que debe hacer después de que el usuario lo apruebe en la conversación con el asistente. Esa aprobación ocurre en el asistente, no en el Servicio.
+- **Integraciones:** las claves de la API se guardan solo como hash y pueden revocarse; las notificaciones a sistemas del Cliente van firmadas; un asistente de inteligencia artificial no realiza un cambio en un solo paso: primero recibe una vista previa de lo que haría, y solo lo realiza con un segundo pedido, que debe hacer después de que el usuario lo apruebe en la conversación con el asistente. Esa aprobación ocurre en el asistente, no en el Servicio.
 
 ## 6. Registros
 
 **Registro de actividad.** Comprobify guarda, en la base de datos de cada empresa, quién realizó cada acción relevante y cuándo: los cambios de la cuenta, de los usuarios y de la suscripción, y las operaciones de comprobantes, inventario, compras y ventas. Cuando la acción cambia un dato personal (el correo de un cliente, la dirección de un proveedor), el registro indica que cambió, no su nuevo valor. Lo consultan los usuarios de la empresa con permiso para ello. Las acciones sobre la cuenta, los usuarios, la configuración y la suscripción se conservan dos (2) años; las operaciones, que respaldan los comprobantes, el plazo tributario.
 
-**Registros técnicos.** Para la seguridad y el diagnóstico del Servicio, sus procesos escriben registros técnicos, enviados a Better Stack. Cada línea indica qué ocurrió (por ejemplo, un envío al SRI y su resultado) con identificadores internos: de la empresa, del usuario, de la tarea y la clave de acceso del comprobante cuando corresponde. **No incluyen direcciones IP, contraseñas, claves, encabezados ni el contenido de las solicitudes o de los comprobantes.** Se conservan un máximo de treinta (30) días. Cuando esté disponible la API, cada solicitud a ella se registra con el identificador de la clave usada, la ruta, el resultado y su duración, nunca con la clave ni con el contenido.
+**Registros técnicos.** Para la seguridad y el diagnóstico del Servicio, sus procesos escriben registros técnicos, enviados a Better Stack. Cada línea indica qué ocurrió (por ejemplo, un envío al SRI y su resultado) con identificadores internos: de la empresa, del usuario, de la tarea y la clave de acceso del comprobante cuando corresponde. **No incluyen direcciones IP, contraseñas, claves, encabezados ni el contenido de las solicitudes o de los comprobantes.** Se conservan un máximo de treinta (30) días. Cada solicitud a la API se registra con el identificador de la clave usada, la ruta, el resultado y su duración, nunca con la clave ni con el contenido.
 
 **Errores.** Los errores del Servicio se envían a Sentry con la ruta de la página (sin parámetros), sin encabezados, cuerpos de solicitudes ni direcciones IP, y se conservan según la política de ese proveedor, con un máximo de noventa (90) días.
 
@@ -127,11 +127,11 @@ Comprobify no usa cookies publicitarias ni herramientas de analítica o de segui
 | Sesiones y contadores de intentos | Ver sección 6 |
 | Notificaciones en la aplicación | Ciento ochenta (180) días |
 | Registros técnicos y de errores | Ver sección 6 |
-| Cuando estén disponibles: el número diario de solicitudes de cada clave de la API | Dos (2) años |
-| Cuando estén disponibles: la respuesta guardada para repetir una solicitud a la API sin duplicarla | Veinticuatro (24) horas |
-| Cuando estén disponibles: el registro de entregas de las notificaciones (webhooks) | Treinta (30) días |
-| Cuando estén disponibles: la autorización otorgada a un asistente de inteligencia artificial | Hasta que el usuario o el Cliente la revoquen |
-| Cuando estén disponibles: las vistas previas de operaciones preparadas por un asistente, con sus datos y su resultado | Treinta (30) días |
+| El número diario de solicitudes de cada clave de la API | Dos (2) años |
+| La respuesta guardada para repetir una solicitud a la API sin duplicarla | Veinticuatro (24) horas |
+| El registro de entregas de las notificaciones (webhooks) | Treinta (30) días |
+| La autorización otorgada a un asistente de inteligencia artificial | Hasta que el usuario o el Cliente la revoquen |
+| Las vistas previas de operaciones preparadas por un asistente, con sus datos y su resultado | Treinta (30) días |
 | Correos enviados para el Cliente: su contenido | Noventa (90) días |
 | Correos enviados para el Cliente: destinatario, asunto, adjuntos y resultado | Dos (2) años |
 | Registros de entrega del proveedor de correo | Según la política de Mailgun |

@@ -7,7 +7,7 @@ import { Logomark } from '@/components/logo';
 import { MarketingMobileMenu } from '@/components/marketing/marketing-mobile-menu';
 import { SkipToContent } from '@/components/skip-to-content';
 import { Link } from '@/i18n/navigation';
-import { docsUrl } from '@/lib/docs';
+import { API_DOCS_URL, docsUrl } from '@/lib/docs';
 import { getRuntime } from '@/server/runtime';
 import { getSession } from '@/server/session';
 
@@ -134,6 +134,9 @@ export default async function MarketingLayout({
               </Link>
               <a href={docsUrl(locale)} className="transition-colors hover:text-foreground">
                 {t('nav.docs')}
+              </a>
+              <a href={API_DOCS_URL} className="transition-colors hover:text-foreground">
+                {t('nav.apiDocs')}
               </a>
               {support.email && (
                 <a

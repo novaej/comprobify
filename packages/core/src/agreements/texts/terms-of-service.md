@@ -12,7 +12,7 @@ Comprobify permite al Cliente:
 
 - generar, firmar electrónicamente y transmitir al Servicio de Rentas Internas del Ecuador ("SRI") comprobantes electrónicos (facturas, notas de crédito, guías de remisión y los demás tipos que el Servicio habilite), uno a uno o en lotes, y entregar su copia al comprador por correo;
 - gestionar su negocio: catálogos de clientes, proveedores y productos, inventario, órdenes de compra y de venta, cobros, reportes y notificaciones;
-- cuando estén disponibles y su plan las incluya, conectar sus propios sistemas y asistentes de inteligencia artificial (sección 6).
+- si su plan las incluye, conectar sus propios sistemas y asistentes de inteligencia artificial (sección 6).
 
 El Servicio actúa como intermediario técnico entre el Cliente y el SRI. La autorización de un comprobante depende exclusivamente del SRI. Comprobify no garantiza, controla ni influye en la autorización, el rechazo ni los tiempos de respuesta del SRI.
 
@@ -76,7 +76,7 @@ El incumplimiento puede resultar en la suspensión o la terminación del Servici
 
 ## 6. Integraciones
 
-Cuando estén disponibles y el plan del Cliente las incluya, el Servicio ofrecerá:
+Cuando el plan del Cliente las incluye, el Servicio ofrece:
 
 - **una interfaz de programación (API)**, con claves que el Cliente crea, de prueba (para su copia de pruebas) o de producción, y puede revocar;
 - **notificaciones a sistemas del Cliente (webhooks)**, enviadas a las direcciones que el Cliente configura;

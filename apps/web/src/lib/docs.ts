@@ -8,3 +8,6 @@ export const docsUrl = (locale: string): string =>
 // The user guide (ADR-057): in Spanish for now; English readers get a page that points to it.
 export const guideUrl = (locale: string): string =>
   locale === 'en' ? `${DOCS_URL}/en/guide/` : `${DOCS_URL}/guia/`;
+
+// The API's documentation (ADR-075): Spanish concept pages, the reference in English, one for both.
+export const API_DOCS_URL = `${DOCS_URL}/api/`;

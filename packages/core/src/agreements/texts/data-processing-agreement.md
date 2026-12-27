@@ -29,7 +29,7 @@ El Encargado no trata otras categorías de datos de los titulares, ni los utiliz
 
 ## 4. Instrucciones
 
-El Responsable instruye al Encargado mediante el uso normal del Servicio: lo que hacen sus usuarios en la aplicación y, cuando estén disponibles, lo que hacen las aplicaciones a las que entrega una clave de la API y los asistentes de inteligencia artificial que sus usuarios autorizan. El envío de datos a las direcciones de notificación (webhooks) que el Responsable configura, y a las aplicaciones y asistentes que conecta, es una instrucción suya: esos destinatarios los elige el Responsable y no son subencargados del Encargado.
+El Responsable instruye al Encargado mediante el uso normal del Servicio: lo que hacen sus usuarios en la aplicación, lo que hacen las aplicaciones a las que entrega una clave de la API y los asistentes de inteligencia artificial que sus usuarios autorizan. El envío de datos a las direcciones de notificación (webhooks) que el Responsable configura, y a las aplicaciones y asistentes que conecta, es una instrucción suya: esos destinatarios los elige el Responsable y no son subencargados del Encargado.
 
 ## 5. Obligaciones del Encargado
 

@@ -2,11 +2,13 @@ import { cn } from '@comprobify/ui/lib/utils';
 import {
   ArrowRight,
   BarChart3,
+  Bot,
   Boxes,
   FileCheck2,
   Layers,
   ShoppingCart,
   Truck,
+  Webhook,
 } from 'lucide-react';
 import { getTranslations } from 'next-intl/server';
 import { ctaVariants } from '@/components/marketing/cta-button';
@@ -20,11 +22,21 @@ const MODULES = [
   { key: 'inventory', icon: Boxes },
   { key: 'bulk', icon: Layers },
   { key: 'reports', icon: BarChart3 },
+  // Shown once their module is sold, so the page never offers what can't be bought.
+  { key: 'api', icon: Webhook, module: 'API_INTEGRATION' },
+  { key: 'assistants', icon: Bot, module: 'AI_ASSISTANTS' },
 ] as const;
 
 // Without sign-up there is no pricing page to send anyone to (ADR-059).
-export async function LandingModules({ pricing }: { pricing: boolean }) {
+export async function LandingModules({
+  pricing,
+  available,
+}: {
+  pricing: boolean;
+  available: ReadonlySet<string>;
+}) {
   const t = await getTranslations('landing.modules');
+  const shown = MODULES.filter((item) => !('module' in item) || available.has(item.module));
 
   return (
     <div>
@@ -33,7 +45,7 @@ export async function LandingModules({ pricing }: { pricing: boolean }) {
         <p className="mt-3 text-muted-foreground">{t('subtitle')}</p>
       </div>
       <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {MODULES.map(({ key, icon: Icon }) => (
+        {shown.map(({ key, icon: Icon }) => (
           <li
             key={key}
             className="group rounded-xl border border-border bg-card p-5 shadow-sm transition-colors hover:border-primary/30"
