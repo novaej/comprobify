@@ -1,4 +1,4 @@
-import { and, eq, inArray, isNotNull, isNull, schema, sql, type Tx } from '@comprobify/db';
+import { and, eq, gt, inArray, isNotNull, isNull, schema, sql, type Tx } from '@comprobify/db';
 import { z } from 'zod';
 import { DomainError, startOfEcuadorDay } from '../kernel';
 import { FEATURE_KEYS, FEATURES, type FeatureKey } from './features';
@@ -202,18 +202,23 @@ async function moduleByKey(tx: Tx['db'], key: string) {
   return row;
 }
 
-// Immediate. Re-adding a module whose removal is scheduled cancels the removal.
+// Immediate. Re-adding a module whose removal is scheduled cancels the removal. `startsAt` is a
+// plan change due at the period end that keeps a module the new plan lacks (ADR-078): today's
+// plan includes it, so it starts as an add-on with the new plan.
 export async function applyAddModule(
   tx: Tx['db'],
   company: CompanyTenants,
   raw: z.input<typeof moduleInput>,
+  keptFrom?: Date,
 ): Promise<Named> {
   const input = moduleInput.parse(raw);
   const module = await moduleByKey(tx, input.moduleKey);
   // A coming-soon module can't be bought on its own (ADR-011).
   if (module.status !== 'AVAILABLE' || module.isBase)
     throw new DomainError('MODULE_NOT_AVAILABLE', 'That module can not be added');
-  const { real, all, pending } = await subscriptionsOf(tx, company);
+  const found = await subscriptionsOf(tx, company);
+  const { real, all } = found;
+  const pending: Pending = keptFrom ? { custom: true, startsAt: keptFrom } : found.pending;
   const { planModules, subscriptionItems } = schema;
   // Moving to Personalizado, a module of today's plan may be one it keeps.
   const [inPlan] = pending.custom
@@ -259,6 +264,28 @@ export async function applyAddModule(
       });
   }
   return { nameEs: module.nameEs, nameEn: module.nameEn };
+}
+
+// The add-ons a plan change due at the period end was to keep, which haven't started: the change
+// is dropped or replaced (ADR-078).
+export async function applyDropKeptModules(
+  tx: Tx['db'],
+  company: CompanyTenants,
+  now: Date,
+): Promise<void> {
+  const { subscriptionItems } = schema;
+  await tx
+    .update(subscriptionItems)
+    .set({ active: false, updatedAt: sql`now()` })
+    .where(
+      and(
+        inArray(subscriptionItems.tenantId, tenantsOf(company)),
+        eq(subscriptionItems.kind, 'MODULE'),
+        eq(subscriptionItems.active, true),
+        eq(subscriptionItems.complimentary, false),
+        gt(subscriptionItems.startsAt, now),
+      ),
+    );
 }
 
 // Dated: the company keeps the module until the next period starts (ADR-011).

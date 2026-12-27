@@ -11,6 +11,8 @@ import {
 import { z } from 'zod';
 import { auditActor, recordAudit } from '../audit';
 import {
+  applyAddModule,
+  applyDropKeptModules,
   applyRemoveModule,
   applySubscriptionTerm,
   CUSTOM_PLAN_KEY,
@@ -113,23 +115,108 @@ async function requireNoOpenChange(tx: Tx['db'], tenantId: string) {
     throw new DomainError('PAYMENT_IN_PROGRESS', 'Another payment is still open');
 }
 
+const moduleKey = z.string().regex(/^[A-Z][A-Z0-9_]{2,39}$/);
+
 export const planChangeInput = z.object({
   planKey: z.string().regex(/^[A-Z][A-Z0-9_]{2,39}$/),
   interval: z.enum(['MONTHLY', 'YEARLY']),
+  // Modules of today's plan the new one lacks, kept as add-ons (ADR-078). Left out, the API is
+  // kept: a company's own systems call it, and losing it breaks them.
+  keep: z.array(moduleKey).max(20).optional(),
 });
 export type PlanChangeInput = z.input<typeof planChangeInput>;
+
+const KEPT_BY_DEFAULT = new Set(['API_INTEGRATION']);
+
+export type KeepableModule = {
+  id: string;
+  key: string;
+  nameEs: string;
+  nameEn: string;
+  // Before IVA, a month, as an add-on.
+  monthly: string;
+};
+
+// ADR-078: what a move to another plan would take away that the company can keep as an add-on:
+// modules of today's plan the new one lacks, sold on their own. An add-on it already has comes
+// along anyway.
+async function keepableModules(
+  tx: Tx['db'],
+  subscription: SubscriptionRow,
+  planId: string,
+  today: string,
+): Promise<KeepableModule[]> {
+  const { planModules, modules, subscriptionItems } = schema;
+  const inPlan = async (id: string) =>
+    (
+      await tx
+        .select({ moduleId: planModules.moduleId })
+        .from(planModules)
+        .where(and(eq(planModules.planId, id), isNull(planModules.removesAt)))
+    ).map((row) => row.moduleId);
+  const target = new Set(await inPlan(planId));
+  const owned = new Set(
+    (
+      await tx
+        .select({ moduleId: subscriptionItems.moduleId })
+        .from(subscriptionItems)
+        .where(
+          and(
+            eq(subscriptionItems.subscriptionId, subscription.id),
+            eq(subscriptionItems.kind, 'MODULE'),
+            eq(subscriptionItems.active, true),
+          ),
+        )
+    ).map((row) => row.moduleId),
+  );
+  const leaving = (await inPlan(subscription.planId)).filter(
+    (id) => !target.has(id) && !owned.has(id),
+  );
+  if (leaving.length === 0) return [];
+  const rows = await tx
+    .select()
+    .from(modules)
+    .where(and(inArray(modules.id, leaving), eq(modules.status, 'AVAILABLE')))
+    .orderBy(modules.sortOrder);
+  const keepable: KeepableModule[] = [];
+  for (const row of rows) {
+    if (row.isBase) continue;
+    const price = await priceOn(tx, { kind: 'MODULE', moduleId: row.id }, today);
+    if (price === null) continue;
+    keepable.push({
+      id: row.id,
+      key: row.key,
+      nameEs: row.nameEs,
+      nameEn: row.nameEn,
+      monthly: price.toFixed(2),
+    });
+  }
+  return keepable;
+}
 
 async function quotePlan(
   tx: Tx['db'],
   subscription: SubscriptionRow & { periodEnd: string },
   input: z.output<typeof planChangeInput>,
   today: string,
-): Promise<{ planId: string; quote: ChangeQuote }> {
+): Promise<{
+  planId: string;
+  quote: ChangeQuote;
+  keepable: KeepableModule[];
+  keeping: KeepableModule[];
+}> {
   const [plan] = await tx.select().from(schema.plans).where(eq(schema.plans.key, input.planKey));
   if (!plan || plan.status !== 'PUBLISHED' || !plan.selfService)
     throw new DomainError('PLAN_NOT_SOLD', 'That plan is not sold');
   if (plan.id === subscription.planId && input.interval === subscription.interval)
     throw new DomainError('SAME_PLAN', 'The company is on that plan');
+  const keepable = await keepableModules(tx, subscription, plan.id, today);
+  const wanted =
+    input.keep ?? keepable.filter((module) => KEPT_BY_DEFAULT.has(module.key)).map((m) => m.key);
+  const keeping = keepable.filter((module) => wanted.includes(module.key));
+  if (keeping.length !== new Set(wanted).size)
+    throw new DomainError('MODULE_NOT_KEEPABLE', 'That module can not be kept with this plan');
+  const kept = { keepable, keeping };
   const seats = subscription.extraSeats;
   const now = await monthlyCharge(tx, {
     subscriptionId: subscription.id,
@@ -144,6 +231,7 @@ async function quotePlan(
     seats,
     on: today,
     until: subscription.periodEnd,
+    keeping,
   });
   // Going to a free plan is leaving: that is a cancellation.
   const planPrice = await priceOn(tx, { kind: 'PLAN', planId: plan.id }, today);
@@ -156,12 +244,13 @@ async function quotePlan(
     pricing: { model: 'AT_PERIOD_END', current: now.lines, next: next.lines },
   };
   if (input.interval === subscription.interval) {
-    if (!next.total.gt(now.total)) return { planId: plan.id, quote: atEnd };
+    if (!next.total.gt(now.total)) return { planId: plan.id, quote: atEnd, ...kept };
     // The difference for what is left of the period, at the period's own length.
     const months = monthsOf(subscription.interval);
     const amount = next.total.sub(now.total).mul(months).mul(share);
     return {
       planId: plan.id,
+      ...kept,
       quote: {
         when: 'NOW',
         amount,
@@ -182,6 +271,7 @@ async function quotePlan(
     const amount = Dec.max(next.total.mul(YEARLY_MONTHS).sub(credit), 0);
     return {
       planId: plan.id,
+      ...kept,
       quote: {
         when: 'NOW',
         amount,
@@ -195,7 +285,7 @@ async function quotePlan(
       },
     };
   }
-  return { planId: plan.id, quote: atEnd };
+  return { planId: plan.id, quote: atEnd, ...kept };
 }
 
 export type ChangeResult =
@@ -247,14 +337,16 @@ export async function previewPlanChange(
   db: Database,
   raw: PlanChangeInput,
 ): Promise<
-  | { when: 'NOW'; amounts: ReturnType<typeof amountsOf> }
-  | {
-      when: 'PERIOD_END';
-      effectiveOn: string;
-      // What the renewal that brings it costs before IVA, at the prices of the day it starts.
-      renewal: string;
-      interval: BillingInterval;
-    }
+  (
+    | { when: 'NOW'; amounts: ReturnType<typeof amountsOf> }
+    | {
+        when: 'PERIOD_END';
+        effectiveOn: string;
+        // What the renewal that brings it costs before IVA, at the prices of the day it starts.
+        renewal: string;
+        interval: BillingInterval;
+      }
+  ) & { keepable: KeepableModule[]; keeping: string[] }
 > {
   requirePermission(ctx, 'billing.read');
   const input = planChangeInput.parse(raw);
@@ -262,17 +354,25 @@ export async function previewPlanChange(
   return inCompany(ctx, db, async (tx, tenantId) => {
     const subscription = requireBilledActive(await subscriptionOf(tx.db, tenantId));
     await requireSelfManaged(tx.db, subscription);
-    const { planId, quote } = await quotePlan(tx.db, subscription, input, today);
+    const { planId, quote, keepable, keeping } = await quotePlan(tx.db, subscription, input, today);
     if (quote.when === 'NOW')
-      return { when: 'NOW', amounts: amountsOf(quote.amount, await ivaRateOn(tx.db, today)) };
+      return {
+        when: 'NOW',
+        amounts: amountsOf(quote.amount, await ivaRateOn(tx.db, today)),
+        keepable,
+        keeping: keeping.map((module) => module.key),
+      };
     const renewal = await monthlyCharge(tx.db, {
       subscriptionId: subscription.id,
       planId,
       seats: subscription.pendingSeats ?? subscription.extraSeats,
       on: quote.effectiveOn,
       until: periodEndFrom(quote.effectiveOn, input.interval),
+      keeping,
     });
     return {
+      keepable,
+      keeping: keeping.map((module) => module.key),
       when: 'PERIOD_END',
       effectiveOn: quote.effectiveOn,
       renewal: renewal.total.mul(monthsOf(input.interval)).toFixed(2),
@@ -293,7 +393,7 @@ export async function requestPlanChange(
     const subscription = requireBilledActive(await subscriptionOf(tx.db, tenantId));
     await requireSelfManaged(tx.db, subscription);
     await requireNoOpenChange(tx.db, tenantId);
-    const { planId, quote } = await quotePlan(tx.db, subscription, input, today);
+    const { planId, quote, keeping } = await quotePlan(tx.db, subscription, input, today);
     // A new yearly period from today makes the month's renewal moot once paid; one being
     // reviewed is settled first.
     if (quote.when === 'NOW' && input.interval !== subscription.interval) {
@@ -324,8 +424,21 @@ export async function requestPlanChange(
           targetInterval: input.interval,
           targetSeats: null,
           targetModuleId: null,
+          keptModuleIds: keeping.map((module) => module.id),
         },
         quote,
+      );
+    // What it keeps starts with the new plan, so the renewal that brings it charges it; whatever
+    // an earlier change due then was to keep goes (ADR-078).
+    const company = await companyRow(tx.db, tenantId);
+    const tenants = { realTenantId: company.realTenantId, twinTenantId: company.twinTenantId };
+    await applyDropKeptModules(tx.db, tenants, ctx.clock.now());
+    for (const module of keeping)
+      await applyAddModule(
+        tx.db,
+        tenants,
+        { moduleKey: module.key },
+        startOfEcuadorDay(quote.effectiveOn),
       );
     await schedule(ctx, tx.db, subscription, {
       pendingPlanId: planId === subscription.planId ? null : planId,
@@ -374,6 +487,12 @@ export async function cancelScheduledChange(ctx: ActorContext, db: Database): Pr
     async (tx, tenantId) => {
       const subscription = requireBilledActive(await subscriptionOf(tx.db, tenantId));
       await requireSelfManaged(tx.db, subscription);
+      const company = await companyRow(tx.db, tenantId);
+      await applyDropKeptModules(
+        tx.db,
+        { realTenantId: company.realTenantId, twinTenantId: company.twinTenantId },
+        ctx.clock.now(),
+      );
       await schedule(ctx, tx.db, subscription, {
         pendingPlanId: null,
         pendingInterval: null,

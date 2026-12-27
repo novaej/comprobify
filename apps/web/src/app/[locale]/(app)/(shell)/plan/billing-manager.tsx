@@ -80,15 +80,32 @@ export function PlanSection({
   const [interval, setCycle] = useState<Interval>(subscription.interval);
   const [quote, setQuote] = useState<PreviewState | null>(null);
   const [quoting, startQuoting] = useTransition();
+  // What the new plan lacks that the company keeps as add-ons (ADR-078). Null until the quote
+  // says, which keeps the API unless the person unticks it.
+  const [keep, setKeep] = useState<string[] | null>(null);
 
   // A change shows what it costs now, or when it applies, before it is asked for.
+  const preview = (nextPlan: string, nextInterval: Interval, nextKeep: string[] | null) => {
+    setQuote(null);
+    startQuoting(async () => {
+      const next = await previewPlanAction(locale, nextPlan, nextInterval, nextKeep ?? undefined);
+      setQuote(next);
+      if (!('error' in next)) setKeep(next.keeping);
+    });
+  };
   const choose = (nextPlan: string, nextInterval: Interval) => {
     setPlanKey(nextPlan);
     setCycle(nextInterval);
+    setKeep(null);
     if (!billed || !nextPlan) return;
-    setQuote(null);
-    startQuoting(async () => setQuote(await previewPlanAction(locale, nextPlan, nextInterval)));
+    preview(nextPlan, nextInterval, null);
   };
+  const toggleKeep = (key: string, on: boolean) => {
+    const next = on ? [...(keep ?? []), key] : (keep ?? []).filter((one) => one !== key);
+    setKeep(next);
+    preview(planKey, interval, next);
+  };
+  const keepable = quote && !('error' in quote) ? quote.keepable : [];
 
   const cancel = useServerAction(cancelSubscriptionAction, {
     errors: 'planError',
@@ -206,7 +223,7 @@ export function PlanSection({
         action={billed ? changePlanAction : startPlanAction}
         errors="planError"
         success={billed ? t('changed') : t('chosen')}
-        extra={{ planKey, interval }}
+        extra={{ planKey, interval, ...(keep ? { keep: keep.join(',') } : {}) }}
       >
         <FormField label={t('planField')}>
           {(a11y) => (
@@ -234,6 +251,27 @@ export function PlanSection({
             />
           )}
         </FormField>
+        {keepable.length > 0 && (
+          <fieldset className="space-y-1 rounded-md border border-input p-2">
+            <legend className="px-1 text-sm font-medium">{t('keepTitle')}</legend>
+            <p className="px-1 text-xs text-muted-foreground">{t('keepHint')}</p>
+            {keepable.map((module) => (
+              <label
+                key={module.key}
+                className="flex cursor-pointer items-center gap-2.5 rounded-md px-1 py-1.5 text-sm hover:bg-muted/60"
+              >
+                <input
+                  type="checkbox"
+                  checked={keep?.includes(module.key) ?? false}
+                  onChange={(event) => toggleKeep(module.key, event.target.checked)}
+                  disabled={quoting}
+                  className="h-4 w-4 shrink-0 accent-primary"
+                />
+                {t('keepOption', { module: name(module), monthly: cash(module.monthly) })}
+              </label>
+            ))}
+          </fieldset>
+        )}
         <p className="rounded-md bg-muted/40 px-3 py-2 text-sm" aria-live="polite">
           {quoteText}
         </p>

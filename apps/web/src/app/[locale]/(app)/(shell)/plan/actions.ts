@@ -31,6 +31,9 @@ const text = (form: FormData, name: string) => {
 };
 const localeOf = (form: FormData) => (text(form, 'locale') === 'en' ? 'en' : 'es');
 const intervalOf = (form: FormData) => (text(form, 'interval') === 'YEARLY' ? 'YEARLY' : 'MONTHLY');
+// The modules a plan change keeps (ADR-078), comma-separated; absent, core keeps the API.
+const keepOf = (form: FormData) =>
+  form.has('keep') ? text(form, 'keep').split(',').filter(Boolean) : undefined;
 
 // What changes the plan also changes the shell: the nav, the banners and the limits.
 async function run(form: FormData, change: () => Promise<unknown>): Promise<ActionState> {
@@ -54,16 +57,26 @@ export async function startPlanAction(_: ActionState, form: FormData): Promise<A
   );
 }
 
+type Keepable = { key: string; nameEs: string; nameEn: string; monthly: string };
+type Keeping = { keepable: Keepable[]; keeping: string[] };
+
 export type PreviewState =
   | { error: string }
-  | { when: 'NOW'; base: string; iva: string; total: string }
-  | { when: 'PERIOD_END'; effectiveOn: string; renewal: string; interval: 'MONTHLY' | 'YEARLY' };
+  | ({ when: 'NOW'; base: string; iva: string; total: string } & Keeping)
+  | ({
+      when: 'PERIOD_END';
+      effectiveOn: string;
+      renewal: string;
+      interval: 'MONTHLY' | 'YEARLY';
+    } & Keeping);
 
-// What a change of plan or interval would cost, before the person confirms it.
+// What a change of plan or interval would cost, before the person confirms it. `keep` left out
+// lets core choose what to keep.
 export async function previewPlanAction(
   locale: string,
   planKey: string,
   interval: string,
+  keep?: string[],
 ): Promise<PreviewState> {
   const { actor } = await loadShell(locale);
   const { db } = await getRuntime();
@@ -71,15 +84,32 @@ export async function previewPlanAction(
     const quote = await previewPlanChange(actor, db, {
       planKey,
       interval: interval === 'YEARLY' ? 'YEARLY' : 'MONTHLY',
+      ...(keep ? { keep } : {}),
     });
+    const keeping = {
+      keepable: quote.keepable.map(({ key, nameEs, nameEn, monthly }) => ({
+        key,
+        nameEs,
+        nameEn,
+        monthly,
+      })),
+      keeping: quote.keeping,
+    };
     return quote.when === 'NOW'
       ? {
           when: 'NOW',
           base: quote.amounts.baseAmount,
           iva: quote.amounts.ivaAmount,
           total: quote.amounts.totalAmount,
+          ...keeping,
         }
-      : quote;
+      : {
+          when: 'PERIOD_END',
+          effectiveOn: quote.effectiveOn,
+          renewal: quote.renewal,
+          interval: quote.interval,
+          ...keeping,
+        };
   } catch (error) {
     if (isDomainError(error)) return { error: error.code };
     throw error;
@@ -89,7 +119,11 @@ export async function previewPlanAction(
 export async function changePlanAction(_: ActionState, form: FormData): Promise<ActionState> {
   const { actor, db } = await context(form);
   return run(form, () =>
-    requestPlanChange(actor, db, { planKey: text(form, 'planKey'), interval: intervalOf(form) }),
+    requestPlanChange(actor, db, {
+      planKey: text(form, 'planKey'),
+      interval: intervalOf(form),
+      ...(keepOf(form) ? { keep: keepOf(form) } : {}),
+    }),
   );
 }
 

@@ -177,6 +177,11 @@ export const payments = pgTable(
     targetInterval: text('target_interval', { enum: BILLING_INTERVALS }),
     targetSeats: integer('target_seats'),
     targetModuleId: uuid('target_module_id').references(() => modules.id),
+    // A plan change's modules the new plan lacks, kept as add-ons when it applies (ADR-078).
+    keptModuleIds: uuid('kept_module_ids')
+      .array()
+      .default(sql`'{}'::uuid[]`)
+      .notNull(),
     packSize: integer('pack_size'),
     // How the amount was reached, for a prorated or composite charge.
     pricing: jsonb('pricing').$type<Record<string, unknown>>().default({}).notNull(),

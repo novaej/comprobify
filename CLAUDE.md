@@ -53,7 +53,7 @@ pnpm test-certificate <ruc> [days]  # a test P12 (password: secret) to try onboa
 pnpm super-admin <email>      # give an existing account the platform area (--revoke takes it away)
 pnpm bench:signing            # what building, XSD-checking and signing an invoice costs (ADR-013)
 pnpm run-job <queue>          # run a scheduled job now, locally or on staging (the QA script uses it)
-pnpm catalog:apply --super-admin <email> [--commit]  # bring the plans, limits and prices to platform/launch-catalog.ts; a dry run unless --commit (ADR-077)
+pnpm catalog:apply --super-admin <email> [--commit]  # bring the plans, limits and prices to platform/launch-catalog.ts, before launch; after it, the platform area (ADR-077)
 pnpm --filter @comprobify/docs dev  # the docs site (docs.comprobify.com), ADR-051
 pnpm docs:openapi        # rewrite the docs site's copy of the OpenAPI document after an API change (ADR-075)
 pnpm rotate:cert-key [--commit]  # re-encrypt the stored certificate keys under CERT_ENCRYPTION_KEY, reading CERT_ENCRYPTION_KEY_PREVIOUS (ADR-052, docs/guides/certificate-key-rotation.md)

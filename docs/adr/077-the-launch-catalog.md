@@ -25,7 +25,7 @@ The owner's pricing decisions of 2026-12-27: every SRI document type in every pl
 ## Consequences
 
 - Local and production reach the same catalog from one command, reviewed as a dry run first.
-- A change made by hand in the platform area is undone by the next run if the file says otherwise; the dry run shows it before anything is kept.
+- It is for setting the catalog up before launch. Once companies pay, prices change in the platform area, with its notice rules, and the script isn't needed. A change made there is undone by a later run unless the file is changed to match; the dry run shows it before anything is kept.
 - The catalog in production is visible in the repo, which is public until it's made private.
 
 ## Alternatives considered
