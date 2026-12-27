@@ -3,7 +3,7 @@ import { createLogger } from '@comprobify/config/logger';
 import {
   assignDefaultPlans,
   installJobs,
-  publishAgreements,
+  syncAgreementDrafts,
   syncCatalog,
   syncEmailTemplates,
   syncPrices,
@@ -24,6 +24,12 @@ export default async function setup(): Promise<void> {
   await syncPrices(owner);
   await syncEmailTemplates(owner);
   await assignDefaultPlans(owner);
-  await publishAgreements(owner);
+  // The legal texts as the super admin would publish them (ADR-076), so companies can accept.
+  await syncAgreementDrafts(owner);
+  await owner.withSystem('test setup: publish the legal texts', ({ executeSql }) =>
+    executeSql(
+      `UPDATE agreement_templates SET status = 'PUBLISHED', published_at = now() WHERE status = 'DRAFT'`,
+    ),
+  );
   await owner.close();
 }

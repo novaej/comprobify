@@ -1,13 +1,42 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgTable, text, timestamp, unique, uuid } from 'drizzle-orm/pg-core';
-import { oneOf } from './checks';
+import {
+  check,
+  integer,
+  pgTable,
+  text,
+  timestamp,
+  unique,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core';
+import { oneOf, transitionTriggerBody } from './checks';
 import { users } from './identity';
 import { tenants } from './tenancy';
 
 export const AGREEMENT_TYPES = ['TERMS', 'PRIVACY', 'DPA'] as const;
 
-// FR-ONB-8. Platform data, no tenant_id: the migrate step publishes a new version
-// when a text in the repo changes. The app role can only read it.
+// ADR-076: the text in the repo is a draft, which the migrate step keeps in step with it. Only
+// the super admin's publishing makes it a version companies accept and the public site shows,
+// and a published version never changes again.
+export const AGREEMENT_TEMPLATE_STATUSES = ['DRAFT', 'PUBLISHED'] as const;
+export type AgreementTemplateStatus = (typeof AGREEMENT_TEMPLATE_STATUSES)[number];
+export const AGREEMENT_TEMPLATE_TRANSITIONS: Record<
+  AgreementTemplateStatus,
+  readonly AgreementTemplateStatus[]
+> = {
+  DRAFT: ['PUBLISHED'],
+  PUBLISHED: [],
+};
+
+// The trigger that enforces AGREEMENT_TEMPLATE_TRANSITIONS; migration 0091 holds its output.
+export const agreementTemplateStatusTriggerBody = (): string =>
+  transitionTriggerBody(
+    'Agreement template',
+    AGREEMENT_TEMPLATE_STATUSES,
+    AGREEMENT_TEMPLATE_TRANSITIONS,
+  );
+
+// FR-ONB-8. Platform data, no tenant_id, written in system context only.
 export const agreementTemplates = pgTable(
   'agreement_templates',
   {
@@ -15,14 +44,28 @@ export const agreementTemplates = pgTable(
       .primaryKey()
       .default(sql`uuidv7()`),
     documentType: text('document_type', { enum: AGREEMENT_TYPES }).notNull(),
+    // A draft carries the number it will have once published.
     version: integer('version').notNull(),
+    status: text('status', { enum: AGREEMENT_TEMPLATE_STATUSES }).default('DRAFT').notNull(),
     contentMarkdown: text('content_markdown').notNull(),
     contentHash: text('content_hash').notNull(),
-    publishedAt: timestamp('published_at', { withTimezone: true }).defaultNow().notNull(),
+    // When the migrate step last wrote the draft's text.
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+    publishedBy: uuid('published_by').references(() => users.id),
+    publishedAt: timestamp('published_at', { withTimezone: true }),
   },
   (table) => [
     unique('agreement_templates_type_version_unique').on(table.documentType, table.version),
+    uniqueIndex('agreement_templates_one_draft')
+      .on(table.documentType)
+      .where(sql`status = 'DRAFT'`),
     check('agreement_templates_type_check', oneOf('document_type', AGREEMENT_TYPES)),
+    check('agreement_templates_status_check', oneOf('status', AGREEMENT_TEMPLATE_STATUSES)),
+    check('agreement_templates_version_check', sql`version >= 1`),
+    check(
+      'agreement_templates_published_check',
+      sql`(status = 'PUBLISHED') = (published_at IS NOT NULL)`,
+    ),
   ],
 );
 

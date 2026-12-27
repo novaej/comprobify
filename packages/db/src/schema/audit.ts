@@ -201,6 +201,8 @@ export const PLATFORM_AUDIT_ACTIONS = [
   'email_template.published',
   'email_template.discarded',
   'email_template.test_sent',
+  // FR-ONB-8 (ADR-076): a legal text made a version companies accept.
+  'agreement.published',
 ] as const;
 
 export const platformAuditEvents = pgTable(

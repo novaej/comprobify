@@ -8,6 +8,7 @@ import { MarketingMobileMenu } from '@/components/marketing/marketing-mobile-men
 import { SkipToContent } from '@/components/skip-to-content';
 import { Link } from '@/i18n/navigation';
 import { API_DOCS_URL, docsUrl } from '@/lib/docs';
+import { loadPublicLegal } from '@/server/public-legal';
 import { getRuntime } from '@/server/runtime';
 import { getSession } from '@/server/session';
 
@@ -27,6 +28,11 @@ export default async function MarketingLayout({
   const tTheme = await getTranslations('theme');
   const signedIn = (await getSession()).status === 'active';
   const { support, signUpOpen } = await getRuntime();
+  // Each link once its text is published and the operator's details are set (ADR-076).
+  const [privacy, terms] = await Promise.all([
+    loadPublicLegal('PRIVACY'),
+    loadPublicLegal('TERMS'),
+  ]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -148,8 +154,22 @@ export default async function MarketingLayout({
               )}
             </FooterColumn>
           </div>
-          <div className="mt-10 border-t border-border pt-6 text-sm text-muted-foreground">
-            © {new Date().getFullYear()} Comprobify
+          <div className="mt-10 flex flex-col gap-3 border-t border-border pt-6 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+            <span>© {new Date().getFullYear()} Comprobify</span>
+            {(privacy || terms) && (
+              <nav aria-label={t('footer.legal')} className="flex gap-5">
+                {privacy && (
+                  <Link href="/privacy" className="transition-colors hover:text-foreground">
+                    {t('footer.privacy')}
+                  </Link>
+                )}
+                {terms && (
+                  <Link href="/terms" className="transition-colors hover:text-foreground">
+                    {t('footer.terms')}
+                  </Link>
+                )}
+              </nav>
+            )}
           </div>
         </div>
       </footer>

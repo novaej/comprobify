@@ -3,7 +3,7 @@ import { createLogger } from '@comprobify/config/logger';
 import {
   assignDefaultPlans,
   installJobs,
-  publishAgreements,
+  syncAgreementDrafts,
   syncCatalog,
   syncEmailTemplates,
   syncPrices,
@@ -58,11 +58,12 @@ try {
   const assigned = await assignDefaultPlans(owner);
   if (assigned > 0)
     logger.info(`Put ${assigned} tenants on the default plan`, { event: 'plans.defaulted' });
-  // FR-ONB-8: a legal text edited in the repo becomes its next version.
-  const published = await publishAgreements(owner);
-  if (published.length > 0)
-    logger.info(`Published legal texts: ${published.join(', ')}`, {
-      event: 'agreements.published',
+  // FR-ONB-8 (ADR-076): a legal text edited in the repo is the draft of its next version, which
+  // the super admin publishes.
+  const drafted = await syncAgreementDrafts(owner);
+  if (drafted.length > 0)
+    logger.info(`Drafted legal texts: ${drafted.join(', ')}`, {
+      event: 'agreements.drafted',
     });
 } finally {
   await owner.close();

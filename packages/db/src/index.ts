@@ -2,7 +2,10 @@ export { createDatabase, inOneTransaction, SYSTEM_ROLE } from './context';
 export type { Database, DatabaseOptions, IdentityDb, TenantContext, Tx } from './context';
 export * as schema from './schema';
 export {
+  AGREEMENT_TEMPLATE_STATUSES,
+  AGREEMENT_TEMPLATE_TRANSITIONS,
   AGREEMENT_TYPES,
+  agreementTemplateStatusTriggerBody,
   ASSIGNABLE_ROLES,
   AMBIENTES,
   REISSUE_REASONS,

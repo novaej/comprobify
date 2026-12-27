@@ -13,11 +13,13 @@ describe('the landing and app hosts', () => {
       '/en/',
       '/es/pricing',
       '/en/support',
+      '/es/privacy',
+      '/en/terms',
       '/es/opengraph-image-ds8rmm',
       '/en/pricing/opengraph-image-ptzax',
     ])
       expect(isLandingPath(path)).toBe(true);
-    for (const path of ['/es/login', '/es/dashboard', '/es/pricing/x', '/fr'])
+    for (const path of ['/es/login', '/es/dashboard', '/es/pricing/x', '/es/legal/privacy', '/fr'])
       expect(isLandingPath(path)).toBe(false);
   });
 

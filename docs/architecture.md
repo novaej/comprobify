@@ -18,7 +18,7 @@ How the system fits together. Requirements are in [PRD.md](PRD.md); the reasons 
 
 - **web** serves pages, server actions and route handlers, the public API among them. It only sends jobs.
 - **worker** runs job handlers, cron schedules and queue maintenance.
-- **migrate** runs before each release as the owner role: SQL migrations, then the pg-boss schema and queues, the plan catalog, the default plan for any company without one, and the legal texts.
+- **migrate** runs before each release as the owner role: SQL migrations, then the pg-boss schema and queues, the plan catalog, the default plan for any company without one, and the legal texts as drafts, which the super admin publishes (ADR-076).
 
 There is no Redis or message broker. Postgres holds data, sessions and jobs (ADR-005).
 

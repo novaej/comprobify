@@ -34,6 +34,7 @@ import {
 } from '../tenancy';
 
 export * from './activity';
+export * from './agreements';
 export * from './billing';
 export * from './catalog';
 export * from './email-templates';

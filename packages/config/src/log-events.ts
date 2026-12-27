@@ -45,9 +45,9 @@ export const LOG_EVENTS = {
     levels: ['info'],
     when: 'The migrate step stored email templates that were missing.',
   },
-  'agreements.published': {
+  'agreements.drafted': {
     levels: ['info'],
-    when: 'The migrate step published a changed legal text.',
+    when: 'The migrate step wrote a changed legal text as the draft of its next version (ADR-076).',
   },
   'jobs.reindexed': { levels: ['info'], when: 'The migrate step rebuilt a bloated pg-boss index.' },
   'jobs.reindex_failed': {

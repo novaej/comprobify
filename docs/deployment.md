@@ -65,7 +65,7 @@ Done once per environment by the owner, in this order. Names in `backticks` are 
 
 `.github/workflows/deploy.yml` does this on staging and production; locally, `pnpm stack:up` does.
 
-1. Run **migrate** to completion, as `comprobify_owner`. It also publishes a new version of any legal text that changed in the repo, which asks every company to accept it again. It sets `lock_timeout`, so a held lock fails it fast instead of blocking traffic. Close any SQL client on the database first (Appendix B, lesson 12).
+1. Run **migrate** to completion, as `comprobify_owner`. It also writes any legal text that changed in the repo as the draft of its next version; nothing reaches the companies or the public site until the super admin publishes it in **Administración → Documentos legales** (ADR-076). It sets `lock_timeout`, so a held lock fails it fast instead of blocking traffic. Close any SQL client on the database first (Appendix B, lesson 12).
 2. Start **web** and **worker** with the new image, as `comprobify_app`.
 3. Wait for `GET /health` to return 200 before routing traffic.
 
@@ -166,7 +166,7 @@ The area also requires two-step verification, so set it up on that account befor
 | `SIGN_UP_OPEN` | web | Whether anyone may create an account and see the prices. Required in production; unset elsewhere means open. `false` hides the pricing page and every sign-up link and core refuses a sign-up; invitations still work (ADR-059). |
 | `AGREEMENTS_ENABLED` | web | `false` until the owner approves the legal texts (`docs/legal/review-notes.md`). When `true`, go-live requires acceptance. |
 | `SUPPORT_PHONE` | web | Optional. A WhatsApp number with country code, shown with `SUPPORT_EMAIL` on the public support page. |
-| `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS`, `SUPPORT_EMAIL` | web | The operator named in the legal texts. Required when `AGREEMENTS_ENABLED` is `true`. `OPERATOR_RUC` is also printed on every document as "RUC Proveedor" (Anexo 26, ADR-013), so it is required in production whether or not agreements are on. |
+| `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS`, `SUPPORT_EMAIL` | web | The operator named in the legal texts. Required when `AGREEMENTS_ENABLED` is `true`. With all four set, the published privacy policy and terms are public at `/privacy` and `/terms` (ADR-076). `OPERATOR_RUC` is also printed on every document as "RUC Proveedor" (Anexo 26, ADR-013), so it is required in production whether or not agreements are on. |
 | `CONSUMER_FINAL_MAX_AMOUNT` | web | The most a consumidor final invoice may total, `50.00` by default (FR-DOC-9). |
 | `PAYPHONE_TOKEN`, `PAYPHONE_STORE_ID` | web, worker | Card payments through Payphone (ADR-033): both or neither. Unset, card payments are refused and transfers carry on. Leave them unset in a restored copy of real data. The token reaches the payer's browser (Payphone's widget needs it), so it is rotatable, not secret from a company. |
 | `BANK_TRANSFER_BANK_NAME`, `BANK_TRANSFER_ACCOUNT_TYPE`, `BANK_TRANSFER_ACCOUNT_NUMBER`, `BANK_TRANSFER_ACCOUNT_HOLDER`, `BANK_TRANSFER_IDENTIFICATION` | web | The operator's account companies transfer to, shown with each payment: all five or none. Unset, the page asks the company to contact support for them. |

@@ -344,11 +344,17 @@ Seen signed out, so use a private window. They need no company; run them any tim
 
 ### B2 · The legal documents
 
-**Needs:** B1. **Leaves:** Comercial Andina has accepted the terms.
+**Needs:** A3, B1. **Leaves:** the three texts published; Comercial Andina has accepted them.
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Dashboard | A blue banner "Acepta los documentos legales" with **Revisar y aceptar** |
+| 0a | Before publishing: as the company's owner, the dashboard; then `/es/privacy` in a private window | No banner: nothing is published, so there is nothing to accept. The privacy page answers "Página no encontrada" |
+| 0b | As Oscar: **Administración → Documentos legales** | Three rows, each "Sin publicar" with "Versión 1 lista para publicar" (or the next number, on a database that published before) |
+| 0c | Open **Política de Privacidad** | The draft from the repo, with its `{{operador.nombre}}` and other placeholders as written, and **Publicar la versión 1** |
+| 0d | **Publicar la versión 1**, then confirm | "Documento publicado."; the page now shows "Publicada: versión 1" with the date and your name, and the draft is gone ("Igual a la publicada" on the list). Publish the other two the same way |
+| 0e | **Registro de administración** | "Publicó un documento legal", once per text, with its type and version |
+| 0f | `/es/privacy` and `/es/terms` in the private window | The texts with the operator's details filled in, "Versión 1, publicada el …", and **Privacidad** and **Términos** in the footer |
+| 1 | As the owner: the dashboard | A blue banner "Acepta los documentos legales" with **Revisar y aceptar** |
 | 2 | **Revisar y aceptar** | Three documents (Términos, Privacidad, Acuerdo de Procesamiento de Datos), each **Pendiente** |
 | 3 | Open each | The company's own copy: Comercial Andina's name and RUC and the operator's details filled in, no `{{…}}` left |
 | 4 | Back: there is one tick per document ("He leído y acepto, en nombre de mi empresa: Términos de Servicio", and the same for the other two). Try **Aceptar** with one left unticked, then tick all three and **Aceptar** | The browser asks for the missing tick; with all three: "Documentos aceptados.", each "Aceptado el …" |

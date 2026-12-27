@@ -63,6 +63,7 @@ A change to any of these is a change to the texts, in the same piece of work (`d
 | Rate-limit counters are hashed and pruned after a day | `packages/core/src/identity/rate-limit.ts` |
 | A device is remembered 30 days, never the operator's | ADR-045 |
 | Payphone's payer details are dropped | `packages/core/src/billing/payphone.ts` |
+| A text reaches companies and the public only when the super admin publishes it; the privacy policy and the terms are public, with the operator's details and no company's (ADR-076) | `platform/agreements.ts`, migration 0091's triggers; `/privacy` and `/terms`; `packages/core/src/agreements/index.test.ts` refuses a company placeholder in either |
 | Files (proofs, logos) are in the database | `payment_proofs`, `tenant_logos` |
 | The retention periods | `RETENTION` in `packages/core/src/kernel/retention.ts`, tabled in `docs/legal/retention.md` |
 | Notifications and the activity log are deleted after their periods, and only then | `app_prune_notifications`, `app_prune_audit_events` (migration 0081, ADR-064), which refuse a more recent cutoff |

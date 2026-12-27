@@ -3,7 +3,7 @@ import { routing } from '@/i18n/routing';
 
 // The pages search engines may list: the public ones on the landing host (ADR-048). Every
 // other page is noindex, set by the locale layout.
-export const PUBLIC_PAGES = ['', '/pricing', '/support'] as const;
+export const PUBLIC_PAGES = ['', '/pricing', '/support', '/privacy', '/terms'] as const;
 export type PublicPage = (typeof PUBLIC_PAGES)[number];
 
 // Each language's address of a public page, and the default for any other language.

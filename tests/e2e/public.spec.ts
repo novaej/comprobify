@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { publishLegalTexts } from './legal';
 import { look } from './look';
 
 // FR-UX-5: the public pages, seen without signing in. Prices are the starting placeholders
@@ -54,6 +55,33 @@ test.describe('the public pages', () => {
       await expect(page.getByRole('link', { name: /soporte@example\.com/ })).toBeVisible();
     }
     await look(page, 'support');
+  });
+
+  // Shown once the operator's details are set, as in the app Playwright starts.
+  test('the footer leads to the privacy policy and the terms, with the operator filled in', async ({
+    page,
+  }) => {
+    test.skip(process.env.E2E_AGREEMENTS !== 'true', 'needs the operator details');
+    await publishLegalTexts();
+    await page.goto('/es');
+    const legal = page.getByRole('navigation', { name: 'Legal' });
+    await legal.getByRole('link', { name: 'Privacidad' }).click();
+    await expect(page).toHaveURL(/\/es\/privacy$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Política de Privacidad' }),
+    ).toBeVisible();
+    await expect(page.getByText('Operadora de Pruebas').first()).toBeVisible();
+    await expect(page.getByText('{{')).toHaveCount(0);
+    await look(page, 'privacy');
+    await page
+      .getByRole('navigation', { name: 'Legal' })
+      .getByRole('link', { name: 'Términos' })
+      .click();
+    await expect(page).toHaveURL(/\/es\/terms$/);
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Términos de Servicio' }),
+    ).toBeVisible();
+    await look(page, 'terms');
   });
 
   test('the header leads to the other pages and into the app', async ({ page }) => {

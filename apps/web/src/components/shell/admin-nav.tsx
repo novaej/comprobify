@@ -14,6 +14,7 @@ import {
   Mail,
   Package,
   ReceiptText,
+  Scale,
   Menu,
   ScrollText,
   ShieldCheck,
@@ -40,6 +41,7 @@ type AdminItem = {
     | 'payments'
     | 'invoicing'
     | 'cards'
+    | 'legal'
     | 'notifications'
     | 'activity'
     | 'plans'
@@ -93,6 +95,7 @@ const GROUPS: { group: 'operate' | 'catalog'; items: AdminItem[] }[] = [
       { href: '/admin/modules', icon: Blocks, labelKey: 'modules', section: '/admin/modules' },
       { href: '/admin/prices', icon: Tag, labelKey: 'prices', section: '/admin/prices' },
       { href: '/admin/emails', icon: Mail, labelKey: 'emails', section: '/admin/emails' },
+      { href: '/admin/legal', icon: Scale, labelKey: 'legal', section: '/admin/legal' },
     ],
   },
 ];

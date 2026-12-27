@@ -60,6 +60,9 @@ export type Runtime = {
   sri: SriClient;
   // Null while the legal texts are under review (AGREEMENTS_ENABLED=false).
   agreementParties: AgreementParties | null;
+  // The public privacy and terms pages, apart from acceptance: null until the operator's details
+  // are all set, whether or not companies accept the texts yet.
+  publicLegalParties: AgreementParties | null;
   // Shown on the public support page; either may be missing.
   support: { email: string | null; phone: string | null };
 };
@@ -84,6 +87,17 @@ async function start(): Promise<Runtime> {
     maxConnections: env.WEB_DATABASE_CONNECTIONS - JOBS_CONNECTIONS.web,
   });
   await db.assertSafeConnection();
+  const parties: AgreementParties | null =
+    env.OPERATOR_NAME && env.OPERATOR_RUC && env.OPERATOR_ADDRESS && env.SUPPORT_EMAIL
+      ? {
+          operator: {
+            name: env.OPERATOR_NAME,
+            ruc: env.OPERATOR_RUC,
+            address: env.OPERATOR_ADDRESS,
+            supportEmail: env.SUPPORT_EMAIL,
+          },
+        }
+      : null;
   // Web only sends (ADR-005).
   const jobs = createJobs({
     connectionString: env.DATABASE_URL,
@@ -197,18 +211,10 @@ async function start(): Promise<Runtime> {
       providerRuc: env.OPERATOR_RUC ?? null,
       consumerFinalMaxAmount: env.CONSUMER_FINAL_MAX_AMOUNT,
     },
-    // Env validation guarantees these when agreements are on.
     support: { email: env.SUPPORT_EMAIL ?? null, phone: env.SUPPORT_PHONE ?? null },
-    agreementParties: env.AGREEMENTS_ENABLED
-      ? {
-          operator: {
-            name: env.OPERATOR_NAME!,
-            ruc: env.OPERATOR_RUC!,
-            address: env.OPERATOR_ADDRESS!,
-            supportEmail: env.SUPPORT_EMAIL!,
-          },
-        }
-      : null,
+    // Env validation guarantees these when agreements are on.
+    agreementParties: env.AGREEMENTS_ENABLED ? parties : null,
+    publicLegalParties: parties,
   };
 }
 
