@@ -167,11 +167,29 @@ describe('prices', () => {
       notice: false,
     });
     expect((await planPrice(today))?.toFixed(2)).toBe('10.00');
+    // ADR-079: published today and paid by nobody, so another for today replaces it.
+    const tuned = await draftPrice(admin, db, { kind: 'PLAN', planKey, amount: '11.00' });
+    expect(await publishPrice(admin, db, { id: tuned.id }, testNotice)).toEqual({
+      effectiveOn: today,
+      notice: false,
+    });
+    expect((await planPrice(today))?.toFixed(2)).toBe('11.00');
+    const back = await draftPrice(admin, db, { kind: 'PLAN', planKey, amount: '10.00' });
+    await publishPrice(admin, db, { id: back.id }, testNotice);
+    expect((await planPrice(today))?.toFixed(2)).toBe('10.00');
+    // The replaced rows stay, frozen, for the history.
+    const replaced = (
+      await sql(`SELECT id FROM prices WHERE plan_id = $1 AND status = 'REPLACED'`, [planId])
+    ).rows as { id: string }[];
+    expect(replaced).toHaveLength(2);
+    await expect(
+      sql(`UPDATE prices SET amount = 1 WHERE id = $1`, [replaced[0]!.id]),
+    ).rejects.toThrow(/can not change/);
+    await expect(
+      sql(`UPDATE prices SET status = 'PUBLISHED' WHERE id = $1`, [replaced[0]!.id]),
+    ).rejects.toThrow();
     // Nobody is on the plan yet, so even a rise is immediate.
     const rise = await draftPrice(admin, db, { kind: 'PLAN', planKey, amount: '12.00' });
-    expect(await failure(publishPrice(admin, db, { id: rise.id }, testNotice))).toBe(
-      'PRICE_DATE_TAKEN',
-    );
     expect(
       await publishPrice(admin, db, { id: rise.id, effectiveOn: '2026-11-11' }, testNotice),
     ).toEqual({
@@ -185,6 +203,14 @@ describe('prices', () => {
   it('gives paying companies 30 days’ notice of a rise, and a cut at once', async () => {
     await changePlan(admin, db, { realTenantId, planKey });
     expect((await line('PLAN', planKey)).affected).toBeGreaterThanOrEqual(1);
+    // Once a company pays for it, a price published today is history like any other.
+    const late = await draftPrice(admin, db, { kind: 'PLAN', planKey, amount: '9.00' });
+    expect(
+      await failure(
+        publishPrice(admin, db, { id: late.id, effectiveOn: '2026-11-11' }, testNotice),
+      ),
+    ).toBe('PRICE_DATE_TAKEN');
+    await discardPrice(admin, db, late.id);
     const rise = await draftPrice(admin, db, { kind: 'PLAN', planKey, amount: '15.00' });
     expect(
       await failure(

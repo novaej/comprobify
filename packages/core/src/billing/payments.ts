@@ -20,6 +20,7 @@ import { auditActor, recordAudit } from '../audit';
 import {
   applyAddModule,
   applyDropAddOn,
+  applyDropKeptModules,
   applyDropLeavingAddOns,
   CUSTOM_PLAN_KEY,
   applySubscriptionTerm,
@@ -208,7 +209,15 @@ export async function lockPayment(tx: Tx['db'], id: string): Promise<PaymentRow>
 // period would pay for what it no longer has.
 export async function monthlyCharge(
   tx: Tx['db'],
-  input: { subscriptionId: string; planId: string; seats: number; on: string; until: string },
+  input: {
+    subscriptionId: string;
+    planId: string;
+    seats: number;
+    on: string;
+    until: string;
+    // Modules a plan change keeps as add-ons, not on the subscription yet (ADR-078).
+    keeping?: { id: string; key: string }[];
+  },
 ): Promise<{ total: Dec; lines: { kind: string; key: string; monthly: string }[] }> {
   const { planId, on } = input;
   const [plan] = await tx.select().from(schema.plans).where(eq(schema.plans.id, planId));
@@ -271,6 +280,13 @@ export async function monthlyCharge(
     if (price === null) continue;
     total = total.add(price);
     lines.push({ kind: 'MODULE', key: addOn.key, monthly: price.toFixed(2) });
+  }
+  for (const kept of input.keeping ?? []) {
+    if (inPlan.has(kept.id)) continue;
+    const price = await priceOn(tx, { kind: 'MODULE', moduleId: kept.id }, on);
+    if (price === null) throw new DomainError('PLAN_NOT_SOLD', 'That module has no price');
+    total = total.add(price);
+    lines.push({ kind: 'MODULE', key: kept.key, monthly: price.toFixed(2) });
   }
   if (input.seats > 0) {
     const seat = await priceOn(tx, { kind: 'SEAT' }, on);
@@ -807,11 +823,14 @@ async function isCustom(tx: Tx['db'], planId: string): Promise<boolean> {
   return plan?.key === CUSTOM_PLAN_KEY;
 }
 
+const KEEP_SKIPS = new Set(['MODULE_ALREADY_ADDED', 'MODULE_IN_PLAN', 'MODULE_NOT_AVAILABLE']);
+
 // What a change does to the subscription, paid or free (ADR-029, ADR-030).
 export type Change = Pick<
   PaymentRow,
   'purpose' | 'targetPlanId' | 'targetInterval' | 'targetSeats' | 'targetModuleId'
->;
+> &
+  Partial<Pick<PaymentRow, 'keptModuleIds'>>;
 
 export async function applyChange(
   tx: Tx['db'],
@@ -903,6 +922,21 @@ export async function applyChange(
       throw new DomainError('PAYMENT_PURPOSE_UNSUPPORTED', 'This payment changes no subscription');
   }
   const before = await applySubscriptionTerm(tx, company, term);
+  if (change.purpose === 'TIER_CHANGE') {
+    // A lower plan that was due at the period end is dropped, and with it what it was to keep;
+    // what this change keeps starts now, with the new plan (ADR-078).
+    await applyDropKeptModules(tx, company, now);
+    for (const moduleId of change.keptModuleIds ?? []) {
+      const [module] = await tx
+        .select({ key: schema.modules.key })
+        .from(schema.modules)
+        .where(eq(schema.modules.id, moduleId));
+      // Verifying a payment never fails on a module that changed since it was opened.
+      await applyAddModule(tx, company, { moduleKey: module!.key }).catch((error: unknown) => {
+        if (!(error instanceof DomainError) || !KEEP_SKIPS.has(error.code)) throw error;
+      });
+    }
+  }
   return { before, term };
 }
 

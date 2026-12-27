@@ -652,6 +652,20 @@
       "when": 1798384732393,
       "tag": "0092_ai_connection_name",
       "breakpoints": true
+    },
+    {
+      "idx": 93,
+      "version": "7",
+      "when": 1798399777926,
+      "tag": "0093_kept_modules",
+      "breakpoints": true
+    },
+    {
+      "idx": 94,
+      "version": "7",
+      "when": 1798409865622,
+      "tag": "0094_price_replaced",
+      "breakpoints": true
     }
   ]
 }

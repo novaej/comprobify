@@ -927,7 +927,10 @@
       "cancelled": "Suscripción cancelada",
       "finishPayment": "Termina o cancela el pago pendiente antes de pedir otro cambio.",
       "managed": "Comprobify gestiona tu plan Personalizado. Para cambiarlo, escríbenos.",
-      "upcoming": "El precio de {plan} cambia a {monthly} al mes desde el {date}: tus renovaciones desde esa fecha se cobran al nuevo precio."
+      "upcoming": "El precio de {plan} cambia a {monthly} al mes desde el {date}: tus renovaciones desde esa fecha se cobran al nuevo precio.",
+      "keepTitle": "Lo que el nuevo plan no incluye",
+      "keepHint": "Márcalo para conservarlo como módulo adicional, cobrado con el plan.",
+      "keepOption": "Conservar {module} ({monthly} al mes)"
     },
     "seats": {
       "title": "Usuarios adicionales",
@@ -3339,7 +3342,8 @@
     "CARD_TOO_MANY_ATTEMPTS": "Hay varios intentos con tarjeta sin resolver. Espera unos minutos o paga con transferencia.",
     "CUSTOM_PLAN_MANAGED": "Comprobify gestiona tu plan. Escríbenos para cambiarlo.",
     "RENEWAL_ALREADY_PAID": "Ya pagaste el próximo periodo; haz el cambio cuando empiece.",
-    "NO_NEGOTIATED_PRICE": "Tu plan todavía no tiene precio. Escríbenos."
+    "NO_NEGOTIATED_PRICE": "Tu plan todavía no tiene precio. Escríbenos.",
+    "MODULE_NOT_KEEPABLE": "Ese módulo no se puede conservar con este plan."
   },
   "adminPayments": {
     "title": "Pagos",

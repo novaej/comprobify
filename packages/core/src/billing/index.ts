@@ -71,7 +71,7 @@ export {
   resumeSubscription,
   seatsInput,
 } from './changes';
-export type { ChangeQuote, ChangeResult, PlanChangeInput } from './changes';
+export type { ChangeQuote, ChangeResult, KeepableModule, PlanChangeInput } from './changes';
 export { consumePack, packBalance } from './packs';
 export { BILLING_DAYS, runBillingDay } from './daily';
 export type { BillingDayDeps, BillingDayResult } from './daily';

@@ -927,7 +927,10 @@
       "cancelled": "Subscription cancelled",
       "finishPayment": "Finish or cancel the open payment before asking for another change.",
       "managed": "Comprobify manages your Custom plan. Write to us to change it.",
-      "upcoming": "The price of {plan} changes to {monthly} a month from {date}: your renewals from that date are charged at the new price."
+      "upcoming": "The price of {plan} changes to {monthly} a month from {date}: your renewals from that date are charged at the new price.",
+      "keepTitle": "What the new plan doesn't include",
+      "keepHint": "Tick it to keep it as an add-on, charged with the plan.",
+      "keepOption": "Keep {module} ({monthly} a month)"
     },
     "seats": {
       "title": "Extra users",
@@ -3339,7 +3342,8 @@
     "CARD_TOO_MANY_ATTEMPTS": "There are several unresolved card attempts. Wait a few minutes or pay by transfer.",
     "CUSTOM_PLAN_MANAGED": "Comprobify manages your plan. Write to us to change it.",
     "RENEWAL_ALREADY_PAID": "You already paid the next period; make the change once it starts.",
-    "NO_NEGOTIATED_PRICE": "Your plan has no price yet. Write to us."
+    "NO_NEGOTIATED_PRICE": "Your plan has no price yet. Write to us.",
+    "MODULE_NOT_KEEPABLE": "That module can't be kept with this plan."
   },
   "adminPayments": {
     "title": "Payments",

@@ -26,6 +26,8 @@ Si te equivocaste, puedes cancelar un pago mientras está por pagar. Si Comprobi
 - **Bajar a un plan más barato**, o pasar de anual a mensual, no cobra nada ahora: aplica el día de tu renovación, que ya se cobra al precio del plan nuevo. Hasta entonces puedes **Deshacer** el cambio.
 - **Pasar de mensual a anual** se cobra ahora, descontando lo que no usaste del mes.
 
+Si el plan nuevo no incluye algo que usas hoy, como la **Integración API**, el cambio te ofrece conservarlo como módulo adicional, con su precio al mes: marcas lo que quieres conservar y el total ya lo incluye. La Integración API viene marcada, porque tus otros sistemas dependen de ella; desmárcala si ya no la usas. Lo que no conserves deja de estar disponible cuando el cambio aplica.
+
 ## Usuarios adicionales, módulos y paquetes
 
 - **Usuarios adicionales**: si necesitas más personas que las que incluye tu plan, agrégalas. Se cobran por los días que quedan del periodo; quitarlas aplica al final del periodo.

@@ -14,6 +14,7 @@ export {
   applyClearLimit,
   applyClearOverride,
   applyDropAddOn,
+  applyDropKeptModules,
   applyDropAllAddOns,
   applyDropLeavingAddOns,
   applyComplimentary,

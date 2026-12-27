@@ -456,8 +456,8 @@ export async function publishPrice(
       throw new DomainError('PRICE_NOTICE_TOO_SHORT', 'This price needs more notice', {
         earliest: earliest.on,
       });
-    const taken = await tx
-      .select({ id: schema.prices.id })
+    const [taken] = await tx
+      .select({ id: schema.prices.id, publishedAt: schema.prices.publishedAt })
       .from(schema.prices)
       .where(
         and(
@@ -466,10 +466,22 @@ export async function publishPrice(
           eq(schema.prices.effectiveOn, effectiveOn),
         ),
       );
-    if (taken.length > 0)
-      throw new DomainError('PRICE_DATE_TAKEN', 'Another price starts on that date', {
-        effectiveOn,
-      });
+    // ADR-079: a price published today that nobody pays yet is still being tuned, so another
+    // for the same day replaces it. Anything older, or paid for, is history.
+    if (taken) {
+      const replaceable =
+        taken.publishedAt !== null &&
+        ecuadorDate(taken.publishedAt) === today &&
+        (await affectedBy(tx, thingOf(row))) === 0;
+      if (!replaceable)
+        throw new DomainError('PRICE_DATE_TAKEN', 'Another price starts on that date', {
+          effectiveOn,
+        });
+      await tx
+        .update(schema.prices)
+        .set({ status: 'REPLACED' })
+        .where(eq(schema.prices.id, taken.id));
+    }
     await tx
       .update(schema.prices)
       .set({
@@ -488,6 +500,7 @@ export async function publishPrice(
         amount: row.amount,
         effectiveOn,
         notice: earliest.notice,
+        ...(taken ? { replaced: taken.id } : {}),
       },
     });
     // FR-BILL-6: a rise that reaches paying companies is told to them, and they can't turn it off.
