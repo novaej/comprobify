@@ -4127,7 +4127,7 @@
           "description": "Connect your store or your system: issue documents and look up clients and products through the API, and get told when the SRI authorizes each one."
         },
         "assistants": {
-          "title": "AI assistants",
+          "title": "AI connection",
           "description": "Ask Claude or ChatGPT how much you sold or who owes you, and have it issue an invoice: it shows you what it will do and does it only once you approve."
         }
       }
@@ -4608,7 +4608,7 @@
       "body": "{assistant} wants to work with Comprobify for you. Choose the company it will work with: it can see and do there what you can, nothing more.",
       "company": "Company",
       "test": "{name} · Test environment",
-      "none": "None of your companies has AI assistants in its plan. The company's owner can add it in Plan and payments.",
+      "none": "None of your companies has the AI connection in its plan. The company's owner can add it in Plan and payments.",
       "continue": "Continue",
       "continuing": "Continuing…"
     },
@@ -4637,7 +4637,7 @@
       "body": "This authorization has expired or is not valid. Connect Comprobify again from your assistant."
     },
     "errors": {
-      "FEATURE_NOT_ENABLED": "This company's plan doesn't include AI assistants.",
+      "FEATURE_NOT_ENABLED": "This company's plan doesn't include the AI connection.",
       "NOT_A_MEMBER": "You are no longer a member of this company.",
       "ASSISTANT_NOT_FOUND": "This assistant is no longer registered. Connect again from your assistant.",
       "SESSION_EXPIRED": "Your session has ended. Connect again from your assistant.",
@@ -4647,7 +4647,7 @@
   "assistants": {
     "mineTitle": "Connected assistants",
     "mineDescription": "The AI assistants (Claude, ChatGPT and others) you authorized to work as you. Each one on one company. Disconnecting one stops it at its next request.",
-    "companyTitle": "AI assistants",
+    "companyTitle": "AI connection",
     "companyDescription": "The assistants members connected to this company. Each acts as the member who connected it, with their permissions. Disconnecting one stops it at its next request.",
     "table": {
       "assistant": "Assistant",

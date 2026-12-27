@@ -42,7 +42,7 @@ Responde con tres cosas:
 | [Referencia](/api/referencia) | Cada endpoint con sus parámetros, cuerpo y respuesta, generada del documento OpenAPI. |
 | [Emitir comprobantes](/api/emitir) | Facturas, notas de crédito y guías, con ejemplos, y cómo seguir su estado. |
 | [Webhooks](/api/webhooks) | Los eventos, la firma y los reintentos. |
-| [Asistentes de IA](/api/asistentes) | Conectar Claude, ChatGPT u otro asistente por MCP. |
+| [Conexión con IA](/api/asistentes) | Conectar Claude, ChatGPT u otro asistente por MCP. |
 | [Errores](/api/errors/) | El formato y cada código. |
 
 El documento OpenAPI 3.1 completo está en [`/v1/openapi.json`](https://app.comprobify.com/v1/openapi.json), para generar un cliente o importarlo en Postman o Insomnia.

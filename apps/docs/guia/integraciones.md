@@ -1,6 +1,6 @@
 # Integraciones
 
-**Integraciones** conecta tus otros sistemas con Comprobify: tu ERP, tu tienda en línea, tu sistema contable. Lo ven el propietario y los administradores, en las empresas cuyo plan incluye **Integración API** o **Asistentes IA**.
+**Integraciones** conecta tus otros sistemas con Comprobify: tu ERP, tu tienda en línea, tu sistema contable. Lo ven el propietario y los administradores, en las empresas cuyo plan incluye **Integración API** o **Conexión con IA**.
 
 Lo que pongas aquí es de la copia que tienes abierta: en **Pruebas**, API keys y webhooks que solo tocan la copia de pruebas; en **Producción**, los de tu empresa real. Prueba primero en **Pruebas**.
 
@@ -36,9 +36,9 @@ En la página de cada webhook:
 
 Si tu sistema no responde durante tres días, desactivamos el webhook y te avisamos. Cuando el sistema esté bien, actívalo de nuevo.
 
-## Asistentes de IA
+## Conexión con IA
 
-En **Asistentes de IA** ves los asistentes (Claude, ChatGPT y otros) que los miembros conectaron a esta empresa: quién lo conectó, si solo consulta o también opera, y desde cuándo. **Desconectar** detiene cualquiera. Cada persona conecta los suyos desde su asistente: ver [Asistentes conectados](/guia/asistentes).
+En **Conexión con IA** ves los asistentes (Claude, ChatGPT y otros) que los miembros conectaron a esta empresa: quién lo conectó, si solo consulta o también opera, y desde cuándo. **Desconectar** detiene cualquiera. Cada persona conecta los suyos desde su asistente: ver [Asistentes conectados](/guia/asistentes).
 
 ## Para quien programa
 

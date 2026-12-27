@@ -30,7 +30,7 @@ features:
   - title: API y webhooks
     details: Conecta tu ERP o tu tienda en línea para emitir comprobantes y recibir avisos cuando el SRI responde.
     link: /api/
-  - title: Asistentes de IA
+  - title: Conexión con IA
     details: Consulta y opera Comprobify desde Claude, ChatGPT u otro asistente, con una vista previa antes de cada operación.
     link: /guia/asistentes
 ---

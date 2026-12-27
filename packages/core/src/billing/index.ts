@@ -7,6 +7,7 @@ export {
   priceOn,
   publishPrice,
   publishPriceInput,
+  scheduledPrices,
   syncPrices,
   tellUpcomingRises,
   YEARLY_MONTHS,

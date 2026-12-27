@@ -57,7 +57,7 @@ const api = [
       { text: 'Emitir comprobantes', link: '/api/emitir' },
       { text: 'Límites e idempotencia', link: '/api/limites' },
       { text: 'Webhooks', link: '/api/webhooks' },
-      { text: 'Asistentes de IA (MCP)', link: '/api/asistentes' },
+      { text: 'Conexión con IA (MCP)', link: '/api/asistentes' },
       { text: 'Errores', link: '/api/errors/' },
       { text: 'Referencia', link: '/api/referencia' },
     ],

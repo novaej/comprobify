@@ -11,7 +11,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - [ ] Owner: set `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS` and `SUPPORT_EMAIL` in production's `RUNTIME_ENV` and deploy; then read the privacy policy and the terms in **Administración → Documentos legales** and publish them: `/privacy` and `/terms` go public, whatever `AGREEMENTS_ENABLED` says (ADR-076). The DPA can wait for the legal review, but acceptance needs all three published. Mailgun's request below asks for the privacy policy's address, `https://comprobify.com/es/privacy`.
 - [ ] Owner: register `comprobify.com` and `docs.comprobify.com` in Google Search Console (a TXT record in Cloudflare), submit both `sitemap.xml`, and ask it to remove results that still show the previous system's pages (ADR-063).
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain). One 1,000-invoice batch emails 1,000 buyers' copies.
-- [ ] Owner: the real prices, pack sizes and plan limits in place of the placeholders (platform area: Precios, Planes), the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-027, ADR-033).
+- [ ] Owner: after the deploy that carries it, `pnpm catalog:apply --super-admin <email>` against production (a dry run, then `--commit`), so the plans, limits and prices are the launch catalog (ADR-077); then the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-033).
 - [ ] Owner: then `SIGN_UP_OPEN=true` in production's `RUNTIME_ENV`, and deploy (ADR-059).
 
 ## After go-live
@@ -25,14 +25,11 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 ## Milestone 11+ (post-MVP)
 
 - Reportes avanzados, coming soon until then and still in Empresa (ADR-011): decide what it adds over the basic reports, then make it available.
-- Retención, liquidación de compra and received XML import. Each new document type also joins the API (`POST /v1/…` in `packages/core/src/api/issuing.ts`, ADR-072) and the Integración plans, in their seed (`API` in `entitlements/catalog.ts`, which a test holds to every available document type) and in production's plan editor.
+- Retención, liquidación de compra and received XML import. Each new document type also joins the API (`POST /v1/…` in `packages/core/src/api/issuing.ts`, ADR-072) and the Integración plans' seed (`API` in `entitlements/catalog.ts`, which a test holds to every available document type); the launch catalog already puts retenciones and liquidaciones in every plan (ADR-077), and received XML import, a new module, needs its place there.
 - Putting the integrations on sale (ADR-067 to ADR-075), once they are tested locally (there is no staging):
-     - in the plan editor, `API_KEYS_MAX`, `API_RATE_LIMIT` and `WEBHOOK_ENDPOINTS_MAX` on every plan that can have the module: the Integración plans, and the others too, since any paying plan can buy **Integración API** as an add-on once it is available (`buyAddOn`). Limits come from the plan, so without them an add-on gets no keys or webhooks and the rate limit defaults to 60. New databases seed the Integración plans with 5 keys, 120 requests a minute and 5 webhooks;
-     - in production's plan editor, **Guías de remisión** added to the three Integración plans, which the seed now gives new databases (ADR-072);
-     - the add-on's price, and the Integración plans out of draft;
-     - decide what a plan change from Integración to a plan without the module does with it. Today the API stops until the company buys the add-on, which it can't do in advance; the change could offer to keep it as an add-on (ADR-072);
-     - decide which plans include **Asistentes IA** (`MCP_READ`, and `MCP_WRITE` to operate) or sell it as an add-on; the MCP server's rate limit is the plan's `API_RATE_LIMIT`;
-     - last, **Integración API** and **Asistentes IA** from coming soon to available. The landing's cards for them and the pricing page follow on their own, within 30 seconds.
+     - a plan change from Integración to a plan without the API offers to keep it as the add-on, in the same payment, so the company's systems don't stop (decided 2026-12-27). Today the API stops at the change, and the add-on can't be bought in advance (ADR-072); a change to a plan that includes the API needs nothing;
+     - **Conexión con IA** (`MCP_READ`, and `MCP_WRITE` to operate) included in the top plan and sold as an add-on to the others, Integración included (decided 2026-12-27; in the launch catalog, ADR-077); the MCP server's rate limit is the plan's `API_RATE_LIMIT`;
+     - the Integración plans out of draft, and last, **Integración API** and **Conexión con IA** from coming soon to available (their plans, limits and prices are in the launch catalog, ADR-077). The landing's cards for them and the pricing page follow on their own, within 30 seconds.
 - **Owner, to put the API on its own host** (until then `/v1` answers on the app host, behind `API_ACCESS`, ADR-071):
   - add `api.comprobify.com` to production's `hostnames` in `infra/terraform/environments/production/terraform.tfvars` and apply; this makes the proxied DNS record (production manages its DNS) and, at the next deploy, gives Caddy the name;
   - only once that name answers, set `API_URL=https://api.comprobify.com` in production's `RUNTIME_ENV`, and deploy: set first, `/v1` stops answering on the app host before the new one exists;

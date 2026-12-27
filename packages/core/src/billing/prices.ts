@@ -82,6 +82,30 @@ export async function upcomingPrice(tx: Tx['db'], thing: PricedThing, on: string
 
 const DRAFT_NOT_FOUND = () => new DomainError('NOT_FOUND', 'Price draft not found');
 
+// For `pnpm catalog:apply`: the amount each thing is last scheduled at, whether in force now or
+// dated ahead. Null when it stops being sold; undefined when it was never priced.
+export async function scheduledPrices(
+  actor: PlatformActor,
+  db: Database,
+  raws: DraftPriceInput[],
+): Promise<(string | null | undefined)[]> {
+  await assertSuperAdmin(db.identity, actor);
+  return db.withSystem('super admin: read scheduled prices', async ({ db: tx }) => {
+    const amounts: (string | null | undefined)[] = [];
+    for (const raw of raws) {
+      const thing = await thingFor(tx, draftPriceInput.parse(raw));
+      const [row] = await tx
+        .select({ amount: schema.prices.amount })
+        .from(schema.prices)
+        .where(and(sameThing(thing), eq(schema.prices.status, 'PUBLISHED')))
+        .orderBy(desc(schema.prices.effectiveOn))
+        .limit(1);
+      amounts.push(row ? (row.amount == null ? null : new Dec(row.amount).toFixed(2)) : undefined);
+    }
+    return amounts;
+  });
+}
+
 // The things the platform sells today, each with its prices.
 export type PriceLine = {
   kind: PriceKind;

@@ -136,8 +136,9 @@ export const STARTING_MODULES = [
   },
   {
     key: 'AI_ASSISTANTS',
-    nameEs: 'Asistentes IA',
-    nameEn: 'AI assistants',
+    // The customer connects their own assistant (Claude, ChatGPT); we provide no assistant.
+    nameEs: 'Conexión con IA',
+    nameEn: 'AI connection',
     status: 'COMING_SOON',
     features: ['MCP_READ', 'MCP_WRITE'],
   },

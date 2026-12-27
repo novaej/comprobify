@@ -389,7 +389,7 @@ export function createMcpEndpoint(deps: McpDeps): (request: Request) => Promise<
         throw error;
       }
       if (!hasFeature(ctx, 'MCP_READ'))
-        return jsonRpcError(403, "The company's plan no longer includes AI assistants");
+        return jsonRpcError(403, "The company's plan no longer includes the AI connection");
       const tokenScopes = (stringClaim(claims, 'scope') ?? '').split(' ');
       const scopes = grant.scopes.filter((scope) => tokenScopes.includes(scope));
       const decision = await deps.limiter.take(ctx, grant.id);

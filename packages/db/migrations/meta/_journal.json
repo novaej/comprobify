@@ -645,6 +645,13 @@
       "when": 1798379137527,
       "tag": "0091_agreement_drafts",
       "breakpoints": true
+    },
+    {
+      "idx": 92,
+      "version": "7",
+      "when": 1798384732393,
+      "tag": "0092_ai_connection_name",
+      "breakpoints": true
     }
   ]
 }
