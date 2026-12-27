@@ -28,13 +28,15 @@ export const PRICE_KINDS = ['PLAN', 'MODULE', 'SEAT', 'PACK'] as const;
 export type PriceKind = (typeof PRICE_KINDS)[number];
 
 // A draft is the super admin's work in progress; publishing dates it and it never changes
-// again. A draft that isn't wanted is discarded, never deleted (rule 12).
-export const PRICE_STATUSES = ['DRAFT', 'PUBLISHED', 'DISCARDED'] as const;
+// again. A draft that isn't wanted is discarded, never deleted (rule 12). A price published
+// today that nobody pays yet can be replaced by another for the same day (ADR-079).
+export const PRICE_STATUSES = ['DRAFT', 'PUBLISHED', 'DISCARDED', 'REPLACED'] as const;
 export type PriceStatus = (typeof PRICE_STATUSES)[number];
 export const PRICE_TRANSITIONS: Record<PriceStatus, readonly PriceStatus[]> = {
   DRAFT: ['PUBLISHED', 'DISCARDED'],
-  PUBLISHED: [],
+  PUBLISHED: ['REPLACED'],
   DISCARDED: [],
+  REPLACED: [],
 };
 
 // Platform data, like the plans it prices: no tenant, written in system context only.
@@ -76,7 +78,7 @@ export const prices = pgTable(
     check('prices_withdrawn_check', sql`amount IS NOT NULL OR kind = 'PACK'`),
     check(
       'prices_published_check',
-      sql`(status = 'PUBLISHED') = (effective_on IS NOT NULL AND published_at IS NOT NULL)`,
+      sql`(status IN ('PUBLISHED', 'REPLACED')) = (effective_on IS NOT NULL AND published_at IS NOT NULL)`,
     ),
     // One draft per thing sold, and one published price per thing and date.
     uniqueIndex('prices_one_draft')
