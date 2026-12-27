@@ -16,6 +16,7 @@
     "db:reset": "bash infra/scripts/db-reset.sh",
     "db:setup": "bash infra/scripts/db-setup.sh",
     "dev": "turbo run dev",
+    "docs:openapi": "pnpm --filter @comprobify/worker docs:openapi",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint .",

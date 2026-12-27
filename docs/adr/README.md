@@ -95,3 +95,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [072](072-issuing-through-the-api.md) | Issuing through the API, as built | Accepted |
 | [073](073-outbound-webhooks-as-built.md) | Outbound webhooks, as built | Accepted |
 | [074](074-mcp-server-as-built.md) | The MCP server and OAuth, as built | Accepted |
+| [075](075-api-documentation.md) | The API's documentation on the docs site | Accepted |

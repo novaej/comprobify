@@ -4,3 +4,5 @@ docs/
 packages/db/migrations/meta/
 playwright-report/
 test-results/
+# Written by pnpm docs:openapi, held to the API by a test.
+apps/docs/api/openapi.json

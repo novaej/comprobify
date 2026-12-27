@@ -461,7 +461,7 @@
     "description": "Quién hizo qué y cuándo en esta empresa. Los registros no se pueden editar ni borrar.",
     "empty": "Todavía no hay actividad.",
     "system": "El sistema",
-    "apiKey": "La clave «{name}» (creada por {creator})",
+    "apiKey": "La API key «{name}» (creada por {creator})",
     "viaAssistant": "{name}, mediante {assistant},",
     "allPoints": "todos los puntos",
     "on": "activada",
@@ -587,8 +587,8 @@
         "exported": "descargó datos"
       },
       "api_key": {
-        "created": "creó la clave de API",
-        "revoked": "revocó la clave de API"
+        "created": "creó la API key",
+        "revoked": "revocó la API key"
       },
       "webhook_endpoint": {
         "created": "creó el webhook",
@@ -4357,18 +4357,18 @@
   },
   "integrations": {
     "title": "Integraciones",
-    "description": "Conecta tus otros sistemas con Comprobify: claves para usar su API y webhooks que les avisan de lo que pasa.",
-    "keysTitle": "Claves de API",
-    "keysDescription": "Lo que se haga con una clave se tiene por hecho por la empresa.",
-    "modeTest": "Estás en Pruebas: estas claves (cpk_test_…) solo actúan sobre la copia de pruebas. Las claves de producción se crean en Producción.",
-    "modeLive": "Estás en Producción: estas claves (cpk_live_…) emiten comprobantes con validez tributaria. Para probar, crea una clave en Pruebas.",
-    "usage": "{used} de {limit} claves activas",
-    "usageUnlimited": "{used} claves activas",
-    "create": "Nueva clave",
-    "createDescription": "La clave se muestra una sola vez. Dale solo los permisos que necesita.",
-    "createSubmit": "Crear clave",
+    "description": "Conecta tus otros sistemas con Comprobify: API keys para usar su API y webhooks que les avisan de lo que pasa.",
+    "keysTitle": "API keys",
+    "keysDescription": "Lo que se haga con una API key se tiene por hecho por la empresa.",
+    "modeTest": "Estás en Pruebas: estas API keys (cpk_test_…) solo actúan sobre la copia de pruebas. Las de producción se crean en Producción.",
+    "modeLive": "Estás en Producción: estas API keys (cpk_live_…) emiten comprobantes con validez tributaria. Para probar, crea una API key en Pruebas.",
+    "usage": "{used} de {limit} API keys activas",
+    "usageUnlimited": "{used} API keys activas",
+    "create": "Nueva API key",
+    "createDescription": "La API key se muestra una sola vez. Dale solo los permisos que necesita.",
+    "createSubmit": "Crear API key",
     "cancel": "Cancelar",
-    "empty": "Todavía no hay claves",
+    "empty": "Todavía no hay API keys",
     "emptyHint": "Crea una para conectar tu ERP, tu tienda en línea u otro sistema.",
     "name": "Nombre",
     "nameHint": "Para reconocerla, por ejemplo «ERP Bodega».",
@@ -4389,11 +4389,11 @@
       "catalog_manage": "Crear y editar productos"
     },
     "issuePoints": "Puntos de emisión",
-    "issuePointsHint": "Sin marcar, la clave usa todos los que puedes usar tú.",
+    "issuePointsHint": "Sin marcar, la API key usa todos los que puedes usar tú.",
     "expiresOn": "Vence",
     "expiresOnHint": "Opcional. Deja de funcionar al terminar ese día.",
     "table": {
-      "name": "Clave",
+      "name": "API key",
       "scopes": "Permisos",
       "issuePoints": "Puntos de emisión",
       "lastUsed": "Último uso",
@@ -4412,18 +4412,18 @@
     "revokedBy": "Revocada por {name} el {date}",
     "expires": "Vence el {date}",
     "revoke": "Revocar",
-    "revokeName": "Revocar la clave {name}",
-    "revoked": "Clave revocada.",
+    "revokeName": "Revocar la API key {name}",
+    "revoked": "API key revocada.",
     "revokeDialog": {
-      "title": "¿Revocar esta clave?",
-      "description": "Deja de funcionar en la próxima petición. No se puede deshacer: el sistema que la use necesitará una clave nueva."
+      "title": "¿Revocar esta API key?",
+      "description": "Deja de funcionar en la próxima petición. No se puede deshacer: el sistema que la use necesitará una API key nueva."
     },
-    "newKeyTitle": "Clave «{name}» creada",
+    "newKeyTitle": "API key «{name}» creada",
     "newKeyDescription": "Cópiala ahora y guárdala en el sistema que la usará.",
     "newKeyWarning": "No la volverás a ver: solo guardamos una huella de ella. Si la pierdes, revócala y crea otra.",
-    "newKeyLabel": "Tu clave",
+    "newKeyLabel": "Tu API key",
     "copy": "Copiar",
-    "copied": "Clave copiada.",
+    "copied": "API key copiada.",
     "newKeyDone": "Ya la guardé",
     "webhooks": {
       "title": "Webhooks",
@@ -4553,10 +4553,10 @@
     }
   },
   "integrationsError": {
-    "API_KEY_SCOPE_NOT_ALLOWED": "No puedes dar a una clave permisos que no tienes.",
+    "API_KEY_SCOPE_NOT_ALLOWED": "No puedes dar a una API key permisos que no tienes.",
     "API_KEY_EXPIRY_PAST": "La fecha de vencimiento ya pasó.",
-    "API_KEY_NOT_LIVE": "Las claves de producción se crean después de pasar a producción.",
-    "API_KEY_NOT_FOUND": "Esa clave ya no está activa.",
+    "API_KEY_NOT_LIVE": "Las API keys de producción se crean después de pasar a producción.",
+    "API_KEY_NOT_FOUND": "Esa API key ya no está activa.",
     "ISSUE_POINT_NOT_FOUND": "Uno de los puntos de emisión ya no existe.",
     "ISSUE_POINT_FORBIDDEN": "Solo puedes elegir tus puntos de emisión.",
     "LIMIT_REACHED": "Llegaste al máximo que permite tu plan.",

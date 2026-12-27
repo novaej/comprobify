@@ -2558,22 +2558,22 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     }
     await page.goto('/es/integrations');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Integraciones');
-    await expect(page.getByText('Todavía no hay claves')).toBeVisible();
+    await expect(page.getByText('Todavía no hay API keys')).toBeVisible();
     await look(page, 'integrations-empty');
-    await page.getByRole('button', { name: 'Nueva clave' }).click();
-    const create = page.getByRole('dialog', { name: 'Nueva clave' });
+    await page.getByRole('button', { name: 'Nueva API key' }).click();
+    const create = page.getByRole('dialog', { name: 'Nueva API key' });
     await create.getByLabel('Nombre').fill('ERP Bodega');
     await look(page, 'integrations-new');
-    await create.getByRole('button', { name: 'Crear clave' }).click();
+    await create.getByRole('button', { name: 'Crear API key' }).click();
     // Shown once: the company is live, so it is a live key.
-    const shown = page.getByRole('dialog', { name: 'Clave «ERP Bodega» creada' });
-    const keyBox = shown.getByRole('textbox', { name: 'Tu clave' });
+    const shown = page.getByRole('dialog', { name: 'API key «ERP Bodega» creada' });
+    const keyBox = shown.getByRole('textbox', { name: 'Tu API key' });
     await expect(keyBox).toHaveValue(/^cpk_live_[0-9A-Za-z]{32}$/);
     const apiKey = await keyBox.inputValue();
     await look(page, 'integrations-key');
     await shown.getByRole('button', { name: 'Ya la guardé' }).click();
-    await expect(page.getByText('1 de 1 claves activas')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Nueva clave' })).toBeDisabled();
+    await expect(page.getByText('1 de 1 API keys activas')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Nueva API key' })).toBeDisabled();
     await expect(
       page.getByRole('row', { name: /ERP Bodega/ }).getByText('Activa', { exact: true }),
     ).toBeVisible();
@@ -2631,16 +2631,16 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
       page.getByRole('row', { name: /ERP Bodega/ }).getByText('Solicitudes en 30 días: 6'),
     ).toBeVisible();
     await look(page, 'integrations');
-    await page.getByRole('button', { name: 'Revocar la clave ERP Bodega' }).click();
+    await page.getByRole('button', { name: 'Revocar la API key ERP Bodega' }).click();
     await page
-      .getByRole('dialog', { name: '¿Revocar esta clave?' })
+      .getByRole('dialog', { name: '¿Revocar esta API key?' })
       .getByRole('button', { name: 'Revocar' })
       .click();
-    await expect(page.getByText('Clave revocada.')).toBeVisible();
+    await expect(page.getByText('API key revocada.')).toBeVisible();
     await expect(
       page.getByRole('row', { name: /ERP Bodega/ }).getByText('Revocada', { exact: true }),
     ).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Nueva clave' })).toBeEnabled();
+    await expect(page.getByRole('button', { name: 'Nueva API key' })).toBeEnabled();
     expect((await page.request.get('/v1/me', { headers: bearer })).status()).toBe(401);
 
     // Without Cortesía and with no paid period, the company goes to Gratis to choose its plan.

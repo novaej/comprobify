@@ -1,7 +1,7 @@
 import { defineConfig } from 'vitepress';
 
 // docs.comprobify.com (ADR-051): the user guide (ADR-057), Spanish at the root and English under
-// /en/; the API reference joins it with the public API (Milestone 11+).
+// /en/; the API under /api/ (ADR-075).
 const app = 'https://app.comprobify.com';
 const site = 'https://comprobify.com';
 
@@ -41,6 +41,25 @@ const guide = [
       { text: 'Usuarios y roles', link: '/guia/usuarios' },
       { text: 'Plan y pagos', link: '/guia/plan' },
       { text: 'Notificaciones', link: '/guia/notificaciones' },
+      { text: 'Integraciones', link: '/guia/integraciones' },
+      { text: 'Asistentes conectados', link: '/guia/asistentes' },
+    ],
+  },
+];
+
+// The API (ADR-075): its concepts in Spanish, the reference drawn from the OpenAPI document.
+const api = [
+  {
+    text: 'API',
+    items: [
+      { text: 'Introducción', link: '/api/' },
+      { text: 'Autenticación', link: '/api/autenticacion' },
+      { text: 'Emitir comprobantes', link: '/api/emitir' },
+      { text: 'Límites e idempotencia', link: '/api/limites' },
+      { text: 'Webhooks', link: '/api/webhooks' },
+      { text: 'Asistentes de IA (MCP)', link: '/api/asistentes' },
+      { text: 'Errores', link: '/api/errors/' },
+      { text: 'Referencia', link: '/api/referencia' },
     ],
   },
 ];
@@ -75,14 +94,15 @@ export default defineConfig({
     root: {
       label: 'Español',
       lang: 'es-EC',
-      description: 'Guía de uso de Comprobify',
+      description: 'Guía de uso y API de Comprobify',
       themeConfig: {
         nav: [
           { text: 'Guía', link: '/guia/' },
+          { text: 'API', link: '/api/' },
           { text: 'Inicio', link: `${site}/es` },
           { text: 'Ingresar', link: `${app}/es/login` },
         ],
-        sidebar: { '/guia/': guide },
+        sidebar: { '/guia/': guide, '/api/': api },
         outline: { level: [2, 3], label: 'En esta página' },
         docFooter: { prev: 'Anterior', next: 'Siguiente' },
         darkModeSwitchLabel: 'Tema',

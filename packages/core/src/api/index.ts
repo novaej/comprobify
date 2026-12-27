@@ -47,4 +47,4 @@ export {
 export type { ApiAnswer } from './idempotency';
 export { apiCatalog, CATALOGS } from './catalogs';
 export type { ApiCatalog, CatalogName } from './catalogs';
-export { API_V1_ENDPOINTS, openApiDocument } from './openapi';
+export { API_V1_ENDPOINTS, openApiDocsCopy, openApiDocument } from './openapi';
