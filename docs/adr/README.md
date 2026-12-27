@@ -97,3 +97,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [074](074-mcp-server-as-built.md) | The MCP server and OAuth, as built | Accepted |
 | [075](075-api-documentation.md) | The API's documentation on the docs site | Accepted |
 | [076](076-public-legal-pages.md) | Publishing the legal texts, and their public pages | Accepted |
+| [077](077-the-launch-catalog.md) | The launch catalog | Accepted |

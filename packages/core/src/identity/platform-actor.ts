@@ -19,6 +19,20 @@ export async function resolvePlatformActor(
   return { userId: input.userId, isSuperAdmin: true, clock: input.clock };
 }
 
+// For operator scripts, which name the super admin by email.
+export async function platformActorByEmail(
+  identity: IdentityDb,
+  email: string,
+  clock: Clock,
+): Promise<PlatformActor> {
+  const [user] = await identity
+    .select({ id: schema.users.id })
+    .from(schema.users)
+    .where(eq(schema.users.email, email.trim().toLowerCase()));
+  if (!user) throw new DomainError('NOT_FOUND', 'No account with that email');
+  return resolvePlatformActor(identity, { userId: user.id, clock });
+}
+
 // Each admin write rechecks, so a revoked flag stops an actor already built.
 export async function assertSuperAdmin(identity: IdentityDb, actor: PlatformActor): Promise<void> {
   if (!(await superAdmin(identity, actor.userId)))

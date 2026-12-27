@@ -27,7 +27,12 @@ export {
   verifyEmailInput,
 } from './service';
 export type { Identity, IdentityOptions, RequestMeta, SessionState, SessionUser } from './service';
-export { assertSuperAdmin, resolvePlatformActor, setSuperAdmin } from './platform-actor';
+export {
+  assertSuperAdmin,
+  platformActorByEmail,
+  resolvePlatformActor,
+  setSuperAdmin,
+} from './platform-actor';
 export {
   ACCESS_TOKEN_SECONDS,
   ASSISTANT_SCOPES,

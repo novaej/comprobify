@@ -12,6 +12,7 @@
     "test-certificate": "tsx src/test-certificate.ts",
     "super-admin": "tsx --env-file-if-exists=../../.env src/super-admin.ts",
     "run-job": "tsx --env-file-if-exists=../../.env src/run-job.ts",
+    "catalog:apply": "tsx --env-file-if-exists=../../.env src/catalog-apply.ts",
     "import:legacy": "tsx --env-file-if-exists=../../.env src/import-legacy.ts",
     "import:sri-invoice": "tsx --env-file-if-exists=../../.env src/import-sri-invoice.ts",
     "rotate:cert-key": "tsx --env-file-if-exists=../../.env src/rotate-cert-key.ts",

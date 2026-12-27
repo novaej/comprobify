@@ -6,6 +6,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- The launch catalog (ADR-077): the plans, their modules and limits, and every price in `packages/core/src/platform/launch-catalog.ts`, applied to a database by `pnpm catalog:apply --super-admin <email>` through the platform area's own functions, as a dry run unless `--commit`. Every SRI document type is in every plan; Gratis 15 documents, Emprende $6.90, Negocio $19.90, Empresa $44.90 (with the API and the AI connection), Integración $12.90 / $24.90 / $69.90; add-ons from $2.90, an extra user $3.
 - The legal texts are published by the super admin (ADR-076): the repo's text is a draft, which the migrate step keeps up to date, and **Administración → Documentos legales** shows it and publishes it as the next version, recorded in the platform log. Companies and the public site see published versions only. The versions the migrate step used to publish fold into one draft per text, numbered after the last one a company accepted: version 1 in production.
 - The privacy policy and the terms on the public site, at `/privacy` and `/terms`, linked from the footer and listed in the sitemap (ADR-076). Each shows its current published version, filled with the operator's details, and answers once one is published and those details are set, whether or not companies accept the texts yet; the data processing agreement stays in the app.
 

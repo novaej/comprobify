@@ -35,6 +35,8 @@ import {
 
 export * from './activity';
 export * from './agreements';
+export * from './catalog-apply';
+export * from './launch-catalog';
 export * from './billing';
 export * from './catalog';
 export * from './email-templates';

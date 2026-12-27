@@ -316,6 +316,14 @@ export const sriInvoiceImportEnvSchema = z.object({
   ...sriShape,
 });
 
+// `pnpm catalog:apply`: the launch catalog through the platform area's functions. Its notices,
+// if a change reaches paying companies, link to the app.
+export const catalogApplyEnvSchema = z.object({
+  ...sharedShape,
+  DATABASE_URL: postgresUrl,
+  APP_URL: z.url(),
+});
+
 // ADR-052: re-encrypting the stored certificate keys under the current key, from the worker's image.
 export const certKeyRotationEnvSchema = z.object({
   ...sharedShape,
@@ -374,6 +382,7 @@ export type MigrateEnv = z.output<typeof migrateEnvSchema>;
 export type CertKeyRotationEnv = z.output<typeof certKeyRotationEnvSchema>;
 export type LegacyImportEnv = z.output<typeof legacyImportEnvSchema>;
 export type SriInvoiceImportEnv = z.output<typeof sriInvoiceImportEnvSchema>;
+export type CatalogApplyEnv = z.output<typeof catalogApplyEnvSchema>;
 export type PerfEnv = z.output<typeof perfEnvSchema>;
 export type TestEnv = z.output<typeof testEnvSchema>;
 export type E2eEnv = z.output<typeof e2eEnvSchema>;
@@ -441,6 +450,8 @@ export const loadLegacyImportEnv = (source: Source = process.env): LegacyImportE
 export const loadSriInvoiceImportEnv = (source: Source = process.env): SriInvoiceImportEnv =>
   parseEnv(sriInvoiceImportEnvSchema, source);
 
+export const loadCatalogApplyEnv = (source: Source = process.env): CatalogApplyEnv =>
+  parseEnv(catalogApplyEnvSchema, source);
 export const loadPerfEnv = (source: Source = process.env): PerfEnv =>
   parseEnv(perfEnvSchema, source);
 

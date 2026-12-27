@@ -53,6 +53,7 @@ pnpm test-certificate <ruc> [days]  # a test P12 (password: secret) to try onboa
 pnpm super-admin <email>      # give an existing account the platform area (--revoke takes it away)
 pnpm bench:signing            # what building, XSD-checking and signing an invoice costs (ADR-013)
 pnpm run-job <queue>          # run a scheduled job now, locally or on staging (the QA script uses it)
+pnpm catalog:apply --super-admin <email> [--commit]  # bring the plans, limits and prices to platform/launch-catalog.ts; a dry run unless --commit (ADR-077)
 pnpm --filter @comprobify/docs dev  # the docs site (docs.comprobify.com), ADR-051
 pnpm docs:openapi        # rewrite the docs site's copy of the OpenAPI document after an API change (ADR-075)
 pnpm rotate:cert-key [--commit]  # re-encrypt the stored certificate keys under CERT_ENCRYPTION_KEY, reading CERT_ENCRYPTION_KEY_PREVIOUS (ADR-052, docs/guides/certificate-key-rotation.md)
@@ -191,7 +192,7 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `packages/core/src/identity/` | Better Auth setup, rate limits, sessions and idle timeout |
 | `packages/core/src/tenancy/` | Organizations and twins, roles and permissions, actor context, ambiente |
 | `packages/core/src/entitlements/` | Feature key registry, the starting modules and plans, `syncCatalog`, subscriptions and their periods (`periods.ts`: `periodEndFrom`, `quotaWindow`, ADR-028), the resolver, the catalog editors' rules on notice (ADR-011) |
-| `packages/core/src/platform/` | The super admin's workflows: companies, their plans, add-ons, Personalizado, complimentary, overrides; editing plans and modules |
+| `packages/core/src/platform/` | The super admin's workflows: companies, their plans, add-ons, Personalizado, complimentary, overrides; editing plans and modules; the catalog Comprobify sells (`launch-catalog.ts`) and `applyLaunchCatalog` (`catalog-apply.ts`, ADR-077) |
 | `apps/web/src/app/[locale]/(marketing)/`, `apps/web/src/components/marketing/` | The public landing, pricing, support, privacy and terms pages (FR-UX-5; the legal texts as published, once the operator's details are set, ADR-076); pricing is read live by `publicPricing` (`packages/core/src/billing/public-pricing.ts`), cached 30 s in `server/public-pricing.ts`; what search engines see (metadata, `sitemap.ts`, `robots.ts`, the share image) is in `lib/seo.ts`, ADR-063 |
 | `apps/web/src/app/[locale]/(admin)/` | The platform area, outside any company (`loadPlatform`); `admin/prices/` is the price editor; `admin/payments/` (review and proofs), `admin/invoicing/` and `admin/cards/` the operator's billing work, `admin/notifications/` the operator's notices, `admin/jobs/` the queues, failed jobs and documents overdue at SRI (core in `platform/jobs.ts`), `admin/activity/` the platform log (`platform/activity.ts`), `admin/exchanges/` a document's calls to SRI for support (`platform/exchanges.ts`, `documents/exchanges-support.ts`, ADR-038) (core in `billing/operator.ts`, recording an invoice in `platform/billing.ts`) |
 | `packages/core/src/sri/` | SRI catalogues (from `packages/db/src/schema/sri.ts`), totals and rounding (ADR-012), access keys, the factura builder, XSD validation and the XAdES-BES signer (ADR-013), the SOAP client and the mock SRI (ADR-014) |
