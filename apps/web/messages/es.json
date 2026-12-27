@@ -4108,6 +4108,14 @@
         "reports": {
           "title": "Reportes",
           "description": "Un panel con lo importante del mes, reportes de ventas, impuestos y compras en pantalla o en CSV, y un ZIP del mes para tu contador."
+        },
+        "api": {
+          "title": "API y webhooks",
+          "description": "Conecta tu tienda o tu sistema: emite comprobantes y consulta clientes y productos con la API, y recibe un aviso cuando el SRI autoriza cada uno."
+        },
+        "assistants": {
+          "title": "Asistentes de IA",
+          "description": "Pregúntale a Claude o ChatGPT cuánto vendiste o quién te debe, y pídele emitir una factura: te muestra lo que hará y lo hace solo si lo apruebas."
         }
       }
     },
@@ -4231,7 +4239,8 @@
       "account": "Ir a mi cuenta",
       "menu": "Menú",
       "openMenu": "Abrir menú",
-      "closeMenu": "Cerrar menú"
+      "closeMenu": "Cerrar menú",
+      "apiDocs": "API"
     },
     "footer": {
       "groups": {
