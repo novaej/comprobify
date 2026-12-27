@@ -27,15 +27,14 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 - Reportes avanzados, coming soon until then and still in Empresa (ADR-011): decide what it adds over the basic reports, then make it available.
 - Retención, liquidación de compra and received XML import. Each new document type also joins the API (`POST /v1/…` in `packages/core/src/api/issuing.ts`, ADR-072) and the Integración plans, in their seed (`API` in `entitlements/catalog.ts`, which a test holds to every available document type) and in production's plan editor.
-- Putting the integrations on sale (ADR-067 to ADR-074), once they are tested locally (there is no staging):
-     - the API reference on the docs site (drawn from `/v1/openapi.json`) with a page on webhooks (the events, their `data`, verifying the signature, retries) and one on connecting an assistant (the MCP address, the tools, the preview and confirmation); user guide pages for **Integraciones** (its keys, webhooks and the company's assistants) and for **Asistentes conectados** in the account;
-     - `docs/legal/review-notes.md` compares the legal texts' API and assistant passages with what was built (ADR-067, ADR-074): what the assistant's provider receives is the tool results, which can hold personal data;
-     - before the old repositories are deleted, copy the public API documentation site's content from them into this repo;
+- Putting the integrations on sale (ADR-067 to ADR-075), once they are tested locally (there is no staging):
+     - the legal texts' "cuando estén disponibles" taken out of the integrations' passages, a new version the companies accept (`docs/legal/review-notes.md`);
      - in the plan editor, `API_KEYS_MAX`, `API_RATE_LIMIT` and `WEBHOOK_ENDPOINTS_MAX` on every plan that can have the module: the Integración plans, and the others too, since any paying plan can buy **Integración API** as an add-on once it is available (`buyAddOn`). Limits come from the plan, so without them an add-on gets no keys or webhooks and the rate limit defaults to 60. New databases seed the Integración plans with 5 keys, 120 requests a minute and 5 webhooks;
      - in production's plan editor, **Guías de remisión** added to the three Integración plans, which the seed now gives new databases (ADR-072);
      - the add-on's price, and the Integración plans out of draft;
      - decide what a plan change from Integración to a plan without the module does with it. Today the API stops until the company buys the add-on, which it can't do in advance; the change could offer to keep it as an add-on (ADR-072);
      - decide which plans include **Asistentes IA** (`MCP_READ`, and `MCP_WRITE` to operate) or sell it as an add-on; the MCP server's rate limit is the plan's `API_RATE_LIMIT`;
+     - the landing: the integrations on the home and pricing pages, and a link to the API's documentation (`/api/` on docs.comprobify.com) in its footer;
      - last, **Integración API** and **Asistentes IA** from coming soon to available.
 - **Owner, to put the API on its own host** (until then `/v1` answers on the app host, behind `API_ACCESS`, ADR-071):
   - add `api.comprobify.com` to production's `hostnames` in `infra/terraform/environments/production/terraform.tfvars` and apply; this makes the proxied DNS record (production manages its DNS) and, at the next deploy, gives Caddy the name;
@@ -43,6 +42,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
   - in Cloudflare, a rate limit per address on requests to it, so bad keys never reach the database's counter (ADR-067);
   - in Better Stack, a second monitor on `https://api.comprobify.com/health`, for the new name's DNS and Caddy; the app host's monitor stays as it is, since every host keeps answering `/health`.
   - the MCP server moves with it, to `https://api.comprobify.com/mcp`: assistants connected before must connect again, since their tokens are bound to the old address (ADR-074);
+  - in the same change as `API_URL`, the docs' addresses: `https://app.comprobify.com/v1` and `/mcp` in `apps/docs/api/` and `apps/docs/guia/asistentes.md`, and the OpenAPI copy's server in `openApiDocsCopy` (`packages/core/src/api/openapi.ts`), then `pnpm docs:openapi` (ADR-075);
   - Check: `curl -i https://api.comprobify.com/v1/me` answers 401 with `application/problem+json`, `https://app.comprobify.com/v1/me` answers 404, `https://api.comprobify.com/es/login` answers 404, and `https://api.comprobify.com/.well-known/oauth-protected-resource/mcp` names `https://app.comprobify.com/api/auth` as its authorization server.
 
 ## Waiting on something

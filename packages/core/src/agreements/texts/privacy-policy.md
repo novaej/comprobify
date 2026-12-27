@@ -86,7 +86,7 @@ No vendemos ni compartimos datos personales con terceros para fines comerciales 
 - **Limitación de intentos** por correo electrónico y por dirección IP en el inicio de sesión, el registro, el restablecimiento de contraseña, la verificación y las invitaciones, y bloqueo temporal tras códigos de verificación incorrectos.
 - **Registros técnicos con una lista cerrada de campos**, que nunca incluyen contraseñas, claves, encabezados, cuerpos de solicitudes ni datos de certificados (sección 6).
 - **Respaldos diarios** de la base de datos, con recuperación a cualquier momento de los últimos siete (7) días, y un simulacro de restauración periódico.
-- **Integraciones, cuando estén disponibles:** las claves de la API se guardan solo como hash y pueden revocarse; las notificaciones a sistemas del Cliente van firmadas; un asistente de inteligencia artificial solo realiza cambios que el usuario confirma en el Servicio.
+- **Integraciones, cuando estén disponibles:** las claves de la API se guardan solo como hash y pueden revocarse; las notificaciones a sistemas del Cliente van firmadas; un asistente de inteligencia artificial no realiza un cambio en un solo paso: primero recibe una vista previa de lo que haría, y solo lo realiza con un segundo pedido, que debe hacer después de que el usuario lo apruebe en la conversación con el asistente. Esa aprobación ocurre en el asistente, no en el Servicio.
 
 ## 6. Registros
 
@@ -127,6 +127,11 @@ Comprobify no usa cookies publicitarias ni herramientas de analítica o de segui
 | Sesiones y contadores de intentos | Ver sección 6 |
 | Notificaciones en la aplicación | Ciento ochenta (180) días |
 | Registros técnicos y de errores | Ver sección 6 |
+| Cuando estén disponibles: el número diario de solicitudes de cada clave de la API | Dos (2) años |
+| Cuando estén disponibles: la respuesta guardada para repetir una solicitud a la API sin duplicarla | Veinticuatro (24) horas |
+| Cuando estén disponibles: el registro de entregas de las notificaciones (webhooks) | Treinta (30) días |
+| Cuando estén disponibles: la autorización otorgada a un asistente de inteligencia artificial | Hasta que el usuario o el Cliente la revoquen |
+| Cuando estén disponibles: las vistas previas de operaciones preparadas por un asistente, con sus datos y su resultado | Treinta (30) días |
 | Correos enviados para el Cliente: su contenido | Noventa (90) días |
 | Correos enviados para el Cliente: destinatario, asunto, adjuntos y resultado | Dos (2) años |
 | Registros de entrega del proveedor de correo | Según la política de Mailgun |

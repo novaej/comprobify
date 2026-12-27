@@ -54,6 +54,7 @@ pnpm super-admin <email>      # give an existing account the platform area (--re
 pnpm bench:signing            # what building, XSD-checking and signing an invoice costs (ADR-013)
 pnpm run-job <queue>          # run a scheduled job now, locally or on staging (the QA script uses it)
 pnpm --filter @comprobify/docs dev  # the docs site (docs.comprobify.com), ADR-051
+pnpm docs:openapi        # rewrite the docs site's copy of the OpenAPI document after an API change (ADR-075)
 pnpm rotate:cert-key [--commit]  # re-encrypt the stored certificate keys under CERT_ENCRYPTION_KEY, reading CERT_ENCRYPTION_KEY_PREVIOUS (ADR-052, docs/guides/certificate-key-rotation.md)
 pnpm perf <seed --super-admin <email> | pages | bulk | signing>  # the Milestone 10 load test, on staging's mock SRI only (ADR-053, docs/guides/load-test.md)
 pnpm import:legacy --ruc <ruc> --super-admin <email>  # bring a company from the previous system's restored dumps; a dry run unless --commit (ADR-049, docs/guides/legacy-import.md)
@@ -251,6 +252,6 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `apps/web/src/lib/security-headers.ts` | The headers every response carries (PRD 9.3), and the pages' script policy with its per-request nonce, set by `apps/web/src/proxy.ts` (ADR-058) |
 | `docs/runbooks/` | What the operator does when something goes wrong in production: SRI down, overdue authorizations, failed jobs, payment review, Payphone charges not applied, certificate expiry, stock drift, a production copy run safely |
 | `docs/guides/backups-and-restore.md` | What is backed up, the restored copy's safety settings, the quarterly drill, restoring production, pg-boss's index rebuilds |
-| `apps/docs/` | The docs site at docs.comprobify.com (VitePress), published by `docs.yml` (ADR-051): the user guide in Spanish (`guia/`, ADR-057; English under `en/guide/` points to it for now), opened from the app's **Ayuda** button (`guideUrl` in `apps/web/src/lib/docs.ts`); the API reference joins it with the public API |
+| `apps/docs/` | The docs site at docs.comprobify.com (VitePress), published by `docs.yml` (ADR-051): the user guide in Spanish (`guia/`, ADR-057; English under `en/guide/` points to it for now), opened from the app's **Ayuda** button (`guideUrl` in `apps/web/src/lib/docs.ts`); the API under `api/` (ADR-075): concept pages in Spanish, the reference drawn by `.vitepress/theme/ApiReference.vue` from `api/openapi.json`, a copy of the API's OpenAPI document that `packages/core/src/api/openapi-snapshot.test.ts` holds to it (`pnpm docs:openapi` rewrites it), and a page per error code from `api/errors.json`, whose statuses the same test checks |
 | `.github/workflows/ci.yml` | CI |
 | `docs/architecture.md`, `docs/guides/` | How the system fits together, and how to work in it; `guides/repo-structure.md` explains the folders and layers and why |
