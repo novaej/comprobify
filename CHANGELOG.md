@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-28
+
 ### Added
 
 - **Cambiar contraseña** in **Mi cuenta**: the current password, then the new one twice. Every other session is signed out and remembered devices ask for the code again; this session stays, with its company. Five wrong current passwords in 15 minutes wait (`password-change:user`, FR-USR-4). An account brought from the previous system moves off its old hash this way too.
@@ -11,6 +13,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 ### Removed
 
 - `pnpm import:legacy`, the import from the previous system (ADR-080). It brought production's company on 2026-12-17, and nothing is left to import; `v1.4.0` is the last release with it. The `LEGACY_*` variables go with it. `pnpm import:sri-invoice` stays, now in `packages/core/src/sri-import/` with its own guide (`docs/guides/sri-invoice-import.md`), and so does sign-in's check of the previous system's password hashes.
+
+### Changed
+
+- Dependency updates: pg-boss 12.42, and the routine group (eslint, typescript-eslint, prettier, Sentry 11.27, next-intl 4.17.3, lucide-react, tsx and others).
+
+### Security
+
+- node-forge 1.5.0 (GHSA-9qhm-wq3j-j774 and three more): the host-name check of `forge.http`, chain verification, CA store restrictions and re-encoded certificates. None reaches Comprobify, which only reads P12 files, converts certificates and signs, but the signer stays on a fixed release.
 
 ## [1.4.0] - 2026-12-28
 
