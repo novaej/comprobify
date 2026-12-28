@@ -7,7 +7,7 @@
   },
   "servers": [
     {
-      "url": "https://app.comprobify.com"
+      "url": "https://api.comprobify.com"
     }
   ],
   "security": [

@@ -273,4 +273,4 @@ export function openApiDocument(serverUrl: string, version: string) {
 // ADR-075: the docs site's copy, as `pnpm docs:openapi` writes it and a test compares it. Its
 // server is where /v1 answers today; it moves with API_URL.
 export const openApiDocsCopy = () =>
-  `${JSON.stringify(openApiDocument('https://app.comprobify.com', 'v1'), null, 2)}\n`;
+  `${JSON.stringify(openApiDocument('https://api.comprobify.com', 'v1'), null, 2)}\n`;

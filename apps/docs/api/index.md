@@ -6,7 +6,7 @@ Está incluida en los planes **Integración** y, en los demás planes de pago, c
 
 ## Lo esencial
 
-- **Dirección base:** `https://app.comprobify.com/v1`. Todas las rutas de esta documentación empiezan en `/v1`.
+- **Dirección base:** `https://api.comprobify.com/v1`. Todas las rutas de esta documentación empiezan en `/v1`.
 - **Autenticación:** una API key en cada solicitud, `Authorization: Bearer cpk_…`. Ver [autenticación](/api/autenticacion).
 - **Pruebas y producción:** una API key `cpk_test_` actúa sobre la copia de pruebas de la empresa, que habla con el ambiente de pruebas del SRI; una `cpk_live_`, sobre la empresa real. Integra con `cpk_test_` y cambia la API key al pasar a producción: nada más cambia.
 - **JSON:** los cuerpos y las respuestas son JSON en UTF-8. Los montos y cantidades van como texto (`"11.50"`): un número JSON se rechaza, para no perder decimales. Las fechas son `AAAA-MM-DD`, en hora de Ecuador; los instantes, ISO 8601 en UTC.
@@ -17,7 +17,7 @@ Está incluida en los planes **Integración** y, en los demás planes de pago, c
 ## Primera solicitud
 
 ```bash
-curl https://app.comprobify.com/v1/me \
+curl https://api.comprobify.com/v1/me \
   -H "Authorization: Bearer cpk_test_..."
 ```
 
@@ -45,4 +45,4 @@ Responde con tres cosas:
 | [Conexión con IA](/api/asistentes) | Conectar Claude, ChatGPT u otro asistente por MCP. |
 | [Errores](/api/errors/) | El formato y cada código. |
 
-El documento OpenAPI 3.1 completo está en [`/v1/openapi.json`](https://app.comprobify.com/v1/openapi.json), para generar un cliente o importarlo en Postman o Insomnia.
+El documento OpenAPI 3.1 completo está en [`/v1/openapi.json`](https://api.comprobify.com/v1/openapi.json), para generar un cliente o importarlo en Postman o Insomnia.
