@@ -116,7 +116,7 @@ Set once by the owner. They apply while the repository is public: on GitHub's fr
 Merge commits and rebase merges off, squash on with the PR's title and body, branches deleted after merge:
 
 ```bash
-gh api -X PATCH repos/novaej/comprobify-erp \
+gh api -X PATCH repos/novaej/comprobify \
   -F allow_merge_commit=false -F allow_rebase_merge=false -F allow_squash_merge=true \
   -f squash_merge_commit_title=PR_TITLE -f squash_merge_commit_message=PR_BODY \
   -F delete_branch_on_merge=true
@@ -127,7 +127,7 @@ gh api -X PATCH repos/novaej/comprobify-erp \
 `main` changes only by pull request with CI green. Nobody force-pushes it or deletes it, and no one bypasses the rule, the owner included. No approval is required, since a sole author can't approve their own pull request; the required checks are the gate.
 
 ```bash
-gh api -X POST repos/novaej/comprobify-erp/rulesets --input - <<'EOF'
+gh api -X POST repos/novaej/comprobify/rulesets --input - <<'EOF'
 {
   "name": "main",
   "target": "branch",
@@ -172,7 +172,7 @@ EOF
 A `release/X.Y` branch, where a hotfix lands (see "A fix that can't wait"), is held like `main`, and its pull requests also need the E2E smoke test, since they reach production without passing through `main`.
 
 ```bash
-gh api -X POST repos/novaej/comprobify-erp/rulesets --input - <<'EOF'
+gh api -X POST repos/novaej/comprobify/rulesets --input - <<'EOF'
 {
   "name": "release branches",
   "target": "branch",
@@ -216,7 +216,7 @@ EOF
 A `v*` tag, once pushed, is what production ran: it is never moved or deleted.
 
 ```bash
-gh api -X POST repos/novaej/comprobify-erp/rulesets --input - <<'EOF'
+gh api -X POST repos/novaej/comprobify/rulesets --input - <<'EOF'
 {
   "name": "release tags",
   "target": "tag",
@@ -237,9 +237,9 @@ Required reviewers on `staging-infra`, `production-infra` and `production`, none
 Dependabot alerts and security updates, and secret scanning with push protection, which refuses a push holding a token or key:
 
 ```bash
-gh api -X PUT repos/novaej/comprobify-erp/vulnerability-alerts
-gh api -X PUT repos/novaej/comprobify-erp/automated-security-fixes
-gh api -X PATCH repos/novaej/comprobify-erp \
+gh api -X PUT repos/novaej/comprobify/vulnerability-alerts
+gh api -X PUT repos/novaej/comprobify/automated-security-fixes
+gh api -X PATCH repos/novaej/comprobify \
   -f 'security_and_analysis[secret_scanning][status]=enabled' \
   -f 'security_and_analysis[secret_scanning_push_protection][status]=enabled'
 ```
@@ -247,6 +247,6 @@ gh api -X PATCH repos/novaej/comprobify-erp \
 ### Check them
 
 ```bash
-gh api repos/novaej/comprobify-erp/rulesets --jq '.[] | "\(.name): \(.enforcement)"'
-gh api repos/novaej/comprobify-erp --jq '{squash: .allow_squash_merge, merge: .allow_merge_commit, rebase: .allow_rebase_merge, delete_branch: .delete_branch_on_merge}'
+gh api repos/novaej/comprobify/rulesets --jq '.[] | "\(.name): \(.enforcement)"'
+gh api repos/novaej/comprobify --jq '{squash: .allow_squash_merge, merge: .allow_merge_commit, rebase: .allow_rebase_merge, delete_branch: .delete_branch_on_merge}'
 ```

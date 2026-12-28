@@ -4394,7 +4394,8 @@
   "update": {
     "title": "Hay una nueva versión de Comprobify",
     "body": "Actualiza la página para usarla. Guarda antes lo que estés escribiendo.",
-    "reload": "Actualizar"
+    "reload": "Actualizar",
+    "actionBody": "Lo que enviaste no se guardó: esta página es de la versión anterior. Actualízala y vuelve a intentarlo; copia antes lo que estés escribiendo."
   },
   "integrations": {
     "title": "Integraciones",
