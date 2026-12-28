@@ -40,7 +40,7 @@ Sigue [Facturar](facturar). En el lado de **Pruebas** puedes emitir todas las fa
 
 ## Tu cuenta
 
-En **Mi cuenta** (el ícono de persona abajo en el menú lateral) cambias **tu nombre**, el que ven los demás miembros y el registro de actividad, ves tus empresas y activas la **verificación en dos pasos** con una aplicación de autenticación. Te recomendamos activarla: protege tu cuenta aunque alguien conozca tu contraseña. Desde ahí también puedes **Cerrar sesión en todos los dispositivos**.
+En **Mi cuenta** (el ícono de persona abajo en el menú lateral) cambias **tu nombre**, el que ven los demás miembros y el registro de actividad, y **tu contraseña**, con la actual primero (tus demás sesiones se cierran y esta sigue abierta); ves tus empresas y activas la **verificación en dos pasos** con una aplicación de autenticación. Te recomendamos activarla: protege tu cuenta aunque alguien conozca tu contraseña. Desde ahí también puedes **Cerrar sesión en todos los dispositivos**.
 
 Tu sesión se cierra sola tras 30 minutos sin actividad; el propietario puede cambiar ese tiempo para toda la empresa.
 

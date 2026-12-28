@@ -18,6 +18,7 @@ export {
   setActiveTenant,
   setOAuthTenant,
   emailInput,
+  changePasswordInput,
   resetPasswordInput,
   signInInput,
   changeNameInput,

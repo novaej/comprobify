@@ -27,6 +27,10 @@ export const signInInput = z.object({ email, password: z.string().min(1).max(128
 export const changeNameInput = signUpInput.pick({ name: true });
 export const emailInput = z.object({ email });
 export const resetPasswordInput = z.object({ token, password });
+export const changePasswordInput = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: password,
+});
 export const verifyEmailInput = z.object({ token });
 
 // Where the request came from. Headers carry the session cookie for Better Auth.
@@ -319,6 +323,32 @@ export function createIdentity({
     async changeName(raw: z.input<typeof changeNameInput>, meta: RequestMeta): Promise<void> {
       const { name } = changeNameInput.parse(raw);
       await mapAuthErrors(() => auth.api.updateUser({ body: { name }, headers: meta.headers }));
+    },
+
+    // FR-USR-1: the signed-in user's own password, the current one first. Every other session
+    // and remembered device is signed out; this one stays, with its company.
+    async changePassword(
+      raw: z.input<typeof changePasswordInput>,
+      meta: RequestMeta,
+    ): Promise<void> {
+      const input = changePasswordInput.parse(raw);
+      const found = await auth.api.getSession({ headers: meta.headers });
+      if (!found) throw new DomainError('SESSION_EXPIRED', 'Sign in again');
+      await rateLimiter.check('password-change:user', found.user.id);
+      try {
+        await mapAuthErrors(() =>
+          auth.api.changePassword({
+            body: { currentPassword: input.currentPassword, newPassword: input.newPassword },
+            headers: meta.headers,
+          }),
+        );
+      } catch (error) {
+        if (error instanceof DomainError && error.code === 'INVALID_CREDENTIALS')
+          await rateLimiter.hit('password-change:user', found.user.id);
+        throw error;
+      }
+      await auth.api.revokeOtherSessions({ headers: meta.headers });
+      await forgetTrustedDevices(db, found.user.id);
     },
 
     async disableTwoFactor(raw: { password: string }, meta: RequestMeta): Promise<void> {

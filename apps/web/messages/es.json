@@ -132,7 +132,15 @@
     "nameDescription": "Así te ven los demás miembros de tus empresas y en el registro de actividad.",
     "nameLabel": "Nombre",
     "saveName": "Guardar",
-    "nameSaved": "Nombre guardado."
+    "nameSaved": "Nombre guardado.",
+    "passwordTitle": "Contraseña",
+    "passwordDescription": "Al cambiarla, se cierran tus demás sesiones y los dispositivos recordados vuelven a pedir el código. Esta sesión sigue abierta.",
+    "currentPassword": "Contraseña actual",
+    "newPassword": "Nueva contraseña",
+    "newPasswordHint": "Entre 10 y 128 caracteres.",
+    "confirmPassword": "Repite la nueva contraseña",
+    "changePassword": "Cambiar contraseña",
+    "passwordChanged": "Contraseña cambiada."
   },
   "onboarding": {
     "title": "Configura tu empresa",
@@ -454,7 +462,11 @@
     "INVALID_CODE": "Ese código no es válido. Revisa la hora de tu teléfono y vuelve a intentarlo.",
     "TWO_FACTOR_LOCKED": "Demasiados códigos incorrectos. Espera 15 minutos.",
     "INVALID_INPUT": "Revisa los datos ingresados.",
-    "UNKNOWN": "Ocurrió un error inesperado. Inténtalo de nuevo."
+    "UNKNOWN": "Ocurrió un error inesperado. Inténtalo de nuevo.",
+    "WEAK_PASSWORD": "La contraseña debe tener entre 10 y 128 caracteres.",
+    "PASSWORD_MISMATCH": "Las contraseñas no coinciden.",
+    "RATE_LIMITED": "Demasiados intentos. Espera unos minutos y vuelve a intentarlo.",
+    "SESSION_EXPIRED": "Tu sesión terminó. Vuelve a iniciar sesión."
   },
   "audit": {
     "title": "Actividad",

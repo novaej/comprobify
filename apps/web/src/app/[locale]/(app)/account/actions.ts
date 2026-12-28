@@ -72,6 +72,20 @@ export async function changeNameAction(_: ActionState, form: FormData): Promise<
   return state;
 }
 
+// FR-USR-1: the current password first; the other sessions are signed out in core.
+export async function changePasswordAction(_: ActionState, form: FormData): Promise<ActionState> {
+  if (text(form, 'newPassword') !== text(form, 'confirmPassword'))
+    return { error: 'PASSWORD_MISMATCH' };
+  const { identity } = await getRuntime();
+  const meta = await requestMeta();
+  return toActionState(() =>
+    identity.changePassword(
+      { currentPassword: text(form, 'currentPassword'), newPassword: text(form, 'newPassword') },
+      meta,
+    ),
+  );
+}
+
 // Asistentes conectados: one of the user's own grants (ADR-074).
 export async function revokeMyAssistantAction(
   _: ActionState,

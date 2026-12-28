@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- **Cambiar contraseña** in **Mi cuenta**: the current password, then the new one twice. Every other session is signed out and remembered devices ask for the code again; this session stays, with its company. Five wrong current passwords in 15 minutes wait (`password-change:user`, FR-USR-4). An account brought from the previous system moves off its old hash this way too.
+
 ### Removed
 
 - `pnpm import:legacy`, the import from the previous system (ADR-080). It brought production's company on 2026-12-17, and nothing is left to import; `v1.4.0` is the last release with it. The `LEGACY_*` variables go with it. `pnpm import:sri-invoice` stays, now in `packages/core/src/sri-import/` with its own guide (`docs/guides/sri-invoice-import.md`), and so does sign-in's check of the previous system's password hashes.
