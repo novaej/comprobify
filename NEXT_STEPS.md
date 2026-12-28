@@ -17,10 +17,8 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 - **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter. The copy's settings now include `WEBHOOKS_DISABLED=true`.
 - **Owner:** the bulk caps (`BULK_LIMITS`: 50 per company, 150 overall) against SRI's real answer times. The staging run used the mock, so it measured our queues only: about 2 invoices a second for one company, with another company's invoices within 10% of their time alone (ADR-026).
-- **Owner:** delete the previous system's repositories. Nothing of it is kept in any repo: its one company's data, the authorized facturas included, is in production, and the certificate is under the new key. The owner keeps the final dumps and the previous `ENCRYPTION_KEY` as records, outside every repository; the local `legacy_*` databases were dropped on 2026-12-28. The API's documentation is already in this repo (`apps/docs/api/`, ADR-075).
 - **When `SELECT count(*) FROM accounts WHERE password LIKE '$2%'` is 0 in production** (3 once the owner changes their own with **Cambiar contraseña**, right after the deploy that brings it: the other imported accounts, which never set up a company, until each changes its password): remove sign-in's check of the previous system's bcrypt hashes in `identity/auth.ts` (ADR-080).
-- **Owner, once the previous system's `comprobify` repository is deleted:** rename this repository to `comprobify` (ADR-050); the image name follows `github.repository`.
-- **Owner:** make `novaej/comprobify-erp` private. It stays public until the Terraform deploys are settled, because GitHub's free plan limits the permissions private repositories give the plan and apply workflows.
+- **Owner:** make `novaej/comprobify` private. It stays public until the Terraform deploys are settled, because GitHub's free plan limits the permissions private repositories give the plan and apply workflows.
 
 ## Milestone 11+ (post-MVP)
 
