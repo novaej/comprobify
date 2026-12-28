@@ -36,7 +36,7 @@
     "better-auth": "1.7.30",
     "bwip-js": "4.11.4",
     "decimal.js": "10.6.0",
-    "node-forge": "1.4.5",
+    "node-forge": "1.5.0",
     "pdfkit": "0.21.0",
     "pg-boss": "12.42.0",
     "zod": "4.6.7"
