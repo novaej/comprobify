@@ -11,7 +11,6 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - [ ] Owner: set `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS` and `SUPPORT_EMAIL` in production's `RUNTIME_ENV` and deploy; then read the privacy policy and the terms in **Administración → Documentos legales** and publish them: `/privacy` and `/terms` go public, whatever `AGREEMENTS_ENABLED` says (ADR-076). The DPA can wait for the legal review, but acceptance needs all three published. Mailgun's request below asks for the privacy policy's address, `https://comprobify.com/es/privacy`.
 - [ ] Owner: register `comprobify.com` and `docs.comprobify.com` in Google Search Console (a TXT record in Cloudflare), submit both `sitemap.xml`, and ask it to remove results that still show the previous system's pages (ADR-063).
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain). One 1,000-invoice batch emails 1,000 buyers' copies.
-- [ ] Owner: for `api.comprobify.com`, live since `v1.4.0` (ADR-071): in Cloudflare, a rate limit per address on requests to it, so bad keys never reach the database's counter (ADR-067); in Better Stack, a second monitor on `https://api.comprobify.com/health`, beside the app host's.
 - [ ] Owner: the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-033).
 - [ ] Owner: then `SIGN_UP_OPEN=true` in production's `RUNTIME_ENV`, and deploy (ADR-059).
 

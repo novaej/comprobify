@@ -32,7 +32,7 @@ docker compose logs --since 1h worker     # or web
 
 Logs carry an allow-listed set of fields only: never headers, tokens or certificate data (CLAUDE.md rule 21).
 
-**Health.** `https://app.comprobify.com/health` answers `{"status":"ok"}` when the database answers and the job queue exists. Better Stack Uptime checks it every few minutes, looking for `"status":"ok"`, and alerts the owner when it stops answering.
+**Health.** `https://app.comprobify.com/health` answers `{"status":"ok"}` when the database answers and the job queue exists. Better Stack Uptime checks it every few minutes, looking for `"status":"ok"`, and alerts the owner when it stops answering. A second monitor, `api.comprobify.com`, checks `https://api.comprobify.com/health` the same way, for the API host's DNS and Caddy.
 
 **Disk.** A DigitalOcean alert policy emails the owner when the droplet's disk stays at 80% or more for 30 minutes. Each release leaves its image behind: a deploy prunes only untagged ones. On the droplet, `df -h /` shows the disk, `docker system df` what Docker holds, and `docker image ls` the images; remove old releases' images with `docker image rm <image>:<tag>`, never the one running (`docker compose ps`). Logs are capped by Docker's log rotation and shipped to Better Stack. The database cluster has DigitalOcean's own alerts, made with it: disk, memory and CPU over 90% for 5 minutes. Its disk grows with the data; the cluster's **Resize** adds storage (forward only: it can't shrink back).
 
