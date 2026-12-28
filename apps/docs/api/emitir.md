@@ -10,7 +10,7 @@ Si el SRI no responde, no es un error de tu solicitud: el comprobante ya está n
 ## Una factura
 
 ```bash
-curl https://app.comprobify.com/v1/invoices \
+curl https://api.comprobify.com/v1/invoices \
   -H "Authorization: Bearer cpk_test_..." \
   -H "Content-Type: application/json" \
   -H "Idempotency-Key: pedido-48213" \

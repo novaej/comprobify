@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-28
+
 ### Added
 
 - Keeping modules through a plan change (ADR-078): the change lists what the new plan lacks that can be kept as an add-on, with its price, and the API comes ticked, so leaving an Integración plan no longer stops a company's systems. A change paid now adds them when verified; one at the period end starts them with the new plan, and its renewal charges them.
@@ -56,6 +58,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Changed
 
+- The public API and the MCP server answer on `api.comprobify.com` (ADR-067, ADR-071): production's `hostnames` include it, and the docs site and the OpenAPI document give `https://api.comprobify.com/v1` and `/mcp`. With `API_URL` set, the app host no longer answers them. Nobody called the API on the app host yet, so nothing moves.
 - The **Asistentes IA** module is now **Conexión con IA** (AI connection): the company connects its own assistant, such as Claude or ChatGPT; Comprobify provides none. Migration 0092 renames it where the super admin hadn't; the docs site and the app's texts follow. "Asistentes conectados" in the account keeps its name.
 - The legal texts, still drafts, describe the integrations without "cuando estén disponibles": what they say depends on the company's plan including them or the company using them.
 

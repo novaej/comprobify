@@ -4,7 +4,7 @@ Puedes pedirle a tu asistente de IA (Claude, ChatGPT u otro) que trabaje con Com
 
 ## Conectar
 
-1. En tu asistente, agrega Comprobify como conector, con la dirección `https://app.comprobify.com/mcp`. En Claude: **Configuración → Conectores → Agregar conector personalizado**.
+1. En tu asistente, agrega Comprobify como conector, con la dirección `https://api.comprobify.com/mcp`. En Claude: **Configuración → Conectores → Agregar conector personalizado**.
 2. Se abre Comprobify: **inicia sesión**.
 3. **Elige la empresa** con la que trabajará. Una copia de pruebas aparece como _Ambiente de pruebas_: lo que haga allí no tiene validez tributaria.
 4. Elige qué podrá hacer y pulsa **Autorizar**:

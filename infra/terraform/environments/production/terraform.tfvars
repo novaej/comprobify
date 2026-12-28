@@ -6,8 +6,8 @@ deploy_username = "cpfydeploy8p"
 project_name    = "Comprobify Production"
 
 cloudflare_zone_id = "7d75cca935a373030ac39b7f1ba7696c"
-# api.comprobify.com joins with the public API (Milestone 11+).
-hostnames = ["comprobify.com", "app.comprobify.com"]
+# api.comprobify.com answers the public API and the MCP server only (ADR-067, ADR-071).
+hostnames = ["comprobify.com", "app.comprobify.com", "api.comprobify.com"]
 # The previous system's records were deleted with it, so the ERP creates its own.
 manage_dns = true
 

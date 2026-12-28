@@ -9,13 +9,13 @@ Está incluido en el módulo **Conexión con IA** del plan de la empresa.
 La dirección del servidor MCP es:
 
 ```
-https://app.comprobify.com/mcp
+https://api.comprobify.com/mcp
 ```
 
 Agrégala en tu asistente como un conector o servidor MCP remoto. Por ejemplo:
 
 - **Claude** (claude.ai y la aplicación de escritorio): **Configuración → Conectores → Agregar conector personalizado**, con esa dirección.
-- **Claude Code:** `claude mcp add --transport http comprobify https://app.comprobify.com/mcp`, y luego `/mcp` para iniciar sesión.
+- **Claude Code:** `claude mcp add --transport http comprobify https://api.comprobify.com/mcp`, y luego `/mcp` para iniciar sesión.
 - **Otros asistentes:** donde agregan un servidor MCP remoto por HTTP con OAuth.
 
 El asistente abre una ventana de Comprobify donde:

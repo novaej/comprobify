@@ -11,6 +11,12 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - [ ] Owner: set `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS` and `SUPPORT_EMAIL` in production's `RUNTIME_ENV` and deploy; then read the privacy policy and the terms in **Administración → Documentos legales** and publish them: `/privacy` and `/terms` go public, whatever `AGREEMENTS_ENABLED` says (ADR-076). The DPA can wait for the legal review, but acceptance needs all three published. Mailgun's request below asks for the privacy policy's address, `https://comprobify.com/es/privacy`.
 - [ ] Owner: register `comprobify.com` and `docs.comprobify.com` in Google Search Console (a TXT record in Cloudflare), submit both `sitemap.xml`, and ask it to remove results that still show the previous system's pages (ADR-063).
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain). One 1,000-invoice batch emails 1,000 buyers' copies.
+- [ ] Owner: the API on its own host, in the release that adds `api.comprobify.com` to production's `hostnames` (its Terraform apply makes the DNS record, and the deploy gives Caddy the name). Nobody calls the API yet, so it starts there directly (ADR-071):
+  - before publishing the release, `API_URL=https://api.comprobify.com` in production's `RUNTIME_ENV`;
+  - check: `curl -i https://api.comprobify.com/v1/me` answers 401 with `application/problem+json`, `https://app.comprobify.com/v1/me` answers 404, `https://api.comprobify.com/es/login` answers 404, and `https://api.comprobify.com/.well-known/oauth-protected-resource/mcp` names `https://app.comprobify.com/api/auth` as its authorization server;
+  - in Cloudflare, a rate limit per address on requests to it, so bad keys never reach the database's counter (ADR-067);
+  - in Better Stack, a second monitor on `https://api.comprobify.com/health`; the app host's stays as it is;
+  - an assistant connected to `https://app.comprobify.com/mcp` connects again at `https://api.comprobify.com/mcp`, since its tokens are bound to the old address (ADR-074).
 - [ ] Owner: after the deploy that carries it, `pnpm catalog:apply --super-admin <email>` against production (a dry run, then `--commit`), so the plans, limits and prices are the launch catalog (ADR-077); then the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-033).
 - [ ] Owner: then `SIGN_UP_OPEN=true` in production's `RUNTIME_ENV`, and deploy (ADR-059).
 
@@ -29,14 +35,6 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - Putting the integrations on sale (ADR-067 to ADR-075), once they are tested locally (there is no staging):
      - **Conexión con IA** (`MCP_READ`, and `MCP_WRITE` to operate) included in the top plan and sold as an add-on to the others, Integración included (decided 2026-12-27; in the launch catalog, ADR-077); the MCP server's rate limit is the plan's `API_RATE_LIMIT`;
      - the Integración plans out of draft, and last, **Integración API** and **Conexión con IA** from coming soon to available (their plans, limits and prices are in the launch catalog, ADR-077). The landing's cards for them and the pricing page follow on their own, within 30 seconds.
-- **Owner, to put the API on its own host** (until then `/v1` answers on the app host, behind `API_ACCESS`, ADR-071):
-  - add `api.comprobify.com` to production's `hostnames` in `infra/terraform/environments/production/terraform.tfvars` and apply; this makes the proxied DNS record (production manages its DNS) and, at the next deploy, gives Caddy the name;
-  - only once that name answers, set `API_URL=https://api.comprobify.com` in production's `RUNTIME_ENV`, and deploy: set first, `/v1` stops answering on the app host before the new one exists;
-  - in Cloudflare, a rate limit per address on requests to it, so bad keys never reach the database's counter (ADR-067);
-  - in Better Stack, a second monitor on `https://api.comprobify.com/health`, for the new name's DNS and Caddy; the app host's monitor stays as it is, since every host keeps answering `/health`.
-  - the MCP server moves with it, to `https://api.comprobify.com/mcp`: assistants connected before must connect again, since their tokens are bound to the old address (ADR-074);
-  - in the same change as `API_URL`, the docs' addresses: `https://app.comprobify.com/v1` and `/mcp` in `apps/docs/api/` and `apps/docs/guia/asistentes.md`, and the OpenAPI copy's server in `openApiDocsCopy` (`packages/core/src/api/openapi.ts`), then `pnpm docs:openapi` (ADR-075);
-  - Check: `curl -i https://api.comprobify.com/v1/me` answers 401 with `application/problem+json`, `https://app.comprobify.com/v1/me` answers 404, `https://api.comprobify.com/es/login` answers 404, and `https://api.comprobify.com/.well-known/oauth-protected-resource/mcp` names `https://app.comprobify.com/api/auth` as its authorization server.
 
 ## Waiting on something
 
