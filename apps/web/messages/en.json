@@ -4394,7 +4394,8 @@
   "update": {
     "title": "A new version of Comprobify is available",
     "body": "Reload the page to use it. Save what you are typing first.",
-    "reload": "Reload"
+    "reload": "Reload",
+    "actionBody": "What you sent was not saved: this page is from the previous version. Reload it and try again; copy what you are typing first."
   },
   "integrations": {
     "title": "Integrations",

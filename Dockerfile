@@ -30,8 +30,11 @@ RUN --mount=type=cache,id=pnpm-store,target=/root/.local/share/pnpm/store \
   --mount=type=cache,id=pnpm-cache,target=/root/.cache/pnpm \
   pnpm install --frozen-lockfile
 COPY . .
+# The commit as Next's deployment id: a page from an earlier build reloads instead of calling a
+# server action this one lacks. Empty when built without it, which turns it off.
+ARG SENTRY_RELEASE=""
 # Next's build cache speeds the next build, never `next start`.
-RUN pnpm --filter @comprobify/web build && rm -rf apps/web/.next/cache
+RUN NEXT_DEPLOYMENT_ID="$SENTRY_RELEASE" pnpm --filter @comprobify/web build && rm -rf apps/web/.next/cache
 
 FROM manifests AS runtime
 ENV NODE_ENV=production

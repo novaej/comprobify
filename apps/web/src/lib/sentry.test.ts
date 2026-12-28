@@ -1,6 +1,6 @@
 import type { ErrorEvent } from '@sentry/nextjs';
 import { describe, expect, it } from 'vitest';
-import { scrubBreadcrumb, scrubEvent, stripQuery } from './sentry';
+import { scrubBreadcrumb, scrubEvent, sentryOptions, stripQuery } from './sentry';
 
 // ADR-008: what Sentry may carry.
 describe('the Sentry scrubber', () => {
@@ -38,5 +38,15 @@ describe('the Sentry scrubber', () => {
       data: { from: '/es/login?next=%2Fplan', to: '/es/verify?token=t' },
     });
     expect(crumb.data).toEqual({ from: '/es/login', to: '/es/verify' });
+  });
+
+  it('leaves out a server action from the build before a deploy', () => {
+    const { ignoreErrors } = sentryOptions('https://key@o0.ingest.sentry.io/0', 'production');
+    expect(ignoreErrors).toContain('UnrecognizedActionError');
+    const message =
+      'Server Action "606ba5792480b0ac16a8a474721a4511d25e188747" was not found on the server.';
+    expect(ignoreErrors.some((pattern) => pattern instanceof RegExp && pattern.test(message))).toBe(
+      true,
+    );
   });
 });
