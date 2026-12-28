@@ -27,6 +27,10 @@ export const signInInput = z.object({ email, password: z.string().min(1).max(128
 export const changeNameInput = signUpInput.pick({ name: true });
 export const emailInput = z.object({ email });
 export const resetPasswordInput = z.object({ token, password });
+export const changePasswordInput = z.object({
+  currentPassword: z.string().min(1).max(128),
+  newPassword: password,
+});
 export const verifyEmailInput = z.object({ token });
 
 // Where the request came from. Headers carry the session cookie for Better Auth.
@@ -321,6 +325,32 @@ export function createIdentity({
       await mapAuthErrors(() => auth.api.updateUser({ body: { name }, headers: meta.headers }));
     },
 
+    // FR-USR-1: the signed-in user's own password, the current one first. Every other session
+    // and remembered device is signed out; this one stays, with its company.
+    async changePassword(
+      raw: z.input<typeof changePasswordInput>,
+      meta: RequestMeta,
+    ): Promise<void> {
+      const input = changePasswordInput.parse(raw);
+      const found = await auth.api.getSession({ headers: meta.headers });
+      if (!found) throw new DomainError('SESSION_EXPIRED', 'Sign in again');
+      await rateLimiter.check('password-change:user', found.user.id);
+      try {
+        await mapAuthErrors(() =>
+          auth.api.changePassword({
+            body: { currentPassword: input.currentPassword, newPassword: input.newPassword },
+            headers: meta.headers,
+          }),
+        );
+      } catch (error) {
+        if (error instanceof DomainError && error.code === 'INVALID_CREDENTIALS')
+          await rateLimiter.hit('password-change:user', found.user.id);
+        throw error;
+      }
+      await auth.api.revokeOtherSessions({ headers: meta.headers });
+      await forgetTrustedDevices(db, found.user.id);
+    },
+
     async disableTwoFactor(raw: { password: string }, meta: RequestMeta): Promise<void> {
       const password = z.string().min(1).max(128).parse(raw.password);
       await mapAuthErrors(() =>
@@ -415,48 +445,6 @@ export async function createVerifiedUser(
     password: await context.password.hash(input.password),
   });
   return { id: user.id };
-}
-
-export const importedAccountInput = z.object({
-  name: z.string().trim().min(1).max(120),
-  email,
-  emailVerified: z.boolean(),
-  isSuperAdmin: z.boolean(),
-  // The previous system's bcrypt hash, verified as is at sign-in (ADR-049). Null: none set.
-  passwordHash: z
-    .string()
-    .regex(/^\$2[aby]\$\d{2}\$.{53}$/)
-    .nullable(),
-  createdAt: z.date(),
-});
-
-// ADR-049: an account from the previous system, written as Better Auth's own sign-up writes it.
-export async function importAccount(
-  db: IdentityDb,
-  raw: z.input<typeof importedAccountInput>,
-): Promise<{ id: string }> {
-  const input = importedAccountInput.parse(raw);
-  const { users, accounts } = schema;
-  const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, input.email));
-  if (taken) throw new DomainError('EMAIL_TAKEN', 'An account with this email already exists');
-  const [user] = await db
-    .insert(users)
-    .values({
-      name: input.name,
-      email: input.email,
-      emailVerified: input.emailVerified,
-      isSuperAdmin: input.isSuperAdmin,
-      createdAt: input.createdAt,
-    })
-    .returning({ id: users.id });
-  if (input.passwordHash)
-    await db.insert(accounts).values({
-      userId: user!.id,
-      providerId: 'credential',
-      accountId: user!.id,
-      password: input.passwordHash,
-    });
-  return { id: user!.id };
 }
 
 // Called by tenancy after it checked the membership; the session belongs to identity.

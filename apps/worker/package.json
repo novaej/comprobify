@@ -13,7 +13,6 @@
     "super-admin": "tsx --env-file-if-exists=../../.env src/super-admin.ts",
     "run-job": "tsx --env-file-if-exists=../../.env src/run-job.ts",
     "catalog:apply": "tsx --env-file-if-exists=../../.env src/catalog-apply.ts",
-    "import:legacy": "tsx --env-file-if-exists=../../.env src/import-legacy.ts",
     "import:sri-invoice": "tsx --env-file-if-exists=../../.env src/import-sri-invoice.ts",
     "rotate:cert-key": "tsx --env-file-if-exists=../../.env src/rotate-cert-key.ts",
     "docs:openapi": "tsx src/docs-openapi.ts",
@@ -24,12 +23,10 @@
     "@comprobify/core": "workspace:*",
     "@comprobify/db": "workspace:*",
     "@sentry/node": "11.25.0",
-    "pg": "8.23.1",
     "tsx": "4.23.15"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
-    "@types/pg": "8.23.1",
     "typescript": "6.0.3"
   }
 }

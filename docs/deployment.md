@@ -59,7 +59,9 @@ Done once per environment by the owner, in this order. Names in `backticks` are 
 
 **Rebuilding a droplet** (after a cloud-init change, which is otherwise ignored): `terraform apply -replace=module.droplet.digitalocean_droplet.this` from the environment's folder. The reserved IP moves to the new droplet, so DNS and `DROPLET_IP` stay. Deploy again after it.
 
-**Cutover** (production): the previous system's records for `comprobify.com` and `app.comprobify.com` were deleted with it, so production's apply creates its own (`manage_dns = true`). The first release migrates the empty database and starts the app; the data migration runs right after it, before anyone uses the app (`docs/guides/legacy-import.md`, ADR-049). With sign-up closed (ADR-059) nothing can be created in between. Production was cut over this way on 2026-12-17.
+**Cutover** (production): the previous system's records for `comprobify.com` and `app.comprobify.com` were deleted with it, so production's apply creates its own (`manage_dns = true`). The first release migrates the empty database and starts the app; the data migration runs right after it, before anyone uses the app (ADR-049; the import was removed after it, ADR-080). With sign-up closed (ADR-059) nothing can be created in between. Production was cut over this way on 2026-12-17.
+
+**In Cloudflare, by hand** (not Terraform's): a rate-limiting rule, `API per address`, blocks an address for 10 seconds past 100 requests in 10 seconds to `/v1/*` or `/mcp*`, so a flood or bad keys never reach the database's counter (ADR-067). The Free plan matches on the path only, not the host; those paths are the API host's, and the app host answers them 404 anyway. A plan's own API limit, at most 120 a minute, stays well under it.
 
 ## Release order
 

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import bcrypt from 'bcryptjs';
 import {
   createAuth,
   createIdentity,
@@ -304,6 +305,87 @@ describe('identity', () => {
     // Without a session there is nobody to rename.
     await expect(identity.changeName({ name: 'Nadie' }, meta())).rejects.toThrow();
     expect((await names()).get(email)).toBe('Jonathan Pillajo');
+  });
+
+  it('changes the signed-in user’s password, signing out the other sessions (FR-USR-1)', async () => {
+    const email = await verifiedUser();
+    const kept = await cookieFor(email);
+    const other = await cookieFor(email);
+    const failure = (action: Promise<unknown>) =>
+      action.then(
+        () => 'it did not fail',
+        (error: { code?: string }) => error.code ?? 'no code',
+      );
+    expect(
+      await failure(
+        identity.changePassword(
+          { currentPassword: 'not my password', newPassword: 'a brand new password' },
+          meta(kept),
+        ),
+      ),
+    ).toBe('INVALID_CREDENTIALS');
+    expect(
+      await failure(
+        identity.changePassword({ currentPassword: password, newPassword: 'short' }, meta(kept)),
+      ),
+    ).not.toBe('it did not fail');
+    // Without a session there is nobody's password to change.
+    expect(
+      await failure(
+        identity.changePassword(
+          { currentPassword: password, newPassword: 'a brand new password' },
+          meta(),
+        ),
+      ),
+    ).toBe('SESSION_EXPIRED');
+
+    await identity.changePassword(
+      { currentPassword: password, newPassword: 'a brand new password' },
+      meta(kept),
+    );
+    expect((await identity.currentSession(new Headers({ cookie: kept }))).status).toBe('active');
+    expect((await identity.currentSession(new Headers({ cookie: other }))).status).toBe('none');
+    await expect(cookieFor(email)).rejects.toThrow();
+    expect(await cookieFor(email, 'a brand new password')).not.toBe('');
+  });
+
+  it('moves an account off the previous system’s bcrypt hash, and limits wrong guesses', async () => {
+    const email = newEmail().toLowerCase();
+    const [user] = await db.identity
+      .insert(schema.users)
+      .values({ name: 'Vieja', email, emailVerified: true })
+      .returning({ id: schema.users.id });
+    await db.identity.insert(schema.accounts).values({
+      userId: user!.id,
+      providerId: 'credential',
+      accountId: user!.id,
+      password: await bcrypt.hash(password, 4),
+    });
+    const cookie = await cookieFor(email);
+    for (let attempt = 0; attempt < 5; attempt++)
+      await expect(
+        identity.changePassword(
+          { currentPassword: 'wrong guess', newPassword: 'a brand new password' },
+          meta(cookie),
+        ),
+      ).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });
+    await expect(
+      identity.changePassword(
+        { currentPassword: password, newPassword: 'a brand new password' },
+        meta(cookie),
+      ),
+    ).rejects.toMatchObject({ code: 'RATE_LIMITED' });
+
+    clock.set(new Date(Date.now() + 16 * 60_000).toISOString());
+    await identity.changePassword(
+      { currentPassword: password, newPassword: 'a brand new password' },
+      meta(cookie),
+    );
+    const [account] = await db.identity
+      .select({ password: schema.accounts.password })
+      .from(schema.accounts)
+      .where(eq(schema.accounts.userId, user!.id));
+    expect(account!.password!.startsWith('$2')).toBe(false);
   });
 
   it('signs out everywhere', async () => {

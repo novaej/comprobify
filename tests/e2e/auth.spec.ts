@@ -162,9 +162,13 @@ async function logAnEmail(userEmail: string, subject: string): Promise<void> {
   try {
     const [row] = await db.withSystem('e2e: find the company in use', ({ executeSql }) =>
       executeSql<{ tenant_id: string }>(
-        `SELECT s.active_tenant_id AS tenant_id FROM sessions s JOIN users u ON u.id = s.user_id
-         WHERE u.email = $1 AND s.active_tenant_id IS NOT NULL
-         ORDER BY s.created_at DESC LIMIT 1`,
+        // A session that never switched has none set: the test copy it opens on, then.
+        `SELECT coalesce(
+           (SELECT s.active_tenant_id FROM sessions s WHERE s.user_id = u.id
+              AND s.active_tenant_id IS NOT NULL ORDER BY s.created_at DESC LIMIT 1),
+           (SELECT m.tenant_id FROM memberships m JOIN tenants t ON t.id = m.tenant_id
+              WHERE m.user_id = u.id AND t.mode = 'TEST' ORDER BY t.created_at LIMIT 1)
+         ) AS tenant_id FROM users u WHERE u.email = $1`,
         [userEmail],
       ).then((result) => result.rows),
     );
@@ -500,6 +504,23 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await nameSection.getByRole('button', { name: 'Guardar' }).click();
     await expect(page.getByText('Nombre guardado.')).toBeVisible();
     await expect(nav.getByText('Ana Pérez Torres')).toBeVisible();
+    // The password changes with the current one first; the session stays. Changed back, so the
+    // later tests sign in as before.
+    const passwordSection = page.getByRole('region', { name: 'Contraseña' });
+    const change = async (from: string, to: string) => {
+      await passwordSection.getByLabel('Contraseña actual').fill(from);
+      await passwordSection.getByLabel('Nueva contraseña', { exact: true }).fill(to);
+      await passwordSection.getByLabel('Repite la nueva contraseña').fill(to);
+      await passwordSection.getByRole('button', { name: 'Cambiar contraseña' }).click();
+    };
+    await change('not my password', 'an interim passphrase');
+    await expect(passwordSection.getByRole('alert')).toHaveText('La contraseña no es correcta.');
+    await change(newPassword, 'an interim passphrase');
+    await expect(page.getByText('Contraseña cambiada.')).toBeVisible();
+    await expect(passwordSection.getByLabel('Contraseña actual')).toHaveValue('');
+    await change('an interim passphrase', newPassword);
+    await expect(page.getByText('Contraseña cambiada.').first()).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText('Mi cuenta');
     // The long "sign out everywhere" label must wrap, not widen the dialog.
     await page.getByRole('button', { name: 'Cerrar sesión en todos los dispositivos' }).click();
     const dialog = page.getByRole('dialog');

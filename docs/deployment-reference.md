@@ -109,7 +109,6 @@ What each environment's `RUNTIME_ENV` holds. Each variable is explained in [depl
 | `BANK_TRANSFER_*` (five) | text, all five or none | optional | the operator's account |
 
 Never in `RUNTIME_ENV`; set in the shell for one command, as their guides say:
-- `LEGACY_API_DATABASE_URL`, `LEGACY_WEB_DATABASE_URL`, `LEGACY_ENCRYPTION_KEY`: the import (`docs/guides/legacy-import.md`).
 - `PERF_WEB_URL`: the load test's target, `http://web:3000` by default (`docs/guides/load-test.md`).
 - `TEST_*`, `E2E_*`: tests only.
 

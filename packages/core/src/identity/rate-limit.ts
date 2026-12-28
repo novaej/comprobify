@@ -11,6 +11,8 @@ export const RATE_LIMITS = {
   'sign-up:ip': { limit: 5, windowSeconds: 60 * 60 },
   'password-reset:email': { limit: 3, windowSeconds: 60 * 60 },
   'password-reset:ip': { limit: 10, windowSeconds: 60 * 60 },
+  // Wrong current passwords from a signed-in session: someone at an unlocked screen guessing.
+  'password-change:user': { limit: 5, windowSeconds: 15 * 60 },
   'verification:email': { limit: 5, windowSeconds: 60 * 60 },
   'verification:ip': { limit: 20, windowSeconds: 60 * 60 },
   // Per organization: invitations send email to addresses the inviter chooses.

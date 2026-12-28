@@ -13,9 +13,9 @@ import { recordPayment } from '../receivables';
 import { CONSUMER_FINAL_ID_TYPE, module11, readFactura, type SriClient } from '../sri';
 import { companySequentials, resolveActor, setCompanySequentials } from '../tenancy';
 
-// ADR-049: a factura the company issued outside Comprobify, such as with SRI's free system
-// between the previous system's shutdown and the cutover. SRI holds it, so it is read back
-// from SRI by its access key and kept as read-only history, like the previous system's.
+// ADR-049: a factura the company issued outside Comprobify, such as with SRI's free
+// system. SRI holds it, so it is read back from SRI by its access key and kept as read-only
+// history.
 
 export const sriInvoiceImportInput = z.object({
   accessKey: z.string().regex(/^[0-9]{49}$/, 'An access key is 49 digits'),

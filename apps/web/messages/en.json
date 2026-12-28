@@ -132,7 +132,15 @@
     "nameDescription": "How the other members of your companies and the activity log see you.",
     "nameLabel": "Name",
     "saveName": "Save",
-    "nameSaved": "Name saved."
+    "nameSaved": "Name saved.",
+    "passwordTitle": "Password",
+    "passwordDescription": "Changing it signs out your other sessions, and remembered devices ask for the code again. This session stays open.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "newPasswordHint": "10 to 128 characters.",
+    "confirmPassword": "Repeat the new password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed."
   },
   "onboarding": {
     "title": "Set up your company",
@@ -454,7 +462,11 @@
     "INVALID_CODE": "That code isn't valid. Check your phone's clock and try again.",
     "TWO_FACTOR_LOCKED": "Too many wrong codes. Wait 15 minutes.",
     "INVALID_INPUT": "Check the details you entered.",
-    "UNKNOWN": "An unexpected error occurred. Please try again."
+    "UNKNOWN": "An unexpected error occurred. Please try again.",
+    "WEAK_PASSWORD": "The password must be 10 to 128 characters.",
+    "PASSWORD_MISMATCH": "Passwords do not match.",
+    "RATE_LIMITED": "Too many attempts. Wait a few minutes and try again.",
+    "SESSION_EXPIRED": "Your session ended. Sign in again."
   },
   "audit": {
     "title": "Activity",

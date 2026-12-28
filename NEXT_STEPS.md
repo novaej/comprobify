@@ -11,20 +11,15 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - [ ] Owner: set `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS` and `SUPPORT_EMAIL` in production's `RUNTIME_ENV` and deploy; then read the privacy policy and the terms in **Administración → Documentos legales** and publish them: `/privacy` and `/terms` go public, whatever `AGREEMENTS_ENABLED` says (ADR-076). The DPA can wait for the legal review, but acceptance needs all three published. Mailgun's request below asks for the privacy policy's address, `https://comprobify.com/es/privacy`.
 - [ ] Owner: register `comprobify.com` and `docs.comprobify.com` in Google Search Console (a TXT record in Cloudflare), submit both `sitemap.xml`, and ask it to remove results that still show the previous system's pages (ADR-063).
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain). One 1,000-invoice batch emails 1,000 buyers' copies.
-- [ ] Owner: the API on its own host, in the release that adds `api.comprobify.com` to production's `hostnames` (its Terraform apply makes the DNS record, and the deploy gives Caddy the name). Nobody calls the API yet, so it starts there directly (ADR-071):
-  - before publishing the release, `API_URL=https://api.comprobify.com` in production's `RUNTIME_ENV`;
-  - check: `curl -i https://api.comprobify.com/v1/me` answers 401 with `application/problem+json`, `https://app.comprobify.com/v1/me` answers 404, `https://api.comprobify.com/es/login` answers 404, and `https://api.comprobify.com/.well-known/oauth-protected-resource/mcp` names `https://app.comprobify.com/api/auth` as its authorization server;
-  - in Cloudflare, a rate limit per address on requests to it, so bad keys never reach the database's counter (ADR-067);
-  - in Better Stack, a second monitor on `https://api.comprobify.com/health`; the app host's stays as it is;
-  - an assistant connected to `https://app.comprobify.com/mcp` connects again at `https://api.comprobify.com/mcp`, since its tokens are bound to the old address (ADR-074).
-- [ ] Owner: after the deploy that carries it, `pnpm catalog:apply --super-admin <email>` against production (a dry run, then `--commit`), so the plans, limits and prices are the launch catalog (ADR-077); then the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-033).
+- [ ] Owner: the operator's bank account (`BANK_TRANSFER_*`) and Payphone's production credentials (ADR-033).
 - [ ] Owner: then `SIGN_UP_OPEN=true` in production's `RUNTIME_ENV`, and deploy (ADR-059).
 
 ## After go-live
 
 - **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter. The copy's settings now include `WEBHOOKS_DISABLED=true`.
 - **Owner:** the bulk caps (`BULK_LIMITS`: 50 per company, 150 overall) against SRI's real answer times. The staging run used the mock, so it measured our queues only: about 2 invoices a second for one company, with another company's invoices within 10% of their time alone (ADR-026).
-- **Owner, before deleting the previous system's repositories:** keep the final dumps and the previous `ENCRYPTION_KEY` as `docs/legal/retention.md` says, then drop the local `legacy_*_check` databases. The API's documentation is already in this repo (`apps/docs/api/`, ADR-075).
+- **Owner:** delete the previous system's repositories. Nothing of it is kept in any repo: its one company's data, the authorized facturas included, is in production, and the certificate is under the new key. The owner keeps the final dumps and the previous `ENCRYPTION_KEY` as records, outside every repository; the local `legacy_*` databases were dropped on 2026-12-28. The API's documentation is already in this repo (`apps/docs/api/`, ADR-075).
+- **When `SELECT count(*) FROM accounts WHERE password LIKE '$2%'` is 0 in production** (3 once the owner changes their own with **Cambiar contraseña**, right after the deploy that brings it: the other imported accounts, which never set up a company, until each changes its password): remove sign-in's check of the previous system's bcrypt hashes in `identity/auth.ts` (ADR-080).
 - **Owner, once the previous system's `comprobify` repository is deleted:** rename this repository to `comprobify` (ADR-050); the image name follows `github.repository`.
 - **Owner:** make `novaej/comprobify-erp` private. It stays public until the Terraform deploys are settled, because GitHub's free plan limits the permissions private repositories give the plan and apply workflows.
 
