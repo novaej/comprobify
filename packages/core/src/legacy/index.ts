@@ -4,5 +4,3 @@ export { decryptLegacyValue, legacyExportInput } from './input';
 export type { LegacyExport } from './input';
 export { reconcileLegacyImport } from './reconcile';
 export type { Reconciliation, ReconciliationCheck } from './reconcile';
-export { importSriInvoice, sriInvoiceActor, sriInvoiceImportInput } from './sri-invoice';
-export type { SriInvoiceImport } from './sri-invoice';

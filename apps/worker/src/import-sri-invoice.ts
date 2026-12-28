@@ -1,6 +1,6 @@
-// Operator only (ADR-049): bring one factura the company issued outside Comprobify, such as with
-// SRI's free system, read back from SRI by its access key. A dry run unless --commit.
-// docs/guides/legacy-import.md, "A factura issued elsewhere", is the procedure.
+// Operator only (ADR-049): bring one factura the company issued outside Comprobify, such
+// as with SRI's free system, read back from SRI by its access key. A dry run unless --commit.
+// docs/guides/sri-invoice-import.md is the procedure.
 // Usage: pnpm import:sri-invoice --ruc <ruc> --access-key <49 digits> --as <email>
 //          [--leave-unpaid] [--commit]
 import { parseArgs } from 'node:util';
