@@ -58,7 +58,6 @@ pnpm --filter @comprobify/docs dev  # the docs site (docs.comprobify.com), ADR-0
 pnpm docs:openapi        # rewrite the docs site's copy of the OpenAPI document after an API change (ADR-075)
 pnpm rotate:cert-key [--commit]  # re-encrypt the stored certificate keys under CERT_ENCRYPTION_KEY, reading CERT_ENCRYPTION_KEY_PREVIOUS (ADR-052, docs/guides/certificate-key-rotation.md)
 pnpm perf <seed --super-admin <email> | pages | bulk | signing>  # the Milestone 10 load test, on staging's mock SRI only (ADR-053, docs/guides/load-test.md)
-pnpm import:legacy --ruc <ruc> --super-admin <email>  # bring a company from the previous system's restored dumps; a dry run unless --commit (ADR-049, docs/guides/legacy-import.md)
 pnpm import:sri-invoice --ruc <ruc> --access-key <key> --as <email>  # a factura issued elsewhere (SRI's free system), read back from SRI; a dry run unless --commit (ADR-049, docs/guides/sri-invoice-import.md)
 ```
 
@@ -214,7 +213,6 @@ Read PRD sections 5.8 and 6 before touching documents. `docs/domain/sri.md` expa
 | `packages/core/src/receivables/` | Payments received for invoices, the balance and status, and the aging report (`payments.ts`, `aging.ts`; ADR-024); the table is in `packages/db/src/schema/receivables.ts` |
 | `apps/web/src/app/[locale]/(app)/(shell)/receivables/` | The aging report and the actions that record and void a payment (shown on the invoice's page) |
 | `packages/core/src/masterdata/` | What go-live copies from the twin to the real company: products, clients, providers, templates (ADR-025) |
-| `packages/core/src/legacy/`, `apps/worker/src/import-legacy.ts` | The import from the previous system: what the script reads (`input.ts`), `importLegacyCompany` through core's own workflows, `reconcileLegacyImport`; documents are rebuilt from their XML by `documents/imported.ts` and `sri/read-factura.ts`, the run is one transaction (`inOneTransaction` in `packages/db/src/context.ts`, ADR-049) |
 | `packages/core/src/sri-import/`, `apps/worker/src/import-sri-invoice.ts` | A factura issued outside Comprobify, read back from SRI by its access key and kept as history through `documents/imported.ts` (`importSriInvoice`, ADR-049, `docs/guides/sri-invoice-import.md`) |
 | `packages/core/src/agreements/` | Legal texts (`texts/*.md`, kept as drafts by the migrate step, published by the super admin in `platform/agreements.ts` and `admin/legal/`, ADR-076), personalization, acceptance, the public pages' read |
 | `docs/legal/review-notes.md` | What changed in the legal texts and the open legal questions |

@@ -167,7 +167,7 @@ const NO_CONTEXT: Settings = { tenant: '', user: '', system: '' };
 // The role each context runs as: system context switches, the rest are the app's own.
 const roleFor = (settings: Settings) => (settings.system === 'on' ? SYSTEM_ROLE : 'none');
 
-// ADR-049: a whole run in one transaction, for one-off operator work such as the legacy import.
+// ADR-049: a whole run in one transaction, for one-off operator work such as `catalog:apply`.
 // Every context call is a savepoint inside it with that call's settings only, so core workflows
 // compose unchanged; nothing is kept unless `commit` is true, which makes a dry run the default.
 export async function inOneTransaction<T>(

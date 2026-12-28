@@ -297,18 +297,6 @@ export const migrateEnvSchema = z
   })
   .superRefine(requireBetterstackPair);
 
-// ADR-049: the one-off import from the previous system. It writes as the app role, so RLS and
-// the boot guard apply, and reads the restored copies of the previous databases.
-export const legacyImportEnvSchema = z.object({
-  ...sharedShape,
-  DATABASE_URL: postgresUrl,
-  CERT_ENCRYPTION_KEY: certificateKey,
-  LEGACY_API_DATABASE_URL: postgresUrl,
-  LEGACY_WEB_DATABASE_URL: postgresUrl,
-  // The previous API's ENCRYPTION_KEY, which encrypted the certificate's key.
-  LEGACY_ENCRYPTION_KEY: certificateKey,
-});
-
 // ADR-049: one factura issued outside Comprobify, read back from SRI by its access key.
 export const sriInvoiceImportEnvSchema = z.object({
   ...sharedShape,
@@ -380,7 +368,6 @@ export type WebEnv = z.output<typeof webEnvSchema>;
 export type WorkerEnv = z.output<typeof workerEnvSchema>;
 export type MigrateEnv = z.output<typeof migrateEnvSchema>;
 export type CertKeyRotationEnv = z.output<typeof certKeyRotationEnvSchema>;
-export type LegacyImportEnv = z.output<typeof legacyImportEnvSchema>;
 export type SriInvoiceImportEnv = z.output<typeof sriInvoiceImportEnvSchema>;
 export type CatalogApplyEnv = z.output<typeof catalogApplyEnvSchema>;
 export type PerfEnv = z.output<typeof perfEnvSchema>;
@@ -443,9 +430,6 @@ export const loadMigrateEnv = (source: Source = process.env): MigrateEnv =>
 
 export const loadCertKeyRotationEnv = (source: Source = process.env): CertKeyRotationEnv =>
   parseEnv(certKeyRotationEnvSchema, source);
-
-export const loadLegacyImportEnv = (source: Source = process.env): LegacyImportEnv =>
-  parseEnv(legacyImportEnvSchema, source);
 
 export const loadSriInvoiceImportEnv = (source: Source = process.env): SriInvoiceImportEnv =>
   parseEnv(sriInvoiceImportEnvSchema, source);

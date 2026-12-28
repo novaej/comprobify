@@ -25,7 +25,6 @@
     "super-admin": "pnpm --filter @comprobify/worker super-admin",
     "run-job": "pnpm --filter @comprobify/worker run-job",
     "catalog:apply": "pnpm --filter @comprobify/worker catalog:apply",
-    "import:legacy": "pnpm --filter @comprobify/worker import:legacy",
     "import:sri-invoice": "pnpm --filter @comprobify/worker import:sri-invoice",
     "rotate:cert-key": "pnpm --filter @comprobify/worker rotate:cert-key",
     "perf": "pnpm --filter @comprobify/worker perf",
