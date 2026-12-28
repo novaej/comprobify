@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-28
+
 ### Fixed
 
 - A page opened before a release, sent after it, failed with Next's `UnrecognizedActionError` (its server action is gone from the new build). Every form through `useFormAction` now says so instead: "Hay una nueva versión de Comprobify", that nothing was saved, and **Actualizar**, never reloading by itself, so what was typed stays. Sentry leaves the error out. The image also sets Next's deployment id to the commit (`NEXT_DEPLOYMENT_ID`), so a navigation across a release reloads the page instead of mixing builds.
