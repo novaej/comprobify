@@ -5,7 +5,11 @@ import {
   changePlan,
   clearLimit,
   clearOverride,
+  anonymizeParty,
+  findPartyToAnonymize,
+  isDomainError,
   reactivateCompany,
+  type PartyKind,
   removeModule,
   setBilling,
   setLimit,
@@ -186,4 +190,58 @@ export async function moveToCustomAction(_: ActionState, form: FormData): Promis
       notice,
     );
   });
+}
+
+// ADR-083: what the anonymizing card shows before the operator confirms. Nothing changes here.
+export type PartySearch = {
+  error?: string;
+  found?: {
+    entries: {
+      id: string;
+      idType: string;
+      name: string;
+      testCopy: boolean;
+      anonymized: boolean;
+    }[];
+    documents: number;
+  };
+};
+
+export async function findPartyAction(input: {
+  locale: string;
+  realTenantId: string;
+  kind: PartyKind;
+  identification: string;
+}): Promise<PartySearch> {
+  const { actor } = await loadPlatform(input.locale === 'en' ? 'en' : 'es');
+  const { db } = await getRuntime();
+  try {
+    const found = await findPartyToAnonymize(actor, db, input);
+    return {
+      found: {
+        entries: found.entries.map((entry) => ({
+          id: entry.id,
+          idType: entry.idType,
+          name: entry.name,
+          testCopy: entry.testCopy,
+          anonymized: entry.anonymizedAt !== null,
+        })),
+        documents: found.documents,
+      },
+    };
+  } catch (error) {
+    if (isDomainError(error)) return { error: error.code };
+    if (error instanceof Error && error.name === 'ZodError') return { error: 'INVALID_INPUT' };
+    throw error;
+  }
+}
+
+export async function anonymizeAction(_: ActionState, form: FormData): Promise<ActionState> {
+  return run(form, ({ actor, db, realTenantId }) =>
+    anonymizeParty(actor, db, {
+      realTenantId,
+      kind: text(form, 'kind') as PartyKind,
+      identification: text(form, 'identification'),
+    }),
+  );
 }

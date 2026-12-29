@@ -13,6 +13,7 @@ import { PageHeader } from '@/components/page-header';
 import { pageTitle } from '@/server/page-title';
 import { loadPlatform } from '@/server/platform';
 import { getRuntime } from '@/server/runtime';
+import { AnonymizeCard } from './anonymize-card';
 import { CompanyManager } from './company-manager';
 import { CustomBillingCard } from './custom-billing-card';
 import { SuspensionCard } from './suspension-card';
@@ -131,6 +132,7 @@ export default async function AdminCompanyPage({
           active: plan.entitlements.features as string[],
         }}
       />
+      <AnonymizeCard realTenantId={company.realTenantId} />
     </div>
   );
 }

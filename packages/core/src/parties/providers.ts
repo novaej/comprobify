@@ -11,6 +11,7 @@ import {
   type StateOptions,
 } from '../kernel';
 import { auditActor, auditFieldsChanged, recordAudit } from '../audit';
+import { refuseAnonymized } from './anonymize';
 import { clientInput } from './input';
 
 // FR-MD-3: who the company buys from, with the client's identity rules: the same types,
@@ -159,6 +160,7 @@ export async function updateProvider(
         .select()
         .from(schema.providers)
         .where(eq(schema.providers.id, providerId));
+      refuseAnonymized(before);
       const [updated] = await tx
         .update(schema.providers)
         .set({ ...input, updatedAt: sql`now()` })
@@ -193,6 +195,11 @@ export async function setProviderActive(
   canManage(ctx);
   const providerId = z.uuid().parse(input.id);
   const updated = await db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
+    const [current] = await tx
+      .select({ anonymizedAt: schema.providers.anonymizedAt })
+      .from(schema.providers)
+      .where(eq(schema.providers.id, providerId));
+    refuseAnonymized(current);
     const rows = await tx
       .update(schema.providers)
       .set({ active: input.active, updatedAt: sql`now()` })

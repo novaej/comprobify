@@ -117,9 +117,12 @@ export const OPERATIONS_AUDIT_ACTIONS = [
   'client.updated',
   'client.active_changed',
   'client.imported',
+  // ADR-083: the operator anonymized it on request; the label names no one.
+  'client.anonymized',
   'provider.created',
   'provider.updated',
   'provider.active_changed',
+  'provider.anonymized',
   'purchase_order.cancelled',
   'sale_order.cancelled',
   'sale_order.invoiced',

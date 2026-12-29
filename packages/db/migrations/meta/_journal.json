@@ -666,6 +666,13 @@
       "when": 1798409865622,
       "tag": "0094_price_replaced",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798572987220,
+      "tag": "0095_anonymizing_parties",
+      "breakpoints": true
     }
   ]
 }

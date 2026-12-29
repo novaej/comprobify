@@ -103,3 +103,4 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [080](080-removing-the-legacy-import.md) | Removing the import from the previous system | Accepted |
 | [081](081-the-super-admins-remembered-device.md) | The super admin's remembered device | Accepted |
 | [082](082-auth-secret-rotation.md) | Rotating AUTH_SECRET | Accepted |
+| [083](083-anonymizing-a-client-or-provider.md) | Anonymizing a client or provider | Accepted |

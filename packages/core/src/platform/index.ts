@@ -34,6 +34,7 @@ import {
 } from '../tenancy';
 
 export * from './activity';
+export * from './anonymize';
 export * from './agreements';
 export * from './catalog-apply';
 export * from './launch-catalog';

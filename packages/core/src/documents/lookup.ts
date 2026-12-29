@@ -1,4 +1,4 @@
-import { and, eq, schema, type Database, type Tx } from '@comprobify/db';
+import { and, count, eq, inArray, ne, or, schema, type Database, type Tx } from '@comprobify/db';
 import { z } from 'zod';
 import { requirePermission, type ActorContext } from '../kernel';
 
@@ -67,4 +67,26 @@ export async function receivedSignedXml(db: Database, key: string): Promise<stri
       .where(and(eq(documents.accessKey, key), eq(documents.status, 'RECEIVED'))),
   );
   return row?.signedXml ?? null;
+}
+
+// ADR-083: the company's documents a buyer is on, by its client entries or its identification,
+// except those SRI refused for good. Read in the caller's system-context transaction.
+export async function documentsNamingBuyer(
+  tx: Tx['db'],
+  tenantId: string,
+  buyer: { clientIds: string[]; identification: string },
+): Promise<number> {
+  const { documents } = schema;
+  const named =
+    buyer.clientIds.length > 0
+      ? or(
+          inArray(documents.clientId, buyer.clientIds),
+          eq(documents.buyerIdentification, buyer.identification),
+        )
+      : eq(documents.buyerIdentification, buyer.identification);
+  const [row] = await tx
+    .select({ count: count() })
+    .from(documents)
+    .where(and(eq(documents.tenantId, tenantId), ne(documents.status, 'NOT_AUTHORIZED'), named));
+  return row?.count ?? 0;
 }

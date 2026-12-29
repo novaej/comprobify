@@ -18,6 +18,8 @@ En **Clientes**, pulsa **Nuevo cliente**: su tipo y número de identificación (
 
 También puedes crear o corregir un cliente mientras facturas: los cambios se guardan al emitir la factura.
 
+Si una persona te pide que borres sus datos, escribe a soporte con su identificación. Comprobify anonimiza al cliente o proveedor: queda sin nombre, identificación ni datos de contacto, desactivado, y lo que lo usó conserva su historia. No se puede si figura en un comprobante autorizado, que se conserva por el período tributario.
+
 ## Proveedores
 
 En **Proveedores**, pulsa **Nuevo proveedor**. Los usas en tus [órdenes de compra](compras).

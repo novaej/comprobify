@@ -2823,6 +2823,15 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
       .getByRole('button', { name: 'Reactivar' })
       .click();
     await expect(page.getByText('Empresa reactivada.')).toBeVisible();
+    // ADR-083: anonymizing on request starts by finding the entry; nobody has this one.
+    const anonymize = page.getByRole('region', { name: 'Anonimizar un cliente o proveedor' });
+    await anonymize.getByRole('button', { name: 'Buscar' }).click();
+    await expect(anonymize.getByRole('alert')).toBeVisible();
+    await look(page, 'admin-anonymize-required');
+    await anonymize.getByLabel('Identificación').fill('P0000000000');
+    await anonymize.getByRole('button', { name: 'Buscar' }).click();
+    await expect(anonymize.getByText('Ningún cliente o proveedor de la empresa')).toBeVisible();
+    await look(page, 'admin-anonymize');
     // ADR-035: a paying company can be moved to Personalizado from here.
     await expect(page.getByRole('heading', { name: 'Cobro de Personalizado' })).toBeVisible();
     await page.getByRole('button', { name: 'Pasar a Personalizado' }).click();

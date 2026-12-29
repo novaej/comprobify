@@ -6,6 +6,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
+- Anonymizing a client or provider on request (ADR-083), as the privacy policy and the DPA promise: **Administración → Empresas →** the company **→ Anonimizar un cliente o proveedor** finds the entry by identification, in the company and its test copy, and erases its name, identification and contact details. The activity log stops naming it. It's refused while one of the company's documents names it, unless SRI refused that document; once anonymized, the entry can't be edited or reactivated. Migration `0095` adds `anonymized_at` and the log function.
+
 - Rotating `AUTH_SECRET` (ADR-082): `AUTH_SECRET_PREVIOUS` keeps the old secret readable while the new one signs and encrypts, and `pnpm rotate:auth-secret [--commit]` moves every two-step secret, backup-code list and OAuth signing key under the new one. Two-step keeps working through a rotation; everyone signs in again once. Before, changing it locked out everyone with two-step. The procedure is `docs/guides/auth-secret-rotation.md`.
 
 ### Changed

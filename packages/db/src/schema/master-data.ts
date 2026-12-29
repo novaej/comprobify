@@ -46,6 +46,8 @@ export const clients = pgTable(
     paymentTerm: integer('payment_term'),
     paymentTermUnit: text('payment_term_unit', { enum: SRI_TERM_UNITS }),
     active: boolean('active').default(true).notNull(),
+    // Set once the operator anonymizes it on request (ADR-083); it stays inactive for good.
+    anonymizedAt: timestamp('anonymized_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -86,6 +88,8 @@ export const providers = pgTable(
     paymentTerm: integer('payment_term'),
     paymentTermUnit: text('payment_term_unit', { enum: SRI_TERM_UNITS }),
     active: boolean('active').default(true).notNull(),
+    // Set once the operator anonymizes it on request (ADR-083); it stays inactive for good.
+    anonymizedAt: timestamp('anonymized_at', { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
