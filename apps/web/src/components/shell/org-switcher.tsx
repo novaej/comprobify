@@ -108,7 +108,7 @@ export function OrgSwitcher({
             type="button"
             aria-pressed={mode === 'PRODUCTION'}
             disabled={pending || !active.live}
-            title={active.live ? undefined : t('productionAfterGoLive')}
+            title={active.live ? t('productionHint') : t('productionAfterGoLive')}
             onClick={() => switchTo(active.realTenantId)}
             className={cn(
               'rounded px-2 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
@@ -123,6 +123,7 @@ export function OrgSwitcher({
             type="button"
             aria-pressed={mode === 'TEST'}
             disabled={pending || !active.twinTenantId}
+            title={t('testHint')}
             onClick={() => switchTo(active.twinTenantId)}
             className={cn(
               'rounded px-2 py-1 transition-colors',

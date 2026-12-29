@@ -472,9 +472,11 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Delta Comercial S.A.');
     const nav = page.getByRole('navigation', { name: 'Navegación principal' }).last();
     await expect(nav.getByText('SRI Pruebas')).toBeVisible();
-    await expect(page.getByText('Estás en el ambiente de pruebas')).toBeVisible();
+    await expect(page.getByText('Estás en la copia de pruebas de tu empresa')).toBeVisible();
     // Marked on every screen, and in the tab beside the real company's (FR-ONB-6).
-    await expect(page.getByText('Ambiente de pruebas', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Copia de pruebas · SRI de pruebas', { exact: true }),
+    ).toBeVisible();
     await expect(page).toHaveTitle('[Pruebas] Panel · Comprobify');
     // Production stays off until go-live (FR-ONB-5).
     await expect(nav.getByRole('button', { name: 'Producción', exact: true })).toBeDisabled();
@@ -2180,7 +2182,7 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
 
     await expect(page).toHaveURL(/\/es\/dashboard\?live=1$/);
     await expect(page.getByText('Tu empresa está en producción')).toBeVisible();
-    await expect(page.getByText('Estás en el ambiente de pruebas')).toHaveCount(0);
+    await expect(page.getByText('Estás en la copia de pruebas de tu empresa')).toHaveCount(0);
     const nav = page.getByRole('navigation', { name: 'Navegación principal' }).last();
     await expect(nav.getByText('SRI Producción')).toBeVisible();
     await expect(nav.getByRole('button', { name: 'Producción', exact: true })).toHaveAttribute(

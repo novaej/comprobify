@@ -1,6 +1,24 @@
 # Pasar a producción
 
-Mientras practicas, tu empresa está en **Pruebas**: sus comprobantes van al ambiente de pruebas del SRI y no tienen validez tributaria. Cuando estés listo para facturar de verdad, pásala a producción. Solo el propietario puede hacerlo.
+Mientras practicas, trabajas en **Pruebas**, la copia de pruebas de tu empresa: sus comprobantes van al ambiente de pruebas del SRI y no tienen validez tributaria. Cuando estés listo para facturar de verdad, pásala a producción. Solo el propietario puede hacerlo.
+
+## Pruebas y Producción: dos copias de tu empresa
+
+Tu empresa tiene dos lados, y el selector **Producción** / **Pruebas** del menú cambia entre ellos. No cambia solo el ambiente del SRI: cambia de copia, con todos sus datos.
+
+| | **Pruebas** | **Producción** |
+|---|---|---|
+| Qué es | Una copia aparte para practicar y ensayar | Tu empresa real |
+| Comprobantes | Van al ambiente de pruebas del SRI, sin validez tributaria, y no consumen tu cupo | Van al SRI de producción, con validez tributaria, y cuentan en tu cupo |
+| Clientes, productos, proveedores | Los suyos | Los suyos |
+| Inventario, pedidos, órdenes de compra, cobros, reportes | Los suyos | Los suyos |
+| API keys | Las de prueba (`cpk_test_`) | Las reales (`cpk_live_`) |
+
+Lo que creas en un lado no aparece en el otro. Los dos comparten las personas y sus roles, el plan, la firma electrónica, los establecimientos y puntos de emisión, y la configuración de la empresa: un cambio en esos se aplica a los dos.
+
+Los datos solo pasan de un lado al otro en dos momentos: al **pasar a producción**, tus productos, clientes, proveedores y plantillas de pruebas se copian a la empresa real (una vez), y al **restablecer la copia de pruebas**, que la vacía y copia en ella los de la empresa real.
+
+En **Pruebas** verás siempre una franja amarilla arriba (**Copia de pruebas · SRI de pruebas**), el aviso **Estás en la copia de pruebas de tu empresa**, y **[Pruebas]** al inicio de la pestaña del navegador.
 
 ## Antes de empezar
 

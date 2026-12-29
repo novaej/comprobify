@@ -200,7 +200,7 @@
     "test": "Pruebas",
     "productionBadge": "SRI Producción",
     "testBadge": "SRI Pruebas",
-    "productionAfterGoLive": "Disponible cuando tu empresa pase a producción.",
+    "productionAfterGoLive": "Tu empresa real, disponible cuando pases a producción. Hasta entonces trabajas en la copia de pruebas.",
     "collapseSidebar": "Colapsar menú",
     "lockSidebar": "Fijar menú",
     "groups": {
@@ -234,11 +234,13 @@
     "emails": "Correos",
     "version": "Versión {version}",
     "userMenu": "menú de la cuenta",
-    "integrations": "Integraciones"
+    "integrations": "Integraciones",
+    "productionHint": "Tu empresa real: sus propios datos, y comprobantes al SRI de producción, con validez tributaria.",
+    "testHint": "Una copia aparte de tu empresa para ensayar: sus propios datos, y comprobantes al SRI de pruebas, sin validez tributaria."
   },
   "shell": {
-    "sandboxTitle": "Estás en el ambiente de pruebas",
-    "sandboxBody": "Los comprobantes se envían al ambiente de pruebas del SRI y no tienen validez tributaria.",
+    "sandboxTitle": "Estás en la copia de pruebas de tu empresa",
+    "sandboxBody": "Todo lo que hagas aquí queda en esta copia, aparte de tu empresa real: clientes, productos, inventario, pedidos y comprobantes. Los comprobantes van al ambiente de pruebas del SRI y no tienen validez tributaria.",
     "certificateExpiredTitle": "Tu firma electrónica está vencida",
     "certificateExpiredBody": "No podrás emitir comprobantes hasta renovarla con tu entidad certificadora y subir la nueva.",
     "certificateExpiringTitle": "Tu firma electrónica vence en {days, plural, =0 {menos de un día} one {# día} other {# días}}",
@@ -256,7 +258,7 @@
     "environmentBody": "Aunque la empresa está en producción, este sistema no lo es: los comprobantes van al ambiente de pruebas del SRI, no tienen validez tributaria y los correos llevan una marca del ambiente.",
     "testSide": {
       "test": {
-        "stripe": "Ambiente de pruebas",
+        "stripe": "Copia de pruebas · SRI de pruebas",
         "tab": "Pruebas"
       },
       "local": {
@@ -280,7 +282,7 @@
   "dashboard": {
     "description": "Cómo va tu empresa: ventas, documentos y lo que necesita atención.",
     "welcomeTitle": "Tu empresa está lista",
-    "welcomeBody": "Estás en su copia de pruebas: emite comprobantes de prueba sin afectar a tu empresa real.",
+    "welcomeBody": "Estás en su copia de pruebas, con datos propios: lo que hagas aquí no afecta a tu empresa real, y los comprobantes van al SRI de pruebas.",
     "goLiveTitle": "¿Listo para emitir de verdad?",
     "goLiveBody": "Cuando termines de probar, pasa tu empresa a producción.",
     "goLiveAction": "Pasar a producción",

@@ -200,7 +200,7 @@
     "test": "Test",
     "productionBadge": "SRI Production",
     "testBadge": "SRI Test",
-    "productionAfterGoLive": "Available once your company goes live.",
+    "productionAfterGoLive": "Your real company, available once you go live. Until then you work in the test copy.",
     "collapseSidebar": "Collapse menu",
     "lockSidebar": "Pin menu",
     "groups": {
@@ -234,11 +234,13 @@
     "emails": "Emails",
     "version": "Version {version}",
     "userMenu": "account menu",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "productionHint": "Your real company: its own data, and documents to SRI production, with tax validity.",
+    "testHint": "A separate copy of your company to practise in: its own data, and documents to SRI test, without tax validity."
   },
   "shell": {
-    "sandboxTitle": "You're in the test environment",
-    "sandboxBody": "Documents go to the SRI test environment and have no tax validity.",
+    "sandboxTitle": "You're in your company's test copy",
+    "sandboxBody": "Everything you do here stays in this copy, apart from your real company: clients, products, inventory, orders and documents. Documents go to the SRI test environment and have no tax validity.",
     "certificateExpiredTitle": "Your electronic signature has expired",
     "certificateExpiredBody": "You can't issue documents until you renew it with your certificate authority and upload the new one.",
     "certificateExpiringTitle": "Your electronic signature expires in {days, plural, =0 {less than a day} one {# day} other {# days}}",
@@ -256,7 +258,7 @@
     "environmentBody": "The company is in production, but this system is not: documents go to SRI's test environment, have no tax validity, and emails carry a mark of the environment.",
     "testSide": {
       "test": {
-        "stripe": "Test environment",
+        "stripe": "Test copy · SRI test",
         "tab": "Test"
       },
       "local": {
@@ -280,7 +282,7 @@
   "dashboard": {
     "description": "How your company is doing: sales, documents and what needs attention.",
     "welcomeTitle": "Your company is ready",
-    "welcomeBody": "You're in its test copy: issue test documents without affecting your real company.",
+    "welcomeBody": "You're in its test copy, with its own data: what you do here doesn't touch your real company, and documents go to SRI test.",
     "goLiveTitle": "Ready to issue for real?",
     "goLiveBody": "When you're done testing, take your company live.",
     "goLiveAction": "Go live",
