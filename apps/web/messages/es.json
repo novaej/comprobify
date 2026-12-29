@@ -436,7 +436,7 @@
     "useBackup": "Usar un código de respaldo",
     "submit": "Verificar",
     "submitting": "Verificando...",
-    "remember": "Recordar este dispositivo por 30 días",
+    "remember": "Recordar este dispositivo por {days, plural, one {# día} other {# días}}",
     "rememberHint": "En este navegador no te pediremos el código al iniciar sesión; la contraseña sí. No lo marques en un equipo compartido."
   },
   "security": {

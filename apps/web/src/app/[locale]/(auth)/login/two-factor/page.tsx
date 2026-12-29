@@ -28,7 +28,10 @@ export default async function TwoFactorPage({
       topLeft={<BackLink href="/login">{tAuth('backToLogin')}</BackLink>}
     >
       <AuthCard>
-        <TwoFactorForm next={safeNextPath(next) ?? undefined} canRemember={remember !== '0'} />
+        <TwoFactorForm
+          next={safeNextPath(next) ?? undefined}
+          rememberDays={remember === '1' ? 1 : 30}
+        />
       </AuthCard>
     </AuthShell>
   );

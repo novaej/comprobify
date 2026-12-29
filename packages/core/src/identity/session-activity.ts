@@ -20,3 +20,5 @@ export function isValidIdleTimeout(minutes: number): boolean {
 // FR-USR-3: a device the user chose to remember skips the code at sign-in for this long, renewed
 // each time it is used (ADR-045).
 export const TRUSTED_DEVICE_SECONDS = 30 * 24 * 60 * 60;
+// The super admin sees every company: a day from its last code, never renewed by use (ADR-081).
+export const PLATFORM_TRUSTED_DEVICE_SECONDS = 24 * 60 * 60;

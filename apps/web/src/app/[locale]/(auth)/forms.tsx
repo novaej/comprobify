@@ -199,10 +199,10 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
 export function TwoFactorForm({
   next,
-  canRemember,
+  rememberDays,
 }: {
   next?: string | undefined;
-  canRemember: boolean;
+  rememberDays: number;
 }) {
   const t = useTranslations('twoFactor');
   return (
@@ -229,15 +229,13 @@ export function TwoFactorForm({
         <input type="checkbox" name="backup" className="h-4 w-4 accent-primary" />
         {t('useBackup')}
       </label>
-      {canRemember && (
-        <label className="flex items-start gap-2 text-sm">
-          <input type="checkbox" name="remember" className="mt-0.5 h-4 w-4 accent-primary" />
-          <span>
-            {t('remember')}
-            <span className="block text-xs text-muted-foreground">{t('rememberHint')}</span>
-          </span>
-        </label>
-      )}
+      <label className="flex items-start gap-2 text-sm">
+        <input type="checkbox" name="remember" className="mt-0.5 h-4 w-4 accent-primary" />
+        <span>
+          {t('remember', { days: rememberDays })}
+          <span className="block text-xs text-muted-foreground">{t('rememberHint')}</span>
+        </span>
+      </label>
     </AuthForm>
   );
 }

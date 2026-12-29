@@ -436,7 +436,7 @@
     "useBackup": "Use a backup code",
     "submit": "Verify",
     "submitting": "Verifying...",
-    "remember": "Remember this device for 30 days",
+    "remember": "Remember this device for {days, plural, one {# day} other {# days}}",
     "rememberHint": "This browser won't be asked for the code at sign-in; the password still is. Don't tick it on a shared computer."
   },
   "security": {

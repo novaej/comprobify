@@ -113,7 +113,7 @@ describe('two-factor sign-in', () => {
     const { email, setup } = await userWithTwoFactor();
     await expect(identity.signIn({ email, password }, meta(''))).resolves.toEqual({
       twoFactorRequired: true,
-      canRememberDevice: true,
+      rememberDays: 30,
     });
 
     const { cookie } = await firstStep(email);
@@ -194,16 +194,35 @@ describe('two-factor sign-in', () => {
     });
   });
 
-  it('never remembers a device for the super admin', async () => {
+  // ADR-081: a day from the super admin's last code with "remember" ticked, never renewed by use.
+  it("remembers the super admin's device for a day only", async () => {
     const { id, email, setup } = await userWithTwoFactor();
     await db.identity
       .update(schema.users)
       .set({ isSuperAdmin: true })
       .where(eq(schema.users.id, id));
-    const trusted = await rememberedDevice(email, setup.totpUri);
-    await expect(identity.signIn({ email, password }, meta(trusted))).resolves.toEqual({
+    // Remembered through Better Auth alone, with no code through core: not kept.
+    const unmarked = await rememberedDevice(email, setup.totpUri);
+    await expect(identity.signIn({ email, password }, meta(unmarked))).resolves.toEqual({
       twoFactorRequired: true,
-      canRememberDevice: false,
+      rememberDays: 1,
+    });
+    const trusted = await rememberedDevice(email, setup.totpUri);
+    await identity.verifyTwoFactor(
+      { code: await nextCodeFor(setup.totpUri), backup: false, rememberDevice: true },
+      meta((await firstStep(email)).cookie),
+    );
+    await expect(identity.signIn({ email, password }, meta(trusted))).resolves.toMatchObject({
+      twoFactorRequired: false,
+    });
+    const nextDay = createIdentity({
+      auth,
+      db: db.identity,
+      rateLimiter: createRateLimiter(db.identity, () => clock.now()),
+      clock: fixedClock(new Date(clock.now().getTime() + 25 * 60 * 60 * 1000).toISOString()),
+    });
+    await expect(nextDay.signIn({ email, password }, meta(trusted))).resolves.toMatchObject({
+      twoFactorRequired: true,
     });
   });
 

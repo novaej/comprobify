@@ -38,9 +38,9 @@ export async function signInAction(_: ActionState, form: FormData): Promise<Acti
   const meta = await requestMeta();
   const email = field(form, 'email');
   let twoFactorRequired = false;
-  let canRememberDevice = true;
+  let rememberDays = 30;
   const state = await toActionState(async () => {
-    ({ twoFactorRequired, canRememberDevice } = await identity.signIn(
+    ({ twoFactorRequired, rememberDays } = await identity.signIn(
       { email, password: field(form, 'password') },
       meta,
     ));
@@ -56,8 +56,8 @@ export async function signInAction(_: ActionState, form: FormData): Promise<Acti
   if (state.done && twoFactorRequired) {
     const query = new URLSearchParams({
       ...(next ? { next } : {}),
-      // Only hides the box: core forgets a super admin's device whatever is sent (ADR-045).
-      ...(canRememberDevice ? {} : { remember: '0' }),
+      // Only the box's text: core keeps a super admin's device a day whatever is sent (ADR-081).
+      ...(rememberDays === 30 ? {} : { remember: String(rememberDays) }),
     }).toString();
     redirect({ href: `/login/two-factor${query ? `?${query}` : ''}`, locale: localeOf(form) });
   }

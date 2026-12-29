@@ -17,7 +17,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 - **Owner, by 2027-03-14:** the next restore drill, on a fork of production (`docs/guides/backups-and-restore.md`), then every quarter. The copy's settings now include `WEBHOOKS_DISABLED=true`.
 - **Owner:** the bulk caps (`BULK_LIMITS`: 50 per company, 150 overall) against SRI's real answer times. The staging run used the mock, so it measured our queues only: about 2 invoices a second for one company, with another company's invoices within 10% of their time alone (ADR-026).
-- **When `SELECT count(*) FROM accounts WHERE password LIKE '$2%'` is 0 in production** (3 once the owner changes their own with **Cambiar contraseña**, right after the deploy that brings it: the other imported accounts, which never set up a company, until each changes its password): remove sign-in's check of the previous system's bcrypt hashes in `identity/auth.ts` (ADR-080).
+- **When `SELECT count(*) FROM accounts WHERE password LIKE '$2%'` is 0 in production** (3 on 2026-12-29: the other imported accounts, which never set up a company, until each changes its password): remove sign-in's check of the previous system's bcrypt hashes in `identity/auth.ts` (ADR-080).
 - **Owner:** make `novaej/comprobify` private. It stays public until the Terraform deploys are settled, because GitHub's free plan limits the permissions private repositories give the plan and apply workflows.
 
 ## Milestone 11+ (post-MVP)
