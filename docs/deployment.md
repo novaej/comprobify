@@ -174,7 +174,8 @@ The area also requires two-step verification, so set it up on that account befor
 | `BANK_TRANSFER_BANK_NAME`, `BANK_TRANSFER_ACCOUNT_TYPE`, `BANK_TRANSFER_ACCOUNT_NUMBER`, `BANK_TRANSFER_ACCOUNT_HOLDER`, `BANK_TRANSFER_IDENTIFICATION` | web | The operator's account companies transfer to, shown with each payment: all five or none. Unset, the page asks the company to contact support for them. |
 | `PAYPHONE_API_URL` | web, worker | Payphone's API, `https://paymentbox.payphonetodoesposible.com` by default |
 | `PAYPHONE_CONFIRM_TIMEOUT_MS` | web, worker | The confirm call's limit, `10000` by default; it holds the attempt's lock |
-| `AUTH_SECRET` | web | At least 32 characters. Signs session cookies and tokens, and encrypts each account's two-step secret and backup codes: changing it signs everyone out and breaks every two-step setup. Never rotate it casually, and keep a copy outside GitHub. |
+| `AUTH_SECRET` | web | At least 32 characters. Signs session cookies and tokens, and encrypts each account's two-step secret and backup codes: rotate it only with `AUTH_SECRET_PREVIOUS` as in [docs/guides/auth-secret-rotation.md](guides/auth-secret-rotation.md), which keeps two-step working and signs everyone out once. Keep a copy outside GitHub. |
+| `AUTH_SECRET_PREVIOUS` | web | Only during a rotation: the secret being replaced, still read, never written. Removed once `rotate-auth-secret` has re-encrypted everything (ADR-082). |
 | `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` | worker | Required outside `local`. Locally, emails are logged instead. |
 | `MAILGUN_REGION` | worker | `us` (default) or `eu` |
 | `MAILGUN_WEBHOOK_SIGNING_KEY` | web | Mailgun's HTTP webhook signing key (Sending → Webhooks), which signs the delivery events posted to `/api/webhooks/mailgun` (ADR-066). Unset, that route answers 404 and the email log shows no delivery. Leave it unset in a restored copy of real data |

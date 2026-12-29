@@ -57,6 +57,7 @@ pnpm catalog:apply --super-admin <email> [--commit]  # bring the plans, limits a
 pnpm --filter @comprobify/docs dev  # the docs site (docs.comprobify.com), ADR-051
 pnpm docs:openapi        # rewrite the docs site's copy of the OpenAPI document after an API change (ADR-075)
 pnpm rotate:cert-key [--commit]  # re-encrypt the stored certificate keys under CERT_ENCRYPTION_KEY, reading CERT_ENCRYPTION_KEY_PREVIOUS (ADR-052, docs/guides/certificate-key-rotation.md)
+pnpm rotate:auth-secret [--commit]  # re-encrypt the two-step secrets and OAuth signing keys under AUTH_SECRET, reading AUTH_SECRET_PREVIOUS (ADR-082, docs/guides/auth-secret-rotation.md)
 pnpm perf <seed --super-admin <email> | pages | bulk | signing>  # the Milestone 10 load test, on staging's mock SRI only (ADR-053, docs/guides/load-test.md)
 pnpm import:sri-invoice --ruc <ruc> --access-key <key> --as <email>  # a factura issued elsewhere (SRI's free system), read back from SRI; a dry run unless --commit (ADR-049, docs/guides/sri-invoice-import.md)
 ```

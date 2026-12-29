@@ -15,6 +15,7 @@
     "catalog:apply": "tsx --env-file-if-exists=../../.env src/catalog-apply.ts",
     "import:sri-invoice": "tsx --env-file-if-exists=../../.env src/import-sri-invoice.ts",
     "rotate:cert-key": "tsx --env-file-if-exists=../../.env src/rotate-cert-key.ts",
+    "rotate:auth-secret": "tsx --env-file-if-exists=../../.env src/rotate-auth-secret.ts",
     "docs:openapi": "tsx src/docs-openapi.ts",
     "perf": "tsx --env-file-if-exists=../../.env src/perf.ts"
   },

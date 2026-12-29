@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- Rotating `AUTH_SECRET` (ADR-082): `AUTH_SECRET_PREVIOUS` keeps the old secret readable while the new one signs and encrypts, and `pnpm rotate:auth-secret [--commit]` moves every two-step secret, backup-code list and OAuth signing key under the new one. Two-step keeps working through a rotation; everyone signs in again once. Before, changing it locked out everyone with two-step. The procedure is `docs/guides/auth-secret-rotation.md`.
+
 ### Changed
 
 - The super admin can tick **Recordar este dispositivo por 1 día** on the code page (ADR-081): that browser skips the code for a day from it, never renewed by use. Every other account keeps the 30 days. Before, the super admin was asked for the code at every sign-in.
