@@ -26,11 +26,7 @@ It prints the accounts, one for each role. Their password is `comprobify-demo`, 
 
 ## On staging
 
-It adds to the database there; it doesn't reset it. It refuses production, and needs a `SEED_PASSWORD` of its own:
-
-```bash
-docker compose run --rm -e SEED_PASSWORD='…' worker node --import tsx src/seed.ts --super-admin <your email>
-```
+It works there too, with a `SEED_PASSWORD` of its own, but adds to the database instead of resetting it: [Data on staging](staging-data.md#a-the-demo-data). It refuses production. Keep `SRI_MOCK_MODE=true` with it: the companies' RUCs and signatures are made up, so SRI's test service refuses them.
 
 ## Changing it
 

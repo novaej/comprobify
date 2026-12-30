@@ -4,7 +4,7 @@
 
 Any time production's data runs anywhere but production: the quarterly restore drill on staging, a copy to reproduce a company's problem, a demo. Restoring production itself, after data loss, is a different procedure: [Restoring production](../guides/backups-and-restore.md#restoring-production).
 
-For a copy on your own computer, `pnpm db:copy-production` does all of this, and says when a copy is worth making: [A copy of production on your computer](../guides/production-copy-locally.md).
+For a copy on your own computer, `pnpm db:copy-production` does all of this, and says when a copy is worth making: [A copy of production on your computer](../guides/production-copy-locally.md). For one on staging, to find a problem: [Data on staging](../guides/staging-data.md#c-a-fork-of-production).
 
 ## What's at stake
 
