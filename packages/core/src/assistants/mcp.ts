@@ -312,6 +312,9 @@ export function buildMcpServer(call: Call): McpServer {
   const server = new McpServer(
     { name: 'comprobify', version: '1.0.0' },
     {
+      // The tools never change under a connection. Said otherwise, an assistant keeps a stream open
+      // to hear of it, which holds the web's shutdown (ADR-088).
+      capabilities: { tools: { listChanged: false } },
       instructions:
         'Comprobify is an ERP for Ecuadorian companies built around SRI electronic invoicing. This connection acts as one user on one company, with that user’s permissions. Call whoami first. Amounts are strings in US dollars; dates are YYYY-MM-DD in Ecuador time.',
     },
