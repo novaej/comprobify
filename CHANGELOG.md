@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-30
+
 ### Changed
 
 - **Plan** says when the document count starts again: its last day, and the day it goes back to zero, or that it does when the plan is renewed.
