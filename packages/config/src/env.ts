@@ -100,6 +100,7 @@ function checkMail(env: MailEnv, ctx: z.RefinementCtx): void {
 // signs. The worker decrypts a company's key with it for that company's re-issues (FR-DOC-6).
 const certificateKey = z.string().regex(/^[0-9a-fA-F]{64}$/, 'must be 64 hex characters');
 const authSecret = z.string().min(32);
+const LOCAL_SEED_PASSWORD = 'comprobify-demo';
 
 // SRI's services (ADR-014): the worker sends and asks, the web asks when voiding. The URLs default, in core, to SRI's own.
 const sriShape = {
@@ -349,6 +350,36 @@ export const certKeyRotationEnvSchema = z.object({
   CERT_ENCRYPTION_KEY_PREVIOUS: certificateKey.optional(),
 });
 
+// `pnpm db:seed` (ADR-086): made-up companies, never in production. It answers for SRI itself, but
+// the worker that runs on them later must be on the mock too.
+export const seedEnvSchema = z
+  .object({
+    ...sharedShape,
+    DATABASE_URL: postgresUrl,
+    // Only to make an account super admin, which the app's role can't.
+    MIGRATION_DATABASE_URL: postgresUrl,
+    APP_URL: z.url(),
+    AUTH_SECRET: authSecret,
+    CERT_ENCRYPTION_KEY: certificateKey,
+    SRI_MOCK_MODE: flag.default(false),
+    OPERATOR_RUC: operatorRuc,
+    CONSUMER_FINAL_MAX_AMOUNT: consumerFinalMaxAmount,
+    // Of every made-up account. The default is public, so only for a computer of one's own.
+    SEED_PASSWORD: z.string().min(10).default(LOCAL_SEED_PASSWORD),
+  })
+  .superRefine((env, ctx) => {
+    if (env.APP_ENV === 'production')
+      ctx.addIssue({ code: 'custom', path: ['APP_ENV'], message: 'must not be production' });
+    if (!env.SRI_MOCK_MODE)
+      ctx.addIssue({ code: 'custom', path: ['SRI_MOCK_MODE'], message: 'must be true' });
+    if (env.APP_ENV !== 'local' && env.SEED_PASSWORD === LOCAL_SEED_PASSWORD)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SEED_PASSWORD'],
+        message: 'is required outside local, and not the default',
+      });
+  });
+
 // The Milestone 10 load test (ADR-053), from the worker's image on staging. It signs in to the web
 // as its own account, so it reads AUTH_SECRET too. Never on production, and only on the mock SRI:
 // a 10,000-invoice batch must not reach SRI's test service.
@@ -460,6 +491,8 @@ export const loadMigrateEnv = (source: Source = process.env): MigrateEnv =>
 
 export const loadCertKeyRotationEnv = (source: Source = process.env): CertKeyRotationEnv =>
   parseEnv(certKeyRotationEnvSchema, source);
+export const loadSeedEnv = (source: Source = process.env): z.output<typeof seedEnvSchema> =>
+  parseEnv(seedEnvSchema, source);
 export const loadAuthSecretRotationEnv = (source: Source = process.env): AuthSecretRotationEnv =>
   parseEnv(authSecretRotationEnvSchema, source);
 

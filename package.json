@@ -14,6 +14,8 @@
     "db:generate": "pnpm --filter @comprobify/db db:generate",
     "db:migrate": "pnpm --filter @comprobify/worker db:migrate",
     "db:reset": "bash infra/scripts/db-reset.sh",
+    "db:seed": "bash infra/scripts/db-seed.sh",
+    "db:copy-production": "bash infra/scripts/db-copy-production.sh",
     "db:setup": "bash infra/scripts/db-setup.sh",
     "dev": "turbo run dev",
     "docs:openapi": "pnpm --filter @comprobify/worker docs:openapi",

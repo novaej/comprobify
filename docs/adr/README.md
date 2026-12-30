@@ -105,3 +105,5 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [082](082-auth-secret-rotation.md) | Rotating AUTH_SECRET | Accepted |
 | [083](083-anonymizing-a-client-or-provider.md) | Anonymizing a client or provider | Accepted |
 | [084](084-who-works-in-pruebas.md) | Who works in Pruebas, and a stale tab | Accepted |
+| [085](085-a-production-copy-locally.md) | A copy of production on the operator's computer | Accepted |
+| [086](086-demo-data.md) | Demo data for working locally | Accepted |

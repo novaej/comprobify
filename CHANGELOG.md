@@ -4,6 +4,12 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- `pnpm db:seed` (ADR-086) resets the local database and fills it with made-up companies: one live with documents, orders, stock and payments in every state, one still in Pruebas, and one with a payment to review. Super admin accounts are kept, with their password and two-step. The guide is `docs/guides/demo-data.md`.
+
+- `pnpm db:copy-production` (ADR-085) replaces the local database with a copy of production, for a problem nothing else reproduces. It brings no queued job, session or key, so nothing is sent and no company's signature opens. It refuses to run unless email, webhooks and SRI are in safe mode, and a failure leaves the local data as it was. The guide is `docs/guides/production-copy-locally.md`.
+
 ### Security
 
 - minimatch 11.0.30 (GHSA-p9q2-3w37-w9wr, medium): repeated merge keys cost CPU when a pattern compiles. Only eslint and Sentry's build plugin bring it, at build time.

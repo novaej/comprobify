@@ -89,3 +89,4 @@ A change to any of these is a change to the texts, in the same piece of work (`d
 7. **ERP data in general** (inventory, purchases, orders, receivables) is described by category. A lawyer should check that this is enough.
 8. **Operator details.** The texts name the operator as a natural person with a RUC, from `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS` and `SUPPORT_EMAIL`, set when agreements are enabled.
 9. **Placeholders.** Each company's accepted copy fills `{{cliente.razonSocial}}`, `{{cliente.ruc}}`, `{{operador.*}}` and `{{soporte.email}}`, and that copy is stored exactly as shown.
+10. **A copy to solve a problem.** As a last resort the operator may copy the database to an encrypted computer to find a problem only its data shows, and delete it afterwards (ADR-085). No signature can be opened from it, but the companies' clients and invoices can be read. Should the privacy policy and the DPA say so, beside the access for support they already describe?

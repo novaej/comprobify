@@ -4,6 +4,8 @@
 
 Any time production's data runs anywhere but production: the quarterly restore drill on staging, a copy to reproduce a company's problem, a demo. Restoring production itself, after data loss, is a different procedure: [Restoring production](../guides/backups-and-restore.md#restoring-production).
 
+For a copy on your own computer, `pnpm db:copy-production` does all of this, and says when a copy is worth making: [A copy of production on your computer](../guides/production-copy-locally.md).
+
 ## What's at stake
 
 A copy holds real companies, their buyers' emails, their signatures and their payment history. The system around it doesn't know it's a copy: its schedules still run, renewals still open, documents still want to reach SRI. Without the settings below, a copy can email real buyers, charge real cards, call companies' own systems through their webhooks, or send a real company's invoices to SRI (CLAUDE.md mistake 13).

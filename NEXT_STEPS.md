@@ -6,8 +6,8 @@ Open work only: nothing finished stays here. Remove a step in the change that fi
 
 Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), with sign-up closed (ADR-059); staging is off. What is left is opening it to other companies; the gate is in PRD section 15. Everything but the legal pages is the owner's.
 
-- [ ] Owner, or a lawyer: approve the legal texts and answer the open questions in [docs/legal/review-notes.md](docs/legal/review-notes.md); then set `AGREEMENTS_ENABLED=true` and the operator details.
-- [ ] Owner: set `OPERATOR_NAME`, `OPERATOR_RUC`, `OPERATOR_ADDRESS` and `SUPPORT_EMAIL` in production's `RUNTIME_ENV` and deploy; then read the privacy policy and the terms in **Administración → Documentos legales** and publish them: `/privacy` and `/terms` go public, whatever `AGREEMENTS_ENABLED` says (ADR-076). The DPA can wait for the legal review, but acceptance needs all three published. Mailgun's request below asks for the privacy policy's address, `https://comprobify.com/es/privacy`.
+- [ ] Owner, or a lawyer: approve the legal texts and answer the open questions in [docs/legal/review-notes.md](docs/legal/review-notes.md); then set `AGREEMENTS_ENABLED=true`.
+- [ ] Owner: read the privacy policy and the terms in **Administración → Documentos legales** and publish them: `/privacy` and `/terms` go public, whatever `AGREEMENTS_ENABLED` says (ADR-076). The DPA can wait for the legal review, but acceptance needs all three published. Mailgun's request below asks for the privacy policy's address, `https://comprobify.com/es/privacy`.
 - [ ] Owner: register `comprobify.com` and `docs.comprobify.com` in Google Search Console (a TXT record in Cloudflare), submit both `sitemap.xml`, and ask it to remove results that still show the previous system's pages (ADR-063).
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain). One 1,000-invoice batch emails 1,000 buyers' copies.
 - [ ] Owner: then `SIGN_UP_OPEN=true` in production's `RUNTIME_ENV`, and deploy (ADR-059).

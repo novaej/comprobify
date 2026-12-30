@@ -59,7 +59,7 @@ docker exec postgres18 psql -U postgres -c "DROP DATABASE IF EXISTS comprobify_l
 
 Then change the names in `.env` to match `.env.example`. The passwords are kept: they are SCRAM, which doesn't depend on the role's name.
 
-To start any of them over, `pnpm db:reset <local|test|e2e|all>` drops it, creates it again and migrates it. Nothing in the app deletes data, so this is how to clear it locally. Resetting `local` asks you to type its name first (or pass `--yes`), since it holds your own accounts and companies.
+To start any of them over, `pnpm db:reset <local|test|e2e|all>` drops it, creates it again and migrates it. Nothing in the app deletes data, so this is how to clear it locally. Resetting `local` asks you to type its name first (or pass `--yes`), since it holds your own accounts and companies. `pnpm db:seed` does the same to the local one and fills it with made-up companies, documents and orders ([docs/guides/demo-data.md](docs/guides/demo-data.md)).
 
 ## 5. Check the setup
 
