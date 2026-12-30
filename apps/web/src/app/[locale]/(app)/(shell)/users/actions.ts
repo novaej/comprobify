@@ -6,6 +6,7 @@ import {
   removeMember,
   revokeInvitation,
   setIssuePointAccess,
+  setTestCopyAccess,
   setTwoFactorRequirement,
   transferOwnership,
 } from '@comprobify/core';
@@ -82,6 +83,10 @@ export async function updateMemberAction(_: ActionState, form: FormData): Promis
     if (text(form, 'role') !== text(form, 'currentRole'))
       await changeRole(actor, db, { userId, role: text(form, 'role') });
     await setIssuePointAccess(actor, db, { userId, points: pointsOf(form) });
+    // Only when the box is shown (a gone-live company, a role without Pruebas) and it changed.
+    const allowed = form.get('testCopyAccess') === 'on';
+    if (form.has('testCopyShown') && String(allowed) !== text(form, 'currentTestCopyAccess'))
+      await setTestCopyAccess(actor, db, { userId, allowed });
   });
 }
 

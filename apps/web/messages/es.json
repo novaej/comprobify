@@ -383,7 +383,10 @@
     "transferTitle": "¿Transferir la empresa a {name}?",
     "transferDescription": "Pasará a ser el propietario de la empresa y de su copia de pruebas: el único que puede pasarla a producción, aceptar los acuerdos y transferirla otra vez. Tú quedas como administrador. No se puede deshacer sin que el nuevo propietario la transfiera de vuelta.",
     "transferConfirm": "Escribe su correo ({email}) para confirmar",
-    "transferred": "La empresa tiene un nuevo propietario."
+    "transferred": "La empresa tiene un nuevo propietario.",
+    "testCopyAccess": "Puede usar Pruebas",
+    "testCopyAccessHint": "La copia de pruebas de la empresa, para practicar. Su rol no la incluye: sin esto, trabaja siempre en Producción.",
+    "testCopyBadge": "Pruebas"
   },
   "usersError": {
     "FORBIDDEN": "Tu rol no permite esta acción.",
@@ -501,7 +504,8 @@
         "role_changed": "cambió el rol de",
         "ownership_transferred": "transfirió la propiedad de la empresa a",
         "removed": "quitó a",
-        "issue_points_changed": "cambió los puntos de emisión de"
+        "issue_points_changed": "cambió los puntos de emisión de",
+        "test_copy_access_changed": "cambió el acceso a Pruebas de"
       },
       "agreements": {
         "accepted": "aceptó los documentos legales"
@@ -4750,5 +4754,10 @@
     "publishTitle": "¿Publicar la versión {version}?",
     "publishDescription": "Será la versión que aceptan las empresas y la que muestra el sitio público. Una versión publicada no cambia; un cambio posterior será la siguiente.",
     "published": "Documento publicado."
+  },
+  "side": {
+    "staleTitle": "Cambiaste de empresa en otra pestaña",
+    "staleBody": "Esta página es de la empresa, o del lado de Producción o Pruebas, en que estabas antes. Lo que envíes desde aquí no se guardará: actualízala para seguir; copia antes lo que estés escribiendo.",
+    "reload": "Actualizar"
   }
 }

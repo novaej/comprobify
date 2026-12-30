@@ -13,6 +13,8 @@ export type SwitcherOrganization = {
   name: string;
   ruc: string;
   live: boolean;
+  // Whether this member may open Pruebas; once live, only some roles do (ADR-084).
+  testCopy: boolean;
 };
 
 // FR-USR-5: one entry per organization, and a Producción / Pruebas toggle for the active one.
@@ -58,7 +60,7 @@ export function OrgSwitcher({
   };
   // An organization opens in production once live, in its test copy before (FR-ONB-5).
   const defaultTenant = (organization: SwitcherOrganization) =>
-    organization.live
+    organization.live || !organization.testCopy
       ? organization.realTenantId
       : (organization.twinTenantId ?? organization.realTenantId);
 
@@ -98,7 +100,7 @@ export function OrgSwitcher({
         />
       </button>
 
-      {active && (
+      {active?.testCopy && (
         <div
           role="group"
           aria-label={t('environment')}

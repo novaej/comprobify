@@ -16,6 +16,7 @@ export function ActionForm({
   hidden = {},
   errors,
   success,
+  onDone,
   className,
   children,
 }: {
@@ -24,6 +25,8 @@ export function ActionForm({
   errors: string;
   // A toast once the action succeeds.
   success?: string;
+  // What follows success, such as loading another page.
+  onDone?: () => void;
   className?: string;
   children: (pending: boolean) => ReactNode;
 }) {
@@ -33,6 +36,7 @@ export function ActionForm({
   const { state, onSubmit, pending } = useFormAction<ActionState>(async (previous, form) => {
     const next = await action(previous, form);
     if (next.done && success) toast.success(success);
+    if (next.done) onDone?.();
     return next;
   });
   const message = state.error && (t.has(state.error) ? t(state.error) : t('UNKNOWN'));

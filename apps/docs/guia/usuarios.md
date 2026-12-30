@@ -8,6 +8,12 @@ Tu plan fija cuántos usuarios puedes tener. Si llegaste al límite, puedes [agr
 
 Las personas que invitas entran a la empresa real y a su copia de pruebas, con el mismo rol.
 
+## Quién puede usar Pruebas
+
+Antes de pasar a producción, todos trabajan en **Pruebas**. Después, solo el propietario y los administradores pueden cambiar a **Pruebas**; los demás trabajan siempre en **Producción** y no ven el selector, para que nadie trabaje un día entero en la copia de pruebas creyendo que es la empresa real.
+
+Si alguien necesita practicar, por ejemplo una persona nueva, ábrele **Pruebas**: en **Usuarios**, edítala y marca **Puede usar Pruebas**. Su fila muestra **Pruebas** mientras lo tenga. Desmárcalo cuando termine. Queda en la **Actividad**.
+
 ## Los roles
 
 | Rol | Qué puede hacer |

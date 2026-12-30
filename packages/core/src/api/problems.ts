@@ -30,6 +30,8 @@ export const PROBLEM_STATUS: Record<string, number> = {
   ACCOUNT_SUSPENDED: 403,
   AGREEMENTS_PENDING: 403,
   NOT_LIVE: 403,
+  // ADR-084: a test key's member whose Pruebas was closed.
+  TEST_COPY_NOT_ALLOWED: 403,
   NOT_FOUND: 404,
   // Named in the body, not the path: the request is wrong, the URL isn't.
   ISSUE_POINT_NOT_FOUND: 422,

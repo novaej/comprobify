@@ -383,7 +383,10 @@
     "transferTitle": "Transfer the company to {name}?",
     "transferDescription": "They become the owner of the company and its test copy: the only one who can take it live, accept the agreements and transfer it again. You stay as an administrator. It can't be undone unless the new owner transfers it back.",
     "transferConfirm": "Type their email ({email}) to confirm",
-    "transferred": "The company has a new owner."
+    "transferred": "The company has a new owner.",
+    "testCopyAccess": "Can use Test",
+    "testCopyAccessHint": "The company's test copy, for practice. Their role doesn't include it: without this, they always work in Production.",
+    "testCopyBadge": "Test"
   },
   "usersError": {
     "FORBIDDEN": "Your role doesn't allow this.",
@@ -501,7 +504,8 @@
         "role_changed": "changed the role of",
         "ownership_transferred": "transferred the ownership of the company to",
         "removed": "removed",
-        "issue_points_changed": "changed the issue points of"
+        "issue_points_changed": "changed the issue points of",
+        "test_copy_access_changed": "changed the access to Test of"
       },
       "agreements": {
         "accepted": "accepted the legal documents"
@@ -4750,5 +4754,10 @@
     "publishTitle": "Publish version {version}?",
     "publishDescription": "It becomes the version companies accept and the public site shows. A published version never changes; a later change becomes the next one.",
     "published": "Document published."
+  },
+  "side": {
+    "staleTitle": "You switched company in another tab",
+    "staleBody": "This page is from the company, or the Production or Test side, you were on before. What you send from here won't be saved: reload it to go on; copy what you're typing first.",
+    "reload": "Reload"
   }
 }

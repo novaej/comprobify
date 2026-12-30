@@ -43,6 +43,8 @@ export const ACCOUNT_AUDIT_ACTIONS = [
   // The owner handed the company to another member and became an admin (ADR-044).
   'member.ownership_transferred',
   'member.issue_points_changed',
+  // ADR-084: Pruebas opened to a member whose role doesn't have it, or closed again.
+  'member.test_copy_access_changed',
   'agreements.accepted',
   'session.started',
   // ADR-068: keys for the public API.

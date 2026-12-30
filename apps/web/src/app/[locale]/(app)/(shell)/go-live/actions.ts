@@ -1,8 +1,6 @@
 'use server';
 
 import { goLive, switchOrganization } from '@comprobify/core';
-import { revalidatePath } from 'next/cache';
-import { redirect } from '@/i18n/navigation';
 import { toActionState, type ActionState } from '@/server/actions';
 import { getRuntime } from '@/server/runtime';
 import { loadShell } from '@/server/shell';
@@ -34,10 +32,7 @@ export async function goLiveAction(_: ActionState, form: FormData): Promise<Acti
       tenantId: realTenantId,
     });
   });
-  if (state.done) {
-    // The shell layout holds the badge and banners; without this the client keeps the old one.
-    revalidatePath(`/${locale}`, 'layout');
-    redirect({ href: '/dashboard?live=1', locale });
-  }
+  // The form loads the dashboard itself, a request of its own: rendered here, after the session
+  // moved, it would still carry the test copy the page showed (ADR-084).
   return state;
 }

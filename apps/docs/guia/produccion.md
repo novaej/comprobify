@@ -14,6 +14,10 @@ Tu empresa tiene dos lados, y el selector **Producción** / **Pruebas** del men�
 | Inventario, pedidos, órdenes de compra, cobros, reportes | Los suyos | Los suyos |
 | API keys | Las de prueba (`cpk_test_`) | Las reales (`cpk_live_`) |
 
+Después de pasar a producción, solo el propietario, los administradores y quienes tengan **Puede usar Pruebas** cambian a **Pruebas** ([quién puede usar Pruebas](usuarios#quien-puede-usar-pruebas)).
+
+Cada persona elige su lado: si cambias a **Pruebas**, nadie más cambia. Pero el lado es el de tu sesión, no el de cada pestaña: si cambias en una pestaña, las otras que tengas abiertas te piden **Actualizar** antes de guardar nada, para que nada quede del lado que no estabas viendo.
+
 Lo que creas en un lado no aparece en el otro. Los dos comparten las personas y sus roles, el plan, la firma electrónica, los establecimientos y puntos de emisión, y la configuración de la empresa: un cambio en esos se aplica a los dos.
 
 Los datos solo pasan de un lado al otro en dos momentos: al **pasar a producción**, tus productos, clientes, proveedores y plantillas de pruebas se copian a la empresa real (una vez), y al **restablecer la copia de pruebas**, que la vacía y copia en ella los de la empresa real.

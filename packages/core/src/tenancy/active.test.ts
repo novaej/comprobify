@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { chooseActiveOrganization, type OrganizationEntry } from '.';
 
-const entry = (id: string, live = false): OrganizationEntry => ({
+const entry = (id: string, live = false, testCopy = true): OrganizationEntry => ({
   realTenantId: `${id}-real`,
   twinTenantId: `${id}-twin`,
   ruc: '1712345678001',
@@ -9,6 +9,7 @@ const entry = (id: string, live = false): OrganizationEntry => ({
   role: 'OWNER',
   live,
   requireTwoFactor: false,
+  testCopy,
 });
 
 // FR-USR-5, FR-ONB-5.
@@ -39,6 +40,14 @@ describe('chooseActiveOrganization', () => {
     });
     expect(chooseActiveOrganization([entry('a', true)], null)).toMatchObject({
       tenantId: 'a-real',
+    });
+  });
+
+  // ADR-084: a member Pruebas was closed to is moved to the real company.
+  it('leaves a twin the member may not open for the real company', () => {
+    expect(chooseActiveOrganization([entry('a', true, false)], 'a-twin')).toMatchObject({
+      tenantId: 'a-real',
+      mode: 'PRODUCTION',
     });
   });
 

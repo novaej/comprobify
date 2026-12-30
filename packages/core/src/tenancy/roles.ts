@@ -9,6 +9,8 @@ export const PERMISSIONS = [
   'organization.accept_agreements',
   'organization.transfer_ownership',
   'organization.reset_twin',
+  // After go-live, working in Pruebas; other roles need it given per member (ADR-084).
+  'organization.use_test_copy',
   'users.read',
   'users.manage',
   'billing.read',
@@ -101,3 +103,8 @@ export const ROLE_PERMISSIONS: Record<Role, readonly Permission[]> = {
 };
 
 export const permissionsFor = (role: Role): readonly Permission[] => ROLE_PERMISSIONS[role];
+
+// ADR-084: after go-live, Pruebas is for the roles with organization.use_test_copy and the members
+// an owner or admin opened it to. Before go-live it's the only side, so everyone works there.
+export const canUseTestCopy = (role: Role, testCopyAccess: boolean): boolean =>
+  testCopyAccess || permissionsFor(role).includes('organization.use_test_copy');

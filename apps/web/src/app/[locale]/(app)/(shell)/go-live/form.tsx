@@ -5,6 +5,7 @@ import { Input } from '@comprobify/ui/components/input';
 import { useTranslations } from 'next-intl';
 import { ActionForm } from '@/components/action-form';
 import { FormActionBar } from '@/components/form-action-bar';
+import { useRouter } from '@/i18n/navigation';
 import { goLiveAction } from './actions';
 
 export type StartingPoint = { key: string; label: string; current: number };
@@ -26,8 +27,18 @@ export function GoLiveForm({
   masterData: MasterDataCounts;
 }) {
   const t = useTranslations('goLive');
+  const router = useRouter();
   return (
-    <ActionForm action={goLiveAction} errors="goLiveError">
+    <ActionForm
+      action={goLiveAction}
+      errors="goLiveError"
+      // A request of its own, as the switcher does; the refresh brings the shell's badge and
+      // banners from the real company (mistake 28).
+      onDone={() => {
+        router.replace('/dashboard?live=1');
+        router.refresh();
+      }}
+    >
       {(pending) => (
         <>
           {Object.values(masterData).some((count) => count > 0) && (
