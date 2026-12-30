@@ -51,6 +51,7 @@ export default async function UsersPage({ params }: { params: Promise<{ locale: 
         canSeePlan={actor.permissions.includes('billing.read')}
         seats={{ used: usage.USERS, limit: limitOf(actor.entitlements, 'USERS') }}
         requireTwoFactor={active.entry.requireTwoFactor}
+        live={active.entry.live}
       />
     </div>
   );

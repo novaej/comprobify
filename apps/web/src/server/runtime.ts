@@ -132,6 +132,7 @@ async function start(): Promise<Runtime> {
   const auth = createAuth({
     db: db.identity,
     secret: env.AUTH_SECRET,
+    previousSecret: env.AUTH_SECRET_PREVIOUS,
     appUrl: env.APP_URL,
     apiUrl: env.API_URL ?? null,
     emails: {

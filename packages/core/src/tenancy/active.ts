@@ -13,7 +13,8 @@ export function chooseActiveOrganization(
   sessionTenantId: string | null,
 ): ActiveOrganization | null {
   for (const entry of organizations) {
-    if (entry.twinTenantId && sessionTenantId === entry.twinTenantId) {
+    // A twin the member may no longer open falls through to the real company (ADR-084).
+    if (entry.twinTenantId && sessionTenantId === entry.twinTenantId && entry.testCopy) {
       return { entry, tenantId: entry.twinTenantId, mode: 'TEST' };
     }
     // Before go-live the real organization can't issue, so it isn't offered (FR-ONB-5).

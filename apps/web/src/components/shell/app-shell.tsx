@@ -10,6 +10,7 @@ import { NotificationBell } from '@/components/notifications/notification-bell';
 import { Nav } from '@/components/shell/nav';
 import { TopBar } from '@/components/shell/top-bar';
 import { SkipToContent } from '@/components/skip-to-content';
+import { SideGuard } from '@/components/side-guard';
 import { UpdateNotice } from '@/components/update-notice';
 import { testSide } from '@/lib/test-side';
 import { APP_VERSION } from '@/lib/version';
@@ -49,6 +50,7 @@ export async function AppShell({ locale, children }: { locale: string; children:
     <>
       <SkipToContent />
       <UpdateNotice version={APP_VERSION} />
+      <SideGuard tenantId={active.tenantId} />
       <div className="flex h-screen flex-col overflow-hidden">
         {/* Above everything and never scrolled away; the banner below says it to screen readers. */}
         {side && (
@@ -62,13 +64,16 @@ export async function AppShell({ locale, children }: { locale: string; children:
         )}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
           <Nav
-            organizations={organizations.map(({ realTenantId, twinTenantId, name, ruc, live }) => ({
-              realTenantId,
-              twinTenantId,
-              name,
-              ruc,
-              live,
-            }))}
+            organizations={organizations.map(
+              ({ realTenantId, twinTenantId, name, ruc, live, testCopy }) => ({
+                realTenantId,
+                twinTenantId,
+                name,
+                ruc,
+                live,
+                testCopy,
+              }),
+            )}
             activeRealTenantId={active.entry.realTenantId}
             mode={active.mode}
             permissions={actor.permissions}

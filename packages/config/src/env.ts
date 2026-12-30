@@ -99,6 +99,7 @@ function checkMail(env: MailEnv, ctx: z.RefinementCtx): void {
 // AES-256-GCM key for each company's stored certificate private key (FR-ONB-3); it never
 // signs. The worker decrypts a company's key with it for that company's re-issues (FR-DOC-6).
 const certificateKey = z.string().regex(/^[0-9a-fA-F]{64}$/, 'must be 64 hex characters');
+const authSecret = z.string().min(32);
 
 // SRI's services (ADR-014): the worker sends and asks, the web asks when voiding. The URLs default, in core, to SRI's own.
 const sriShape = {
@@ -155,6 +156,19 @@ function requireBankDetails(
     });
 }
 
+// A rotation needs a new secret: the same one twice would give Better Auth one version twice.
+function distinctAuthSecrets(
+  env: { AUTH_SECRET: string; AUTH_SECRET_PREVIOUS?: string | undefined },
+  ctx: z.RefinementCtx,
+): void {
+  if (env.AUTH_SECRET_PREVIOUS === env.AUTH_SECRET)
+    ctx.addIssue({
+      code: 'custom',
+      path: ['AUTH_SECRET_PREVIOUS'],
+      message: 'must differ from AUTH_SECRET',
+    });
+}
+
 // The client refuses a token without its source's host, and logging would stop (ADR-008).
 function requireBetterstackPair(
   env: {
@@ -208,8 +222,11 @@ export const webEnvSchema = z
     // ADR-067: the public API's own address (api.comprobify.com), which answers only /v1. Unset,
     // one host serves it with everything else, as locally.
     API_URL: z.url().optional(),
-    // Signs session cookies and tokens. Rotating it signs everyone out.
-    AUTH_SECRET: z.string().min(32),
+    // Signs session cookies and tokens, and encrypts two-step secrets. Rotating it signs everyone
+    // out once (ADR-082).
+    AUTH_SECRET: authSecret,
+    // During a rotation only: the secret being replaced, still read, never written (ADR-082).
+    AUTH_SECRET_PREVIOUS: authSecret.optional(),
     CERT_ENCRYPTION_KEY: certificateKey,
     // During a key rotation only: the key being replaced, still read, never written (ADR-052).
     CERT_ENCRYPTION_KEY_PREVIOUS: certificateKey.optional(),
@@ -242,6 +259,7 @@ export const webEnvSchema = z
     requirePayphonePair(env, ctx);
     requireBankDetails(env, ctx);
     requireBetterstackPair(env, ctx);
+    distinctAuthSecrets(env, ctx);
     if (env.APP_ENV === 'production' && env.SIGN_UP_OPEN === undefined)
       ctx.addIssue({
         code: 'custom',
@@ -312,6 +330,17 @@ export const catalogApplyEnvSchema = z.object({
   APP_URL: z.url(),
 });
 
+// ADR-082: re-encrypting what Better Auth encrypted under the current AUTH_SECRET, from the
+// worker's image.
+export const authSecretRotationEnvSchema = z
+  .object({
+    ...sharedShape,
+    DATABASE_URL: postgresUrl,
+    AUTH_SECRET: authSecret,
+    AUTH_SECRET_PREVIOUS: authSecret.optional(),
+  })
+  .superRefine(distinctAuthSecrets);
+
 // ADR-052: re-encrypting the stored certificate keys under the current key, from the worker's image.
 export const certKeyRotationEnvSchema = z.object({
   ...sharedShape,
@@ -368,6 +397,7 @@ export type WebEnv = z.output<typeof webEnvSchema>;
 export type WorkerEnv = z.output<typeof workerEnvSchema>;
 export type MigrateEnv = z.output<typeof migrateEnvSchema>;
 export type CertKeyRotationEnv = z.output<typeof certKeyRotationEnvSchema>;
+export type AuthSecretRotationEnv = z.output<typeof authSecretRotationEnvSchema>;
 export type SriInvoiceImportEnv = z.output<typeof sriInvoiceImportEnvSchema>;
 export type CatalogApplyEnv = z.output<typeof catalogApplyEnvSchema>;
 export type PerfEnv = z.output<typeof perfEnvSchema>;
@@ -430,6 +460,8 @@ export const loadMigrateEnv = (source: Source = process.env): MigrateEnv =>
 
 export const loadCertKeyRotationEnv = (source: Source = process.env): CertKeyRotationEnv =>
   parseEnv(certKeyRotationEnvSchema, source);
+export const loadAuthSecretRotationEnv = (source: Source = process.env): AuthSecretRotationEnv =>
+  parseEnv(authSecretRotationEnvSchema, source);
 
 export const loadSriInvoiceImportEnv = (source: Source = process.env): SriInvoiceImportEnv =>
   parseEnv(sriInvoiceImportEnvSchema, source);

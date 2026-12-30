@@ -76,6 +76,7 @@ What each environment's `RUNTIME_ENV` holds. Each variable is explained in [depl
 | `DATABASE_URL` | `postgresql://` URL | `comprobify_app` on `comprobify_staging_db`, private host, `?sslmode=verify-full&sslrootcert=/etc/comprobify/db-ca.crt` | the same on `comprobify_production_db` |
 | `MIGRATION_DATABASE_URL` | `postgresql://` URL | `comprobify_owner`, same host and suffix | the same |
 | `AUTH_SECRET` | 32 characters or more (`openssl rand -base64 48`) | its own | its own, never shared with staging |
+| `AUTH_SECRET_PREVIOUS` | 32 characters or more | — (none); set only during a rotation | — (none); set only during a rotation |
 | `CERT_ENCRYPTION_KEY` | 64 hex characters (`openssl rand -hex 32`) | its own | its own, never shared with staging |
 | `MAILGUN_API_KEY`, `MAILGUN_DOMAIN` | text | set | set |
 | `EMAIL_FROM` | `Name <address>` | set, an address on `MAILGUN_DOMAIN` | the same |

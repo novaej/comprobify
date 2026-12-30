@@ -48,6 +48,28 @@ async function emailLink(
   }
 }
 
+// The company and side the user's latest session is stored on, as the idle check reads it.
+async function sessionCompany(userEmail: string): Promise<string | null> {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query('BEGIN');
+    // System context, as withSystem opens it: the flag and the system role (ADR-056).
+    await client.query(`SET LOCAL app.rls_system = 'on'`);
+    await client.query(`SET LOCAL ROLE comprobify_system`);
+    const { rows } = await client.query<{ company: string | null }>(
+      `SELECT t.legal_name || ' ' || t.mode AS company FROM sessions s
+       JOIN users u ON u.id = s.user_id LEFT JOIN tenants t ON t.id = s.active_tenant_id
+       WHERE u.email = $1 ORDER BY s.created_at DESC LIMIT 1`,
+      [userEmail],
+    );
+    await client.query('COMMIT');
+    return rows[0]?.company ?? null;
+  } finally {
+    await client.end();
+  }
+}
+
 // Gratis allows one user. The owner's companies get more seats from an override
 // written here, so the invitation test doesn't depend on the admin area.
 async function grantSeats(ownerEmail: string): Promise<void> {
@@ -470,11 +492,15 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await signIn(page, email, newPassword);
     await expect(page).toHaveURL(/\/es\/dashboard$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Delta Comercial S.A.');
+    // A new session keeps the company it opened in, whose idle timeout then applies (FR-USR-2).
+    await expect.poll(() => sessionCompany(email)).toBe('Delta Comercial S.A. TEST');
     const nav = page.getByRole('navigation', { name: 'Navegación principal' }).last();
     await expect(nav.getByText('SRI Pruebas')).toBeVisible();
-    await expect(page.getByText('Estás en el ambiente de pruebas')).toBeVisible();
+    await expect(page.getByText('Estás en la copia de pruebas de tu empresa')).toBeVisible();
     // Marked on every screen, and in the tab beside the real company's (FR-ONB-6).
-    await expect(page.getByText('Ambiente de pruebas', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Copia de pruebas · SRI de pruebas', { exact: true }),
+    ).toBeVisible();
     await expect(page).toHaveTitle('[Pruebas] Panel · Comprobify');
     // Production stays off until go-live (FR-ONB-5).
     await expect(nav.getByRole('button', { name: 'Producción', exact: true })).toBeDisabled();
@@ -2180,7 +2206,7 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
 
     await expect(page).toHaveURL(/\/es\/dashboard\?live=1$/);
     await expect(page.getByText('Tu empresa está en producción')).toBeVisible();
-    await expect(page.getByText('Estás en el ambiente de pruebas')).toHaveCount(0);
+    await expect(page.getByText('Estás en la copia de pruebas de tu empresa')).toHaveCount(0);
     const nav = page.getByRole('navigation', { name: 'Navegación principal' }).last();
     await expect(nav.getByText('SRI Producción')).toBeVisible();
     await expect(nav.getByRole('button', { name: 'Producción', exact: true })).toHaveAttribute(
@@ -2201,6 +2227,36 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(log).toContainText('inició sesión');
     if (agreements) await expect(log).toContainText('aceptó los documentos legales');
     await look(page, 'activity');
+
+    // ADR-084: the side belongs to the session, so another tab switching it makes this page
+    // stale. Sending from it stops in the browser, with what was typed kept.
+    await nav.getByRole('link', { name: 'Clientes' }).click();
+    const other = await page.context().newPage();
+    await other.goto('/es/dashboard');
+    await other
+      .getByRole('navigation', { name: 'Navegación principal' })
+      .last()
+      .getByRole('button', { name: 'Pruebas', exact: true })
+      .click();
+    await expect(other.getByText('Estás en la copia de pruebas de tu empresa')).toBeVisible();
+    await page.getByRole('button', { name: 'Nuevo cliente' }).click();
+    const stale = page.getByRole('dialog', { name: 'Nuevo cliente' });
+    await stale.getByRole('textbox', { name: 'Identificación', exact: true }).fill('1710034066');
+    await stale.getByLabel('Nombre o razón social').fill('Cliente de otra pestaña');
+    await stale.getByRole('button', { name: 'Crear cliente' }).click();
+    await expect(page.getByText('Cambiaste de empresa en otra pestaña')).toBeVisible();
+    await expect(stale.getByLabel('Nombre o razón social')).toHaveValue('Cliente de otra pestaña');
+    await look(page, 'stale-side');
+    // Back on Producción for what follows; the stale page reloads onto it.
+    await other
+      .getByRole('navigation', { name: 'Navegación principal' })
+      .last()
+      .getByRole('button', { name: 'Producción', exact: true })
+      .click();
+    await expect(other.getByText('Estás en la copia de pruebas de tu empresa')).toHaveCount(0);
+    await other.close();
+    await page.reload();
+    await expect(page.getByRole('main')).not.toContainText('Cliente de otra pestaña');
   });
 
   // Last: every sign-in after this one needs the code.
@@ -2823,6 +2879,15 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
       .getByRole('button', { name: 'Reactivar' })
       .click();
     await expect(page.getByText('Empresa reactivada.')).toBeVisible();
+    // ADR-083: anonymizing on request starts by finding the entry; nobody has this one.
+    const anonymize = page.getByRole('region', { name: 'Anonimizar un cliente o proveedor' });
+    await anonymize.getByRole('button', { name: 'Buscar' }).click();
+    await expect(anonymize.getByRole('alert')).toBeVisible();
+    await look(page, 'admin-anonymize-required');
+    await anonymize.getByLabel('Identificación').fill('P0000000000');
+    await anonymize.getByRole('button', { name: 'Buscar' }).click();
+    await expect(anonymize.getByText('Ningún cliente o proveedor de la empresa')).toBeVisible();
+    await look(page, 'admin-anonymize');
     // ADR-035: a paying company can be moved to Personalizado from here.
     await expect(page.getByRole('heading', { name: 'Cobro de Personalizado' })).toBeVisible();
     await page.getByRole('button', { name: 'Pasar a Personalizado' }).click();

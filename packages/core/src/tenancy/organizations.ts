@@ -5,7 +5,7 @@ import { loadEntitlements, startDefaultSubscriptions, subscriptionState } from '
 import { setActiveTenant } from '../identity';
 import { DomainError, ecuadorDate, systemClock, type ActorContext, type Clock } from '../kernel';
 import type { Logo } from './logo';
-import { permissionsFor, type Role } from './roles';
+import { canUseTestCopy, permissionsFor, type Role } from './roles';
 
 const code = z.string().regex(/^[0-9]{3}$/);
 
@@ -186,6 +186,8 @@ export type OrganizationEntry = {
   live: boolean;
   // Members must use TOTP to work here (FR-USR-3).
   requireTwoFactor: boolean;
+  // Whether this member may open the twin: always before go-live (ADR-084).
+  testCopy: boolean;
 };
 
 // FR-USR-5: one entry per real organization and its twin. User context (ADR-010).
@@ -206,6 +208,7 @@ export async function listOrganizations(
         liveAt: tenants.liveAt,
         requireTwoFactor: tenants.requireTwoFactor,
         role: memberships.role,
+        testCopyAccess: memberships.testCopyAccess,
       })
       .from(tenants)
       .innerJoin(
@@ -228,6 +231,7 @@ export async function listOrganizations(
         role: row.role,
         live: row.liveAt !== null,
         requireTwoFactor: row.requireTwoFactor,
+        testCopy: row.liveAt === null || canUseTestCopy(row.role, row.testCopyAccess),
       }))
       .sort((a, b) => a.name.localeCompare(b.name, 'es'));
   });
@@ -256,6 +260,7 @@ export async function resolveActor(
       .innerJoin(tenants, eq(tenants.id, memberships.tenantId))
       .where(and(eq(memberships.userId, input.userId), eq(memberships.active, true)));
     if (!row) throw new DomainError('NOT_A_MEMBER', 'Not a member of this organization');
+    if (row.mode === 'TEST') await assertTestCopyAllowed(db, input.userId, input.tenantId);
     // Both are mirrored in the twin, so it is blocked with its company.
     const state = await subscriptionState(tx, input.tenantId, input.clock.now());
     return {
@@ -298,5 +303,15 @@ export async function switchOrganization(
     return Boolean(row);
   });
   if (!member) throw new DomainError('NOT_A_MEMBER', 'Not a member of this organization');
+  await assertTestCopyAllowed(db, input.userId, input.tenantId);
   await setActiveTenant(db.identity, input);
+}
+
+// ADR-084: a twin only for a member who may work in Pruebas; any other tenant passes.
+async function assertTestCopyAllowed(db: Database, userId: string, tenantId: string) {
+  const entry = (await listOrganizations(db, userId)).find(
+    (organization) => organization.twinTenantId === tenantId,
+  );
+  if (entry && !entry.testCopy)
+    throw new DomainError('TEST_COPY_NOT_ALLOWED', 'Pruebas is not open to this member');
 }

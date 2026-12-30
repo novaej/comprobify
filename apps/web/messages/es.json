@@ -200,7 +200,7 @@
     "test": "Pruebas",
     "productionBadge": "SRI Producción",
     "testBadge": "SRI Pruebas",
-    "productionAfterGoLive": "Disponible cuando tu empresa pase a producción.",
+    "productionAfterGoLive": "Tu empresa real, disponible cuando pases a producción. Hasta entonces trabajas en la copia de pruebas.",
     "collapseSidebar": "Colapsar menú",
     "lockSidebar": "Fijar menú",
     "groups": {
@@ -234,11 +234,13 @@
     "emails": "Correos",
     "version": "Versión {version}",
     "userMenu": "menú de la cuenta",
-    "integrations": "Integraciones"
+    "integrations": "Integraciones",
+    "productionHint": "Tu empresa real: sus propios datos, y comprobantes al SRI de producción, con validez tributaria.",
+    "testHint": "Una copia aparte de tu empresa para ensayar: sus propios datos, y comprobantes al SRI de pruebas, sin validez tributaria."
   },
   "shell": {
-    "sandboxTitle": "Estás en el ambiente de pruebas",
-    "sandboxBody": "Los comprobantes se envían al ambiente de pruebas del SRI y no tienen validez tributaria.",
+    "sandboxTitle": "Estás en la copia de pruebas de tu empresa",
+    "sandboxBody": "Todo lo que hagas aquí queda en esta copia, aparte de tu empresa real: clientes, productos, inventario, pedidos y comprobantes. Los comprobantes van al ambiente de pruebas del SRI y no tienen validez tributaria.",
     "certificateExpiredTitle": "Tu firma electrónica está vencida",
     "certificateExpiredBody": "No podrás emitir comprobantes hasta renovarla con tu entidad certificadora y subir la nueva.",
     "certificateExpiringTitle": "Tu firma electrónica vence en {days, plural, =0 {menos de un día} one {# día} other {# días}}",
@@ -256,7 +258,7 @@
     "environmentBody": "Aunque la empresa está en producción, este sistema no lo es: los comprobantes van al ambiente de pruebas del SRI, no tienen validez tributaria y los correos llevan una marca del ambiente.",
     "testSide": {
       "test": {
-        "stripe": "Ambiente de pruebas",
+        "stripe": "Copia de pruebas · SRI de pruebas",
         "tab": "Pruebas"
       },
       "local": {
@@ -280,7 +282,7 @@
   "dashboard": {
     "description": "Cómo va tu empresa: ventas, documentos y lo que necesita atención.",
     "welcomeTitle": "Tu empresa está lista",
-    "welcomeBody": "Estás en su copia de pruebas: emite comprobantes de prueba sin afectar a tu empresa real.",
+    "welcomeBody": "Estás en su copia de pruebas, con datos propios: lo que hagas aquí no afecta a tu empresa real, y los comprobantes van al SRI de pruebas.",
     "goLiveTitle": "¿Listo para emitir de verdad?",
     "goLiveBody": "Cuando termines de probar, pasa tu empresa a producción.",
     "goLiveAction": "Pasar a producción",
@@ -381,7 +383,10 @@
     "transferTitle": "¿Transferir la empresa a {name}?",
     "transferDescription": "Pasará a ser el propietario de la empresa y de su copia de pruebas: el único que puede pasarla a producción, aceptar los acuerdos y transferirla otra vez. Tú quedas como administrador. No se puede deshacer sin que el nuevo propietario la transfiera de vuelta.",
     "transferConfirm": "Escribe su correo ({email}) para confirmar",
-    "transferred": "La empresa tiene un nuevo propietario."
+    "transferred": "La empresa tiene un nuevo propietario.",
+    "testCopyAccess": "Puede usar Pruebas",
+    "testCopyAccessHint": "La copia de pruebas de la empresa, para practicar. Su rol no la incluye: sin esto, trabaja siempre en Producción.",
+    "testCopyBadge": "Pruebas"
   },
   "usersError": {
     "FORBIDDEN": "Tu rol no permite esta acción.",
@@ -436,7 +441,7 @@
     "useBackup": "Usar un código de respaldo",
     "submit": "Verificar",
     "submitting": "Verificando...",
-    "remember": "Recordar este dispositivo por 30 días",
+    "remember": "Recordar este dispositivo por {days, plural, one {# día} other {# días}}",
     "rememberHint": "En este navegador no te pediremos el código al iniciar sesión; la contraseña sí. No lo marques en un equipo compartido."
   },
   "security": {
@@ -499,7 +504,8 @@
         "role_changed": "cambió el rol de",
         "ownership_transferred": "transfirió la propiedad de la empresa a",
         "removed": "quitó a",
-        "issue_points_changed": "cambió los puntos de emisión de"
+        "issue_points_changed": "cambió los puntos de emisión de",
+        "test_copy_access_changed": "cambió el acceso a Pruebas de"
       },
       "agreements": {
         "accepted": "aceptó los documentos legales"
@@ -574,12 +580,14 @@
         "created": "creó el cliente",
         "updated": "cambió el cliente",
         "active_changed": "cambió el estado del cliente",
-        "imported": "importó clientes"
+        "imported": "importó clientes",
+        "anonymized": "anonimizó un cliente a pedido"
       },
       "provider": {
         "created": "creó el proveedor",
         "updated": "cambió el proveedor",
-        "active_changed": "cambió el estado del proveedor"
+        "active_changed": "cambió el estado del proveedor",
+        "anonymized": "anonimizó un proveedor a pedido"
       },
       "purchase_order": {
         "cancelled": "anuló la orden de compra"
@@ -1152,6 +1160,28 @@
       "price": "Precio negociado al mes, sin IVA",
       "priceHint": "Por ejemplo, 149,90.",
       "moved": "Cambio registrado."
+    },
+    "anonymize": {
+      "title": "Anonimizar un cliente o proveedor",
+      "description": "Cuando la empresa lo pide a soporte (política de privacidad). Borra el nombre, la identificación y los datos de contacto en la empresa y en su ambiente de pruebas, y los quita de su registro de actividad. No se puede deshacer.",
+      "kind": "Tipo",
+      "kinds": {
+        "CLIENT": "Cliente",
+        "PROVIDER": "Proveedor"
+      },
+      "identification": "Identificación",
+      "search": "Buscar",
+      "searching": "Buscando...",
+      "none": "Ningún cliente o proveedor de la empresa tiene esa identificación.",
+      "company": "Empresa",
+      "testCopy": "Ambiente de pruebas",
+      "anonymized": "Anonimizado",
+      "blockedTitle": "No se puede anonimizar",
+      "blocked": "{count, plural, one {Un comprobante de la empresa lo nombra} other {# comprobantes de la empresa lo nombran}}: se conserva por el período tributario. Solo los rechazados por el SRI no cuentan.",
+      "anonymize": "Anonimizar",
+      "confirmTitle": "Anonimizar esta entrada",
+      "confirmDescription": "Su nombre, identificación, correos, teléfono y dirección se borran en la empresa y en su ambiente de pruebas, y queda desactivada para siempre. El registro de actividad deja de nombrarla. No se puede deshacer.",
+      "done": "Anonimizado."
     }
   },
   "adminError": {
@@ -1196,7 +1226,9 @@
     "EMAIL_TEMPLATE_UNCHANGED": "El borrador es igual a la versión en uso.",
     "JOB_NOT_FAILED": "Solo se puede reintentar un trabajo que falló.",
     "AGREEMENT_NO_DRAFT": "No hay un borrador para publicar.",
-    "AGREEMENT_UNCHANGED": "El borrador es igual a la versión publicada."
+    "AGREEMENT_UNCHANGED": "El borrador es igual a la versión publicada.",
+    "ALREADY_ANONYMIZED": "Ya estaba anonimizado.",
+    "PARTY_ON_DOCUMENTS": "Un comprobante de la empresa lo nombra: no se puede anonimizar."
   },
   "pageTitles": {
     "login": "Iniciar sesión",
@@ -1540,7 +1572,8 @@
     "ACCOUNT_SUSPENDED": "Esta empresa está suspendida. Solo puedes consultar sus datos.",
     "IMPORT_EMPTY": "El archivo no tiene líneas.",
     "IMPORT_COLUMNS": "Al archivo le faltan columnas obligatorias: tipo de identificación, identificación y nombre. Descarga la plantilla.",
-    "IMPORT_TOO_LARGE": "El archivo es demasiado grande: hasta 5000 líneas por archivo."
+    "IMPORT_TOO_LARGE": "El archivo es demasiado grande: hasta 5000 líneas por archivo.",
+    "ANONYMIZED": "Esta entrada se anonimizó a pedido y ya no se puede cambiar."
   },
   "products": {
     "title": "Productos y servicios",
@@ -2543,7 +2576,8 @@
     "INVALID_INPUT": "Revisa los datos: la identificación debe ser válida para su tipo y cada correo, una dirección.",
     "UNKNOWN": "Ocurrió un error inesperado. Inténtalo de nuevo.",
     "ACCOUNT_PAST_DUE": "Tu suscripción está vencida. Paga la renovación para seguir trabajando.",
-    "ACCOUNT_SUSPENDED": "Esta empresa está suspendida. Solo puedes consultar sus datos."
+    "ACCOUNT_SUSPENDED": "Esta empresa está suspendida. Solo puedes consultar sus datos.",
+    "ANONYMIZED": "Esta entrada se anonimizó a pedido y ya no se puede cambiar."
   },
   "purchaseOrders": {
     "title": "Órdenes de compra",
@@ -4720,5 +4754,10 @@
     "publishTitle": "¿Publicar la versión {version}?",
     "publishDescription": "Será la versión que aceptan las empresas y la que muestra el sitio público. Una versión publicada no cambia; un cambio posterior será la siguiente.",
     "published": "Documento publicado."
+  },
+  "side": {
+    "staleTitle": "Cambiaste de empresa en otra pestaña",
+    "staleBody": "Esta página es de la empresa, o del lado de Producción o Pruebas, en que estabas antes. Lo que envíes desde aquí no se guardará: actualízala para seguir; copia antes lo que estés escribiendo.",
+    "reload": "Actualizar"
   }
 }

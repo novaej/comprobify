@@ -107,6 +107,8 @@ export type MemberRow = {
   name: string;
   email: string;
   role: Role;
+  // Pruebas opened to this member after go-live, beyond what the role gives (ADR-084).
+  testCopyAccess: boolean;
   // The member's allowed points as branch-point codes; empty means all of them.
   issuePoints: string[];
 };
@@ -143,6 +145,7 @@ export async function listMembers(
         name: users.name,
         email: users.email,
         role: memberships.role,
+        testCopyAccess: memberships.testCopyAccess,
       })
       .from(memberships)
       .innerJoin(users, eq(users.id, memberships.userId))
@@ -344,6 +347,41 @@ export async function changeRole(
         action: 'member.role_changed',
         subjectUserId: raw.userId,
         details: { role },
+      });
+    },
+  );
+}
+
+// ADR-084: an owner or admin opens Pruebas to a member whose role doesn't have it, as for
+// training someone new, or closes it again. In the company and its twin together.
+export const testCopyAccessInput = z.object({ userId: z.uuid(), allowed: z.boolean() });
+
+export async function setTestCopyAccess(
+  ctx: ActorContext,
+  db: Database,
+  raw: z.input<typeof testCopyAccessInput>,
+): Promise<void> {
+  requirePermission(ctx, 'users.manage');
+  const input = testCopyAccessInput.parse(raw);
+  await db.withSystem(
+    'open or close Pruebas to a member, in an organization and its twin',
+    async ({ db: tx }) => {
+      const pair = await pairOf(tx, ctx.tenantId);
+      guardTarget(ctx, await targetMembership(tx, pair.realTenantId, input.userId), input.userId);
+      const { memberships } = schema;
+      for (const tenantId of [pair.realTenantId, pair.twinTenantId]) {
+        if (!tenantId) continue;
+        await tx
+          .update(memberships)
+          .set({ testCopyAccess: input.allowed, updatedAt: sql`now()` })
+          .where(and(eq(memberships.tenantId, tenantId), eq(memberships.userId, input.userId)));
+      }
+      await recordAudit(tx, {
+        tenantId: pair.realTenantId,
+        ...auditActor(ctx),
+        action: 'member.test_copy_access_changed',
+        subjectUserId: input.userId,
+        details: { allowed: input.allowed },
       });
     },
   );

@@ -4,6 +4,7 @@ import {
   eq,
   ilike,
   inArray,
+  isNull,
   or,
   schema,
   sql,
@@ -26,6 +27,7 @@ import {
   type StateOptions,
 } from '../kernel';
 import { auditActor, auditFieldsChanged, recordAudit } from '../audit';
+import { refuseAnonymized } from './anonymize';
 import { clientInput, line } from './input';
 
 export { isValidCedula, isValidIdentification } from './identification';
@@ -44,6 +46,13 @@ export {
   updateProvider,
 } from './providers';
 export type { Provider } from './providers';
+export {
+  ANONYMIZED_NAME,
+  anonymizeParties,
+  PARTY_KINDS,
+  partiesByIdentification,
+} from './anonymize';
+export type { PartyEntry, PartyKind } from './anonymize';
 
 // FR-MD-2: the company's clients. Consumidor final is built in, never a row; a company
 // and its twin keep their own lists.
@@ -174,7 +183,13 @@ export async function updateBuyerDetails(
   const [row] = await tx.db
     .update(schema.clients)
     .set({ ...changes, updatedAt: sql`now()` })
-    .where(and(eq(schema.clients.id, id), eq(schema.clients.tenantId, ctx.tenantId)))
+    .where(
+      and(
+        eq(schema.clients.id, id),
+        eq(schema.clients.tenantId, ctx.tenantId),
+        isNull(schema.clients.anonymizedAt),
+      ),
+    )
     .returning({ id: schema.clients.id });
   if (!row) throw new DomainError('NOT_FOUND', 'Client not found');
 }
@@ -260,6 +275,7 @@ export async function updateClient(
         .select()
         .from(schema.clients)
         .where(eq(schema.clients.id, clientId));
+      refuseAnonymized(before);
       const [updated] = await tx
         .update(schema.clients)
         .set({ ...input, updatedAt: sql`now()` })
@@ -295,6 +311,11 @@ export async function setClientActive(
   canManage(ctx);
   const clientId = z.uuid().parse(input.id);
   const updated = await db.withTenant({ tenantId: ctx.tenantId }, async ({ db: tx }) => {
+    const [current] = await tx
+      .select({ anonymizedAt: schema.clients.anonymizedAt })
+      .from(schema.clients)
+      .where(eq(schema.clients.id, clientId));
+    refuseAnonymized(current);
     const rows = await tx
       .update(schema.clients)
       .set({ active: input.active, updatedAt: sql`now()` })

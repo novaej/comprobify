@@ -5,6 +5,7 @@ import { hashPassword, verifyPassword } from 'better-auth/crypto';
 import { twoFactor } from 'better-auth/plugins';
 import bcrypt from 'bcryptjs';
 import type { EmailLocale } from '../email';
+import { betterAuthSecrets } from './auth-secrets';
 import { SESSION_LIFETIME_SECONDS, TRUSTED_DEVICE_SECONDS } from './session-activity';
 import { mcpResource, oauthPlugins } from './oauth';
 import { forgetTrustedDevices } from './trusted-devices';
@@ -18,6 +19,8 @@ export type AuthEmails = {
 export type AuthOptions = {
   db: IdentityDb;
   secret: string;
+  // During a rotation only: the AUTH_SECRET being replaced, still read, never written (ADR-082).
+  previousSecret?: string | null | undefined;
   appUrl: string;
   // The MCP server's host when apart from the app's (ADR-071); its address is the tokens' audience.
   apiUrl?: string | null;
@@ -33,9 +36,9 @@ const localeOf = (user: object): EmailLocale =>
 const isBcrypt = (hash: string) => /^\$2[aby]\$\d{2}\$/.test(hash);
 
 export function createAuth(options: AuthOptions) {
-  const { db, secret, appUrl, apiUrl, emails, plugins = [] } = options;
+  const { db, secret, previousSecret, appUrl, apiUrl, emails, plugins = [] } = options;
   return betterAuth({
-    secret,
+    ...betterAuthSecrets({ current: secret, previous: previousSecret ?? undefined }),
     baseURL: appUrl,
     database: drizzleAdapter(db, {
       provider: 'pg',

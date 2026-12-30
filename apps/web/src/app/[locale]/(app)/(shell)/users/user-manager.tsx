@@ -52,6 +52,8 @@ export type MemberView = {
   email: string;
   role: string;
   issuePoints: string[];
+  // Pruebas opened to this member beyond the role, after go-live (ADR-084).
+  testCopyAccess: boolean;
 };
 export type InvitationView = {
   id: string;
@@ -75,6 +77,7 @@ export function UserManager({
   canSeePlan,
   seats,
   requireTwoFactor,
+  live,
 }: {
   members: MemberView[];
   invitations: InvitationView[];
@@ -87,6 +90,8 @@ export function UserManager({
   canSeePlan: boolean;
   seats: { used: number; limit: number | null };
   requireTwoFactor: boolean;
+  // Gone live: Pruebas is then for owners, admins and the members opened to it (ADR-084).
+  live: boolean;
 }) {
   const t = useTranslations('users');
   const tRoles = useTranslations('roles');
@@ -182,6 +187,11 @@ export function UserManager({
                   </StackCell>
                   <StackCell label={t('table.status')} className="whitespace-nowrap">
                     <ToneBadge tone="success">{t('status.ACTIVE')}</ToneBadge>
+                    {live && member.testCopyAccess && !UNRESTRICTED.has(member.role) && (
+                      <ToneBadge tone="warning" className="ml-1">
+                        {t('testCopyBadge')}
+                      </ToneBadge>
+                    )}
                   </StackCell>
                   {canManage && (
                     <StackCell className="pr-4">
@@ -281,6 +291,7 @@ export function UserManager({
           member={editing}
           points={points}
           roleOptions={roleOptions}
+          live={live}
           onClose={() => setEditing(null)}
         />
       )}
@@ -470,11 +481,13 @@ function EditDialog({
   member,
   points,
   roleOptions,
+  live,
   onClose,
 }: {
   member: MemberView;
   points: { code: string; label: string }[];
   roleOptions: { value: string; label: string }[];
+  live: boolean;
   onClose: () => void;
 }) {
   const t = useTranslations('users');
@@ -499,6 +512,8 @@ function EditDialog({
             form.set('userId', member.userId);
             form.set('role', role);
             form.set('currentRole', member.role);
+            form.set('currentTestCopyAccess', String(member.testCopyAccess));
+            if (live && !UNRESTRICTED.has(role)) form.set('testCopyShown', '1');
             update.run(form);
           }}
         >
@@ -509,6 +524,22 @@ function EditDialog({
           </FormField>
           {!UNRESTRICTED.has(role) && (
             <IssuePointPicker points={points} selected={member.issuePoints} />
+          )}
+          {live && !UNRESTRICTED.has(role) && (
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                name="testCopyAccess"
+                defaultChecked={member.testCopyAccess}
+                className="mt-0.5 h-4 w-4 accent-primary"
+              />
+              <span>
+                {t('testCopyAccess')}
+                <span className="block text-xs text-muted-foreground">
+                  {t('testCopyAccessHint')}
+                </span>
+              </span>
+            </label>
           )}
           {update.error && (
             <p role="alert" className="text-sm text-destructive">

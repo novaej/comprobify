@@ -666,6 +666,20 @@
       "when": 1798409865622,
       "tag": "0094_price_replaced",
       "breakpoints": true
+    },
+    {
+      "idx": 95,
+      "version": "7",
+      "when": 1798572987220,
+      "tag": "0095_anonymizing_parties",
+      "breakpoints": true
+    },
+    {
+      "idx": 96,
+      "version": "7",
+      "when": 1798577127426,
+      "tag": "0096_test_copy_access",
+      "breakpoints": true
     }
   ]
 }

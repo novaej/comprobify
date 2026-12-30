@@ -200,7 +200,7 @@
     "test": "Test",
     "productionBadge": "SRI Production",
     "testBadge": "SRI Test",
-    "productionAfterGoLive": "Available once your company goes live.",
+    "productionAfterGoLive": "Your real company, available once you go live. Until then you work in the test copy.",
     "collapseSidebar": "Collapse menu",
     "lockSidebar": "Pin menu",
     "groups": {
@@ -234,11 +234,13 @@
     "emails": "Emails",
     "version": "Version {version}",
     "userMenu": "account menu",
-    "integrations": "Integrations"
+    "integrations": "Integrations",
+    "productionHint": "Your real company: its own data, and documents to SRI production, with tax validity.",
+    "testHint": "A separate copy of your company to practise in: its own data, and documents to SRI test, without tax validity."
   },
   "shell": {
-    "sandboxTitle": "You're in the test environment",
-    "sandboxBody": "Documents go to the SRI test environment and have no tax validity.",
+    "sandboxTitle": "You're in your company's test copy",
+    "sandboxBody": "Everything you do here stays in this copy, apart from your real company: clients, products, inventory, orders and documents. Documents go to the SRI test environment and have no tax validity.",
     "certificateExpiredTitle": "Your electronic signature has expired",
     "certificateExpiredBody": "You can't issue documents until you renew it with your certificate authority and upload the new one.",
     "certificateExpiringTitle": "Your electronic signature expires in {days, plural, =0 {less than a day} one {# day} other {# days}}",
@@ -256,7 +258,7 @@
     "environmentBody": "The company is in production, but this system is not: documents go to SRI's test environment, have no tax validity, and emails carry a mark of the environment.",
     "testSide": {
       "test": {
-        "stripe": "Test environment",
+        "stripe": "Test copy · SRI test",
         "tab": "Test"
       },
       "local": {
@@ -280,7 +282,7 @@
   "dashboard": {
     "description": "How your company is doing: sales, documents and what needs attention.",
     "welcomeTitle": "Your company is ready",
-    "welcomeBody": "You're in its test copy: issue test documents without affecting your real company.",
+    "welcomeBody": "You're in its test copy, with its own data: what you do here doesn't touch your real company, and documents go to SRI test.",
     "goLiveTitle": "Ready to issue for real?",
     "goLiveBody": "When you're done testing, take your company live.",
     "goLiveAction": "Go live",
@@ -381,7 +383,10 @@
     "transferTitle": "Transfer the company to {name}?",
     "transferDescription": "They become the owner of the company and its test copy: the only one who can take it live, accept the agreements and transfer it again. You stay as an administrator. It can't be undone unless the new owner transfers it back.",
     "transferConfirm": "Type their email ({email}) to confirm",
-    "transferred": "The company has a new owner."
+    "transferred": "The company has a new owner.",
+    "testCopyAccess": "Can use Test",
+    "testCopyAccessHint": "The company's test copy, for practice. Their role doesn't include it: without this, they always work in Production.",
+    "testCopyBadge": "Test"
   },
   "usersError": {
     "FORBIDDEN": "Your role doesn't allow this.",
@@ -436,7 +441,7 @@
     "useBackup": "Use a backup code",
     "submit": "Verify",
     "submitting": "Verifying...",
-    "remember": "Remember this device for 30 days",
+    "remember": "Remember this device for {days, plural, one {# day} other {# days}}",
     "rememberHint": "This browser won't be asked for the code at sign-in; the password still is. Don't tick it on a shared computer."
   },
   "security": {
@@ -499,7 +504,8 @@
         "role_changed": "changed the role of",
         "ownership_transferred": "transferred the ownership of the company to",
         "removed": "removed",
-        "issue_points_changed": "changed the issue points of"
+        "issue_points_changed": "changed the issue points of",
+        "test_copy_access_changed": "changed the access to Test of"
       },
       "agreements": {
         "accepted": "accepted the legal documents"
@@ -574,12 +580,14 @@
         "created": "created the client",
         "updated": "changed the client",
         "active_changed": "changed the status of the client",
-        "imported": "imported clients"
+        "imported": "imported clients",
+        "anonymized": "anonymized a client on request"
       },
       "provider": {
         "created": "created the provider",
         "updated": "changed the provider",
-        "active_changed": "changed the status of the provider"
+        "active_changed": "changed the status of the provider",
+        "anonymized": "anonymized a provider on request"
       },
       "purchase_order": {
         "cancelled": "cancelled the purchase order"
@@ -1152,6 +1160,28 @@
       "price": "Negotiated monthly price, before VAT",
       "priceHint": "For example, 149.90.",
       "moved": "Change recorded."
+    },
+    "anonymize": {
+      "title": "Anonymize a client or provider",
+      "description": "When the company asks support for it (privacy policy). Erases the name, identification and contact details in the company and its test environment, and removes them from its activity log. It can't be undone.",
+      "kind": "Kind",
+      "kinds": {
+        "CLIENT": "Client",
+        "PROVIDER": "Provider"
+      },
+      "identification": "Identification",
+      "search": "Search",
+      "searching": "Searching...",
+      "none": "No client or provider of the company has that identification.",
+      "company": "Company",
+      "testCopy": "Test environment",
+      "anonymized": "Anonymized",
+      "blockedTitle": "It can't be anonymized",
+      "blocked": "{count, plural, one {A document of the company names it} other {# documents of the company name it}}: it is kept for the tax period. Only those SRI refused don't count.",
+      "anonymize": "Anonymize",
+      "confirmTitle": "Anonymize this entry",
+      "confirmDescription": "Its name, identification, emails, phone and address are erased in the company and its test environment, and it stays inactive for good. The activity log stops naming it. It can't be undone.",
+      "done": "Anonymized."
     }
   },
   "adminError": {
@@ -1196,7 +1226,9 @@
     "EMAIL_TEMPLATE_UNCHANGED": "The draft is the same as the version in use.",
     "JOB_NOT_FAILED": "Only a job that failed can be retried.",
     "AGREEMENT_NO_DRAFT": "There is no draft to publish.",
-    "AGREEMENT_UNCHANGED": "The draft is the same as the published version."
+    "AGREEMENT_UNCHANGED": "The draft is the same as the published version.",
+    "ALREADY_ANONYMIZED": "It was already anonymized.",
+    "PARTY_ON_DOCUMENTS": "A document of the company names it: it can't be anonymized."
   },
   "pageTitles": {
     "login": "Sign in",
@@ -1540,7 +1572,8 @@
     "ACCOUNT_SUSPENDED": "This company is suspended. You can only view its data.",
     "IMPORT_EMPTY": "The file has no lines.",
     "IMPORT_COLUMNS": "The file lacks required columns: id type, identification and name. Download the template.",
-    "IMPORT_TOO_LARGE": "The file is too large: up to 5000 lines per file."
+    "IMPORT_TOO_LARGE": "The file is too large: up to 5000 lines per file.",
+    "ANONYMIZED": "This entry was anonymized on request and can no longer change."
   },
   "products": {
     "title": "Products and services",
@@ -2543,7 +2576,8 @@
     "INVALID_INPUT": "Check the details: the ID must be valid for its type, and each email an address.",
     "UNKNOWN": "An unexpected error occurred. Please try again.",
     "ACCOUNT_PAST_DUE": "Your subscription is past due. Pay the renewal to keep working.",
-    "ACCOUNT_SUSPENDED": "This company is suspended. You can only view its data."
+    "ACCOUNT_SUSPENDED": "This company is suspended. You can only view its data.",
+    "ANONYMIZED": "This entry was anonymized on request and can no longer change."
   },
   "purchaseOrders": {
     "title": "Purchase orders",
@@ -4720,5 +4754,10 @@
     "publishTitle": "Publish version {version}?",
     "publishDescription": "It becomes the version companies accept and the public site shows. A published version never changes; a later change becomes the next one.",
     "published": "Document published."
+  },
+  "side": {
+    "staleTitle": "You switched company in another tab",
+    "staleBody": "This page is from the company, or the Production or Test side, you were on before. What you send from here won't be saved: reload it to go on; copy what you're typing first.",
+    "reload": "Reload"
   }
 }

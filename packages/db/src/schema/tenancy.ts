@@ -249,6 +249,9 @@ export const memberships = pgTable(
       .references(() => users.id),
     role: text('role', { enum: MEMBERSHIP_ROLES }).notNull(),
     active: boolean('active').default(true).notNull(),
+    // ADR-084: after go-live, a role without organization.use_test_copy opens Pruebas only with
+    // this, given by an owner or admin. Mirrored in the twin like the role.
+    testCopyAccess: boolean('test_copy_access').default(false).notNull(),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },

@@ -5,8 +5,17 @@ import { emailLocale } from '../email';
 import { DomainError, type Clock } from '../kernel';
 import type { Auth } from './auth';
 import type { RateLimiter } from './rate-limit';
-import { DEFAULT_IDLE_TIMEOUT_MINUTES, isIdle } from './session-activity';
-import { forgetTrustedDevices } from './trusted-devices';
+import {
+  DEFAULT_IDLE_TIMEOUT_MINUTES,
+  isIdle,
+  PLATFORM_TRUSTED_DEVICE_SECONDS,
+  TRUSTED_DEVICE_SECONDS,
+} from './session-activity';
+import {
+  expirePlatformDevices,
+  forgetTrustedDevices,
+  rememberPlatformCode,
+} from './trusted-devices';
 import { claimTotpCode } from './totp-replay';
 
 const email = z
@@ -140,11 +149,11 @@ export function createIdentity({
 
     // Only failures count, so a user signing in often is never locked out. With 2FA on,
     // no session exists yet: the code page finishes the sign-in (FR-USR-3).
-    // `canRememberDevice` is false for the super admin, who is asked for the code every time.
+    // `rememberDays`: how long the code page may offer to remember this device (ADR-081).
     async signIn(
       raw: z.input<typeof signInInput>,
       meta: RequestMeta,
-    ): Promise<{ twoFactorRequired: boolean; canRememberDevice: boolean }> {
+    ): Promise<{ twoFactorRequired: boolean; rememberDays: number }> {
       const input = signInInput.parse(raw);
       await rateLimiter.check('sign-in:email', input.email);
       if (meta.ip) await rateLimiter.check('sign-in:ip', meta.ip);
@@ -152,15 +161,17 @@ export function createIdentity({
         .select({ id: schema.users.id, isSuperAdmin: schema.users.isSuperAdmin })
         .from(schema.users)
         .where(eq(schema.users.email, input.email));
-      // The platform account sees every company: no remembered device ever skips its code.
-      if (account?.isSuperAdmin) await forgetTrustedDevices(db, account.id);
+      // The platform account sees every company: a day from its last code at most (ADR-081).
+      if (account?.isSuperAdmin) await expirePlatformDevices(db, account.id, clock.now());
       try {
         const result = await mapAuthErrors(() =>
           auth.api.signInEmail({ body: input, headers: meta.headers }),
         );
         return {
           twoFactorRequired: 'twoFactorRedirect' in result && result.twoFactorRedirect === true,
-          canRememberDevice: account?.isSuperAdmin !== true,
+          rememberDays:
+            (account?.isSuperAdmin ? PLATFORM_TRUSTED_DEVICE_SECONDS : TRUSTED_DEVICE_SECONDS) /
+            (24 * 60 * 60),
         };
       } catch (error) {
         await rateLimiter.hit('sign-in:email', input.email);
@@ -260,7 +271,8 @@ export function createIdentity({
     },
 
     // The second step of a sign-in: a TOTP code or one of the backup codes.
-    // `rememberDevice` lets this browser skip the code for 30 days (ADR-045).
+    // `rememberDevice` lets this browser skip the code for 30 days (ADR-045), a day for the
+    // super admin (ADR-081).
     async verifyTwoFactor(
       raw: { code: string; backup: boolean; rememberDevice?: boolean },
       meta: RequestMeta,
@@ -284,13 +296,13 @@ export function createIdentity({
           throw new DomainError('CODE_ALREADY_USED', 'This code was already used');
         }
       }
-      // Asked for anyway by the super admin: the device is forgotten at once.
+      // The super admin's day starts at this code; its sign-in checks it (ADR-081).
       if (trustDevice && typeof userId === 'string') {
         const [account] = await db
           .select({ isSuperAdmin: schema.users.isSuperAdmin })
           .from(schema.users)
           .where(eq(schema.users.id, userId));
-        if (account?.isSuperAdmin) await forgetTrustedDevices(db, userId);
+        if (account?.isSuperAdmin) await rememberPlatformCode(db, userId, clock.now());
       }
     },
 

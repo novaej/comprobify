@@ -26,7 +26,7 @@ Al confirmar tu correo, Comprobify te pide los datos de tu empresa:
 
 En **Avanzado** puedes indicar el siguiente número de factura, si ya facturabas en otro sistema. Esa numeración es la de la empresa real; la copia de pruebas empieza en 1. También puedes fijarla después, al [pasar a producción](produccion).
 
-Pulsa **Crear mi empresa**. Llegas al **Panel** de tu empresa, en el lado de **Pruebas**: una franja amarilla arriba de cada pantalla dice **Ambiente de pruebas**, y la pestaña del navegador empieza con **[Pruebas]**, para que no la confundas con la empresa real si tienes las dos abiertas.
+Pulsa **Crear mi empresa**. Llegas al **Panel** de tu empresa, en el lado de **Pruebas**: una franja amarilla arriba de cada pantalla dice **Copia de pruebas · SRI de pruebas**, y la pestaña del navegador empieza con **[Pruebas]**, para que no la confundas con la empresa real si tienes las dos abiertas. Es una copia aparte de tu empresa, con sus propios clientes, productos, inventario y comprobantes: mira [Pruebas y Producción](produccion#pruebas-y-produccion-dos-copias-de-tu-empresa).
 
 Cuando publicamos una versión nueva de Comprobify mientras la tienes abierta, un aviso te ofrece **Actualizar** la página. Guarda antes lo que estés escribiendo. La versión que usas aparece al pie del menú.
 

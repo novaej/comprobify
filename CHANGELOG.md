@@ -4,6 +4,26 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- After go-live, Pruebas is for the owner, admins and the members they open it to (ADR-084): other roles work only in Producción and don't see the switch, unless an owner or admin ticks **Puede usar Pruebas** for them on **Usuarios** (logged). Migration `0096` adds `memberships.test_copy_access`.
+
+- Anonymizing a client or provider on request (ADR-083), as the privacy policy and the DPA promise: **Administración → Empresas →** the company **→ Anonimizar un cliente o proveedor** finds the entry by identification, in the company and its test copy, and erases its name, identification and contact details. The activity log stops naming it. It's refused while one of the company's documents names it, unless SRI refused that document; once anonymized, the entry can't be edited or reactivated. Migration `0095` adds `anonymized_at` and the log function.
+
+- Rotating `AUTH_SECRET` (ADR-082): `AUTH_SECRET_PREVIOUS` keeps the old secret readable while the new one signs and encrypts, and `pnpm rotate:auth-secret [--commit]` moves every two-step secret, backup-code list and OAuth signing key under the new one. Two-step keeps working through a rotation; everyone signs in again once. Before, changing it locked out everyone with two-step. The procedure is `docs/guides/auth-secret-rotation.md`.
+
+### Changed
+
+- The test copy says it's a whole copy, not only SRI's test side: the banner reads **Estás en la copia de pruebas de tu empresa** and names what stays in it (clients, products, inventory, orders, documents), the stripe reads **Copia de pruebas · SRI de pruebas**, and the **Producción** / **Pruebas** switch explains each side when hovered. The user guide's go-live page has a section on the two copies: what each has of its own, what they share, and when data moves between them.
+
+- The super admin can tick **Recordar este dispositivo por 1 día** on the code page (ADR-081): that browser skips the code for a day from it, never renewed by use. Every other account keeps the 30 days. Before, the super admin was asked for the code at every sign-in.
+
+### Fixed
+
+- A company's idle timeout (**Empresa → Sesiones**) applied only after its user had used the switcher: a session opened by signing in kept no company, so the idle check used the 30-minute default. The shell now stores on the session the company it works in (FR-USR-2).
+
+- A tab left showing one company or side after another tab of the same session switched (the side is the session's) could act on the side it wasn't showing, as issuing a real invoice from a page that said Pruebas (ADR-084). The tab now shows **Cambiaste de empresa en otra pestaña** with **Actualizar** and sends nothing, keeping what was typed; the server refuses what gets past.
+
 ## [1.5.1] - 2026-12-28
 
 ### Fixed

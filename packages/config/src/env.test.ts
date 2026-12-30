@@ -4,6 +4,7 @@ import {
   e2eEnvSchema,
   emailProviderOf,
   InvalidEnvError,
+  loadAuthSecretRotationEnv,
   loadE2eEnv,
   loadMigrateEnv,
   loadPerfEnv,
@@ -125,6 +126,26 @@ describe('env loading', () => {
 describe('auth and email', () => {
   it('needs a long AUTH_SECRET for web', () => {
     expect(failure(() => loadWebEnv({ ...web, AUTH_SECRET: 'short' }))).toMatch(/AUTH_SECRET/);
+  });
+
+  // ADR-082.
+  it('takes a previous AUTH_SECRET during a rotation, never the same one', () => {
+    const previous = 'y'.repeat(32);
+    expect(loadWebEnv({ ...web, AUTH_SECRET_PREVIOUS: previous }).AUTH_SECRET_PREVIOUS).toBe(
+      previous,
+    );
+    expect(failure(() => loadWebEnv({ ...web, AUTH_SECRET_PREVIOUS: web.AUTH_SECRET }))).toMatch(
+      /AUTH_SECRET_PREVIOUS: must differ from AUTH_SECRET/,
+    );
+    expect(
+      failure(() =>
+        loadAuthSecretRotationEnv({
+          ...worker,
+          AUTH_SECRET: web.AUTH_SECRET,
+          AUTH_SECRET_PREVIOUS: web.AUTH_SECRET,
+        }),
+      ),
+    ).toMatch(/must differ/);
   });
 
   it('lets local run without Mailgun', () => {

@@ -1,4 +1,6 @@
 export { createAuth } from './auth';
+export { authSecretVersion, rotateAuthSecret } from './auth-secrets';
+export type { AuthSecretReport, AuthSecrets } from './auth-secrets';
 export type { Auth, AuthEmails, AuthOptions } from './auth';
 export { createRateLimiter, RATE_LIMITS } from './rate-limit';
 export type { RateLimiter, RateLimitVector } from './rate-limit';

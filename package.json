@@ -27,6 +27,7 @@
     "catalog:apply": "pnpm --filter @comprobify/worker catalog:apply",
     "import:sri-invoice": "pnpm --filter @comprobify/worker import:sri-invoice",
     "rotate:cert-key": "pnpm --filter @comprobify/worker rotate:cert-key",
+    "rotate:auth-secret": "pnpm --filter @comprobify/worker rotate:auth-secret",
     "perf": "pnpm --filter @comprobify/worker perf",
     "test": "turbo run test",
     "test-certificate": "pnpm --filter @comprobify/worker test-certificate",
