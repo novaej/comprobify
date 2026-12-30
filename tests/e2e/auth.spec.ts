@@ -48,6 +48,28 @@ async function emailLink(
   }
 }
 
+// The company and side the user's latest session is stored on, as the idle check reads it.
+async function sessionCompany(userEmail: string): Promise<string | null> {
+  const client = new Client({ connectionString: process.env.DATABASE_URL });
+  await client.connect();
+  try {
+    await client.query('BEGIN');
+    // System context, as withSystem opens it: the flag and the system role (ADR-056).
+    await client.query(`SET LOCAL app.rls_system = 'on'`);
+    await client.query(`SET LOCAL ROLE comprobify_system`);
+    const { rows } = await client.query<{ company: string | null }>(
+      `SELECT t.legal_name || ' ' || t.mode AS company FROM sessions s
+       JOIN users u ON u.id = s.user_id LEFT JOIN tenants t ON t.id = s.active_tenant_id
+       WHERE u.email = $1 ORDER BY s.created_at DESC LIMIT 1`,
+      [userEmail],
+    );
+    await client.query('COMMIT');
+    return rows[0]?.company ?? null;
+  } finally {
+    await client.end();
+  }
+}
+
 // Gratis allows one user. The owner's companies get more seats from an override
 // written here, so the invitation test doesn't depend on the admin area.
 async function grantSeats(ownerEmail: string): Promise<void> {
@@ -470,6 +492,8 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await signIn(page, email, newPassword);
     await expect(page).toHaveURL(/\/es\/dashboard$/);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Delta Comercial S.A.');
+    // A new session keeps the company it opened in, whose idle timeout then applies (FR-USR-2).
+    await expect.poll(() => sessionCompany(email)).toBe('Delta Comercial S.A. TEST');
     const nav = page.getByRole('navigation', { name: 'Navegación principal' }).last();
     await expect(nav.getByText('SRI Pruebas')).toBeVisible();
     await expect(page.getByText('Estás en la copia de pruebas de tu empresa')).toBeVisible();

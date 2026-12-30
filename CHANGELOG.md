@@ -20,6 +20,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Fixed
 
+- A company's idle timeout (**Empresa → Sesiones**) applied only after its user had used the switcher: a session opened by signing in kept no company, so the idle check used the 30-minute default. The shell now stores on the session the company it works in (FR-USR-2).
+
 - A tab left showing one company or side after another tab of the same session switched (the side is the session's) could act on the side it wasn't showing, as issuing a real invoice from a page that said Pruebas (ADR-084). The tab now shows **Cambiaste de empresa en otra pestaña** with **Actualizar** and sends nothing, keeping what was typed; the server refuses what gets past.
 
 ## [1.5.1] - 2026-12-28

@@ -7,6 +7,7 @@ import {
   listOrganizations,
   recordSessionStart,
   resolveActor,
+  setActiveTenant,
   systemClock,
 } from '@comprobify/core';
 import { headers } from 'next/headers';
@@ -45,6 +46,14 @@ export const loadShell = cache(async (locale: string) => {
       tenantId: active.tenantId,
       clock: systemClock,
     });
+    // The session keeps the company it works in, chosen here when it had none (a sign-in) or one
+    // it can't use any more: its idle timeout is read from it (FR-USR-2).
+    if (session.activeTenantId !== active.tenantId)
+      await setActiveTenant(db.identity, {
+        sessionId: session.sessionId,
+        userId: session.user.id,
+        tenantId: active.tenantId,
+      });
     const certificate = await certificateStatus(db, actor);
     // FR-NOT-4: once per session and company, however many pages it opens. Remembered here so
     // a page doesn't pay a write to find it was done; the unique index still settles it across
