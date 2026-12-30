@@ -39,6 +39,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 Ideas and leftovers with no date. Each needs a decision before it's built.
 
+- **The pricing page in the sitemap while sign-up is closed.** `/pricing` answers 404 then, yet `sitemap.xml` lists it (`apps/web/src/app/sitemap.ts` checks only the legal pages). It matters only if sign-up is closed again after opening.
 - **The web's own lines carrying the request's id** (ADR-062). The jobs a request queues carry it as their trace, but a line the web writes during the request doesn't: Next.js has no clean place to open a log context per request. The public API's routes already do, through `apiGet` and `apiPost`, whose request id is the trace (`apps/web/src/server/api.ts`); pages and server actions don't.
 - **Audit (ADR-041):** an operator's read of a company's operations log (the platform log records the lookup of SRI exchanges only).
 - **Minimum stock per product,** so the dashboard's "low stock" (FR-REP-1) and the post-MVP stock-below-minimum notice (FR-NOT-2) mean below a threshold; today the dashboard lists stocked products with nothing available.

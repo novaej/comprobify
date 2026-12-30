@@ -172,9 +172,35 @@ describe('auth and email', () => {
   });
 
   it('chooses Mailgun when its keys are set, and the log otherwise, locally', () => {
-    const keys = { MAILGUN_API_KEY: 'key', MAILGUN_DOMAIN: 'mg.example.com' };
+    const keys = {
+      MAILGUN_API_KEY: 'key',
+      MAILGUN_DOMAIN: 'mg.example.com',
+      EMAIL_FROM: 'Comprobify <no-reply@mg.example.com>',
+    };
     expect(emailProviderOf(loadWorkerEnv({ ...worker, ...keys }))).toBe('mailgun');
     expect(emailProviderOf(loadWorkerEnv(worker))).toBe('log');
+  });
+
+  // From another domain Mailgun shows a sender of its own, and the mail lands in spam.
+  it('wants every sender on the domain Mailgun sends for', () => {
+    const load = (senders: Record<string, string>) =>
+      loadWorkerEnv({
+        ...worker,
+        MAILGUN_API_KEY: 'key',
+        MAILGUN_DOMAIN: 'mg.example.com',
+        ...senders,
+      });
+    const good = 'Comprobify <no-reply@mg.example.com>';
+    expect(load({ EMAIL_FROM: good, EMAIL_FROM_DOCUMENTS: 'docs@MG.example.com' })).toBeTruthy();
+    for (const bad of ['Comprobify <no-reply@example.com>', 'no-reply@evilmg.example.com'])
+      expect(failure(() => load({ EMAIL_FROM: bad }))).toMatch(
+        /EMAIL_FROM: must be an address on MAILGUN_DOMAIN/,
+      );
+    expect(
+      failure(() => load({ EMAIL_FROM: good, EMAIL_FROM_DOCUMENTS: 'docs@example.com' })),
+    ).toMatch(/EMAIL_FROM_DOCUMENTS: must be/);
+    // Nothing is sent, so nothing to check.
+    expect(load({ EMAIL_PROVIDER: 'none', EMAIL_FROM: 'a@example.com' })).toBeTruthy();
   });
 
   it('refuses the test recipient in production', () => {
@@ -183,6 +209,7 @@ describe('auth and email', () => {
       APP_ENV: 'production',
       MAILGUN_API_KEY: 'key',
       MAILGUN_DOMAIN: 'mg.example.com',
+      EMAIL_FROM: 'Comprobify <no-reply@mg.example.com>',
       EMAIL_REDIRECT_TO: 'owner@example.com',
     };
     expect(failure(() => loadWorkerEnv(production))).toMatch(

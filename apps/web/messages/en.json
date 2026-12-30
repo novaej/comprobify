@@ -849,7 +849,7 @@
       "MONTHLY": "Monthly",
       "YEARLY": "Yearly"
     },
-    "quotaWindow": "Documents count from {start} to {end}. The test company doesn't use any.",
+    "quotaWindow": "Documents count from {start} to {last}. {renews, select, true {The count goes back to zero when the plan is renewed} other {On {reset} the count goes back to zero}}. The test company doesn''t use any.",
     "pastDue": "Past due",
     "purpose": {
       "INITIAL": "{plan} plan, {interval}",

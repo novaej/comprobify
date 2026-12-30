@@ -849,7 +849,7 @@
       "MONTHLY": "mensual",
       "YEARLY": "anual"
     },
-    "quotaWindow": "Los comprobantes cuentan del {start} al {end}. En la empresa de pruebas no se descuentan.",
+    "quotaWindow": "Los comprobantes cuentan del {start} al {last}. {renews, select, true {El conteo vuelve a cero cuando se renueva el plan} other {El {reset} el conteo vuelve a cero}}. En la empresa de pruebas no se descuentan.",
     "pastDue": "Vencida",
     "purpose": {
       "INITIAL": "Plan {plan}, {interval}",

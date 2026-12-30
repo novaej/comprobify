@@ -35,7 +35,8 @@ const mailShape = {
   MAILGUN_API_KEY: z.string().optional(),
   MAILGUN_DOMAIN: z.string().optional(),
   MAILGUN_REGION: z.enum(['us', 'eu']).default('us'),
-  EMAIL_FROM: z.string().default('Comprobify <no-reply@comprobify.com>'),
+  // On MAILGUN_DOMAIN: from any other, Mailgun shows a sender of its own and mail lands in spam.
+  EMAIL_FROM: z.string().default('Comprobify <no-reply@mg.comprobify.com>'),
   // The buyer's copy of a document; EMAIL_FROM when unset.
   EMAIL_FROM_DOCUMENTS: z.string().optional(),
   // Every email to this one address instead, for a copy of real data. Refused in production.
@@ -60,11 +61,15 @@ type MailEnv = {
   EMAIL_PROVIDER?: 'mailgun' | 'log' | 'none' | undefined;
   MAILGUN_API_KEY?: string | undefined;
   MAILGUN_DOMAIN?: string | undefined;
+  EMAIL_FROM: string;
+  EMAIL_FROM_DOCUMENTS?: string | undefined;
   EMAIL_REDIRECT_TO?: string | undefined;
 };
 
 // The provider the worker uses, once the env is valid.
-export function emailProviderOf(env: MailEnv): 'mailgun' | 'log' | 'none' {
+export function emailProviderOf(
+  env: Pick<MailEnv, 'EMAIL_PROVIDER' | 'MAILGUN_API_KEY' | 'MAILGUN_DOMAIN'>,
+): 'mailgun' | 'log' | 'none' {
   if (env.EMAIL_PROVIDER) return env.EMAIL_PROVIDER;
   return env.MAILGUN_API_KEY && env.MAILGUN_DOMAIN ? 'mailgun' : 'log';
 }
@@ -78,6 +83,17 @@ function checkMail(env: MailEnv, ctx: z.RefinementCtx): void {
           code: 'custom',
           path: [name],
           message: 'is required to send through Mailgun',
+        });
+    }
+  if (provider === 'mailgun' && env.MAILGUN_DOMAIN)
+    for (const name of ['EMAIL_FROM', 'EMAIL_FROM_DOCUMENTS'] as const) {
+      const from = env[name];
+      const address = from && (/<([^>]+)>/.exec(from)?.[1] ?? from).trim().toLowerCase();
+      if (address && !address.endsWith(`@${env.MAILGUN_DOMAIN.toLowerCase()}`))
+        ctx.addIssue({
+          code: 'custom',
+          path: [name],
+          message: 'must be an address on MAILGUN_DOMAIN',
         });
     }
   if (provider === 'log' && env.APP_ENV !== 'local')
