@@ -14,6 +14,10 @@
 {$SITE_HOSTS} {
 	encode zstd gzip
 	reverse_proxy web:3000 {
+		# While a deploy replaces the web, a request waits for the new one instead of failing with a
+		# 502 (ADR-088). Only a connection that never opened is tried again, so nothing runs twice.
+		lb_try_duration 30s
+		lb_try_interval 250ms
 		# The resolved client alone: the app reads the last X-Forwarded-For entry as the client
 		# (apps/web/src/server/request.ts), which would otherwise be Cloudflare's edge.
 		header_up X-Forwarded-For {client_ip}

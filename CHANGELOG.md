@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Fixed
+
+- A deploy no longer answers with errors while it replaces the web (ADR-088): Caddy holds requests until the new one is up. The web also stops at once again: an AI assistant's open connection, waiting to hear of tool changes that never come, had been holding it for 30 seconds.
+
 ## [1.7.0] - 2026-12-30
 
 ### Added

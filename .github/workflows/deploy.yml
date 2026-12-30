@@ -141,6 +141,9 @@ jobs:
             # Forward-only migrations with lock_timeout (CLAUDE.md rule 16). A failure stops the
             # release here and the previous containers keep serving.
             docker compose --profile release run --rm migrate
+            # Its new settings before the web is replaced, so they already cover this deploy; the first
+            # one ever has no Caddy yet (ADR-088).
+            docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile || true
             docker compose up -d --remove-orphans web worker caddy
             # A bind-mounted Caddyfile change is invisible to `up`; a fresh container's admin API can
             # take a moment to listen.

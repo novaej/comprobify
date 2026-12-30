@@ -133,6 +133,44 @@ describe('the MCP server', () => {
     });
   });
 
+  // ADR-088: an assistant may ask to be told when the tools change. They never do, so it's answered
+  // and closed: a stream left open would hold the web's shutdown, and with it each deploy.
+  it('leaves no stream open for changes that never come', async () => {
+    const version = '2026-07-28';
+    const response = await mcp(
+      new Request(f.resource, {
+        method: 'POST',
+        headers: {
+          authorization: `Bearer ${token}`,
+          'content-type': 'application/json',
+          accept: 'application/json, text/event-stream',
+          'mcp-protocol-version': version,
+          'mcp-method': 'subscriptions/listen',
+        },
+        body: JSON.stringify({
+          jsonrpc: '2.0',
+          id: 1,
+          method: 'subscriptions/listen',
+          params: {
+            notifications: { toolsListChanged: true },
+            _meta: {
+              'io.modelcontextprotocol/protocolVersion': version,
+              'io.modelcontextprotocol/clientInfo': { name: 'test', version: '1' },
+              'io.modelcontextprotocol/clientCapabilities': {},
+            },
+          },
+        }),
+      }),
+    );
+    expect(response.status).toBe(200);
+    // Ends only if the server closes it.
+    const ended = await Promise.race([
+      response.text(),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 2000)),
+    ]);
+    expect(ended).toContain('"resultType":"complete"');
+  });
+
   it('refuses a token from elsewhere, and stops once the grant is revoked', async () => {
     const forged = `${token.split('.').slice(0, 2).join('.')}.c2lnbmF0dXJl`;
     expect((await rpc('tools/list', {}, forged)).response.status).toBe(401);
