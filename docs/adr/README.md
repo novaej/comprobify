@@ -107,4 +107,5 @@ Status is `Proposed`, `Accepted`, `Deprecated` or `Superseded by ADR-XXX`. Accep
 | [084](084-who-works-in-pruebas.md) | Who works in Pruebas, and a stale tab | Accepted |
 | [085](085-a-production-copy-locally.md) | A copy of production on the operator's computer | Accepted |
 | [086](086-demo-data.md) | Demo data for working locally | Accepted |
+| [087](087-a-paid-period-under-complimentary.md) | A paid period under complimentary | Accepted |
 | [088](088-deploys-without-errors.md) | Deploys without errors for whoever is working | Accepted |
