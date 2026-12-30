@@ -370,4 +370,15 @@ describe('loadSeedEnv', () => {
       /SEED_PASSWORD: is required outside local/,
     );
   });
+
+  it('takes the operator’s own company whole, or not at all', () => {
+    const own = { SEED_COMPANY_RUC: '1712345678001', SEED_COMPANY_NAME: 'Mi Empresa' };
+    expect(loadSeedEnv({ ...seed, ...own })).toMatchObject(own);
+    expect(failure(() => loadSeedEnv({ ...seed, SEED_COMPANY_RUC: own.SEED_COMPANY_RUC }))).toMatch(
+      /set together/,
+    );
+    expect(failure(() => loadSeedEnv({ ...seed, ...own, SEED_COMPANY_P12: 'firma.p12' }))).toMatch(
+      /SEED_COMPANY_P12: needs/,
+    );
+  });
 });

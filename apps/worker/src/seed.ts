@@ -1,6 +1,10 @@
 // Fills a database with made-up companies to work with (ADR-086, docs/guides/demo-data.md). Never in
 // production. Locally run it with `pnpm db:seed`, which resets the database first.
 // Usage: seed.ts [--super-admin <email>]
+import { readFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { loadSeedEnv } from '@comprobify/config/env';
 import { createLogger } from '@comprobify/config/logger';
@@ -62,8 +66,20 @@ async function operator() {
   return { id, email, created: !found };
 }
 
+// The operator's own company, from .env: its name, RUC and signature are never in the repo.
+function ownCompany() {
+  const { SEED_COMPANY_RUC: ruc, SEED_COMPANY_NAME: legalName } = env;
+  if (!ruc || !legalName) return undefined;
+  const { SEED_COMPANY_P12: path, SEED_COMPANY_P12_PASSWORD: p12Password } = env;
+  if (!path || !p12Password) return { ruc, legalName };
+  const root = fileURLToPath(new URL('../../..', import.meta.url));
+  const file = readFileSync(resolve(root, path.replace(/^~(?=\/)/, homedir())));
+  return { ruc, legalName, certificate: { file, password: p12Password } };
+}
+
 try {
   await db.assertSafeConnection();
+  const own = ownCompany();
   const admin = await operator();
   // All or nothing: a seed that fails halfway leaves the database empty, to run again.
   const { companies, accounts } = await inOneTransaction(
@@ -81,6 +97,7 @@ try {
           consumerFinalMaxAmount: env.CONSUMER_FINAL_MAX_AMOUNT,
         },
         password: env.SEED_PASSWORD,
+        ...(own ? { own } : {}),
         log: (line) => console.log(`  ${line}`),
       }),
   );

@@ -24,6 +24,27 @@ It prints the accounts, one for each role. Their password is `comprobify-demo`, 
 - Documents, orders and payments are dated over the past weeks, but stock movements and the activity log carry the moment of the seed.
 - The documents without a final answer have no job queued, so they stay as they are until a daily sweep or you act on them.
 
+## Your own company
+
+The seed can add your real company too. Its details go in `.env`, which git ignores, never in the code:
+
+```bash
+SEED_COMPANY_RUC=<13 digits>
+SEED_COMPANY_NAME=<razón social, as SRI has it>
+SEED_COMPANY_P12=~/firmas/mi-firma.p12      # optional
+SEED_COMPANY_P12_PASSWORD=<its password>    # with the .p12
+```
+
+It comes live, on Empresa, with three products and a client on both sides, and no documents. Its address is only "Quito": correct it in **Empresa** if you need it. A wrong `.p12`, password or RUC stops the seed and says why; fix it and run it again.
+
+**To issue against SRI's test service** with it, give the seed your `.p12`, then:
+
+1. Set `SRI_MOCK_MODE=false` in `.env` and start `pnpm dev`.
+2. If you've sent test documents for this RUC before, raise the next number in **Empresa → Numeración**, or SRI answers that the sequential is already registered.
+3. Issue from your company, not from the demo ones: SRI refuses their signatures.
+
+Set `SRI_MOCK_MODE=true` again before the next seed, which refuses to run without it. Your real signature stays in your local database, encrypted with your local key.
+
 ## On staging
 
 It works there too, with a `SEED_PASSWORD` of its own, but adds to the database instead of resetting it: [Data on staging](staging-data.md#a-the-demo-data). It refuses production. Keep `SRI_MOCK_MODE=true` with it: the companies' RUCs and signatures are made up, so SRI's test service refuses them.

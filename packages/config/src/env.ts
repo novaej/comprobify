@@ -366,12 +366,32 @@ export const seedEnvSchema = z
     CONSUMER_FINAL_MAX_AMOUNT: consumerFinalMaxAmount,
     // Of every made-up account. The default is public, so only for a computer of one's own.
     SEED_PASSWORD: z.string().min(10).default(LOCAL_SEED_PASSWORD),
+    // The operator's own company, if they want it there too. The .p12's path is from the repo's root.
+    SEED_COMPANY_RUC: z
+      .string()
+      .regex(/^\d{13}$/, 'must be 13 digits')
+      .optional(),
+    SEED_COMPANY_NAME: z.string().min(1).max(300).optional(),
+    SEED_COMPANY_P12: z.string().optional(),
+    SEED_COMPANY_P12_PASSWORD: z.string().optional(),
   })
   .superRefine((env, ctx) => {
     if (env.APP_ENV === 'production')
       ctx.addIssue({ code: 'custom', path: ['APP_ENV'], message: 'must not be production' });
     if (!env.SRI_MOCK_MODE)
       ctx.addIssue({ code: 'custom', path: ['SRI_MOCK_MODE'], message: 'must be true' });
+    if (Boolean(env.SEED_COMPANY_RUC) !== Boolean(env.SEED_COMPANY_NAME))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SEED_COMPANY_NAME'],
+        message: 'SEED_COMPANY_RUC and SEED_COMPANY_NAME are set together, or neither',
+      });
+    if (env.SEED_COMPANY_P12 && !(env.SEED_COMPANY_RUC && env.SEED_COMPANY_P12_PASSWORD))
+      ctx.addIssue({
+        code: 'custom',
+        path: ['SEED_COMPANY_P12'],
+        message: 'needs SEED_COMPANY_RUC, SEED_COMPANY_NAME and SEED_COMPANY_P12_PASSWORD',
+      });
     if (env.APP_ENV !== 'local' && env.SEED_PASSWORD === LOCAL_SEED_PASSWORD)
       ctx.addIssue({
         code: 'custom',

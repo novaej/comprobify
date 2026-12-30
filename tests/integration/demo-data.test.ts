@@ -1,5 +1,5 @@
 import { createAuth, createKeyCipher } from '@comprobify/core';
-import { seedDemoData } from '@comprobify/core/testing';
+import { createTestP12, seedDemoData, testRuc } from '@comprobify/core/testing';
 import { inOneTransaction, schema, type Database } from '@comprobify/db';
 import { describe, expect, it } from 'vitest';
 import { appUrl, superAdmin, testLogger } from './helpers';
@@ -22,6 +22,13 @@ describe('the demo data', () => {
             )
           ).rows[0]!.n;
         const before = await queued();
+        // The operator's own, with a signature given to it.
+        const ruc = testRuc();
+        const own = {
+          ruc,
+          legalName: 'Mi Empresa',
+          certificate: { file: createTestP12({ ruc, password: 'mine' }), password: 'mine' },
+        };
         const seed = async () =>
           seedDemoData({
             db,
@@ -39,24 +46,38 @@ describe('the demo data', () => {
             logger: testLogger(),
             issue: { appEnv: 'local', providerRuc: null, consumerFinalMaxAmount: '50.00' },
             password: 'demo-password-for-tests',
+            own,
           });
         const { companies, accounts } = await seed();
-        expect(companies).toHaveLength(3);
+        expect(companies.map((company) => company.name)[0]).toBe('Mi Empresa');
+        expect(companies).toHaveLength(4);
         expect(accounts).toHaveLength(6);
         expect(await queued()).toBe(before);
 
         const found = await db.withSystem('test: read the demo company', async ({ db: tx }) => {
           const tenants = await tx.select().from(schema.tenants);
-          const { id } = tenants.find((row) => row.legalName === companies[0]!.name && row.liveAt)!;
+          const { id } = tenants.find((row) => row.legalName === companies[1]!.name && row.liveAt)!;
           const of = <T extends { tenantId: string }>(rows: T[]) =>
             rows.filter((row) => row.tenantId === id);
+          const mine = tenants.filter((row) => row.ruc === ruc).map((row) => row.id);
+          const everyProduct = await tx.select().from(schema.products);
+          const everyDocument = await tx.select().from(schema.documents);
           return {
-            documents: of(await tx.select().from(schema.documents)),
+            mine: mine.map((id) => ({
+              products: everyProduct.filter((row) => row.tenantId === id).length,
+              documents: everyDocument.filter((row) => row.tenantId === id).length,
+            })),
+            documents: of(everyDocument),
             sales: of(await tx.select().from(schema.saleOrders)),
             purchases: of(await tx.select().from(schema.purchaseOrders)),
             items: of(await tx.select().from(schema.bulkBatchItems)),
           };
         });
+        // Both sides of it have the catalog, and neither a document.
+        expect(found.mine).toEqual([
+          { products: 3, documents: 0 },
+          { products: 3, documents: 0 },
+        ]);
         const statuses = (rows: { status: string }[]) =>
           [...new Set(rows.map((r) => r.status))].sort();
         // Every one but PENDING_SEND, which lasts only while a document is being sent.

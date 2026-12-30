@@ -6,7 +6,7 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ### Added
 
-- `pnpm db:seed` (ADR-086) resets the local database and fills it with made-up companies: one live with documents, orders, stock and payments in every state, one still in Pruebas, and one with a payment to review. Super admin accounts are kept, with their password and two-step. The guide is `docs/guides/demo-data.md`.
+- `pnpm db:seed` (ADR-086) resets the local database and fills it with made-up companies: one live with documents, orders, stock and payments in every state, one still in Pruebas, and one with a payment to review. Super admin accounts are kept, with their password and two-step, and `SEED_COMPANY_*` in `.env` adds one's own company with its signature. The guide is `docs/guides/demo-data.md`.
 
 - `pnpm db:copy-production` (ADR-085) replaces the local database with a copy of production, for a problem nothing else reproduces. It brings no queued job, session or key, so nothing is sent and no company's signature opens. It refuses to run unless email, webhooks and SRI are in safe mode, and a failure leaves the local data as it was. The guide is `docs/guides/production-copy-locally.md`.
 

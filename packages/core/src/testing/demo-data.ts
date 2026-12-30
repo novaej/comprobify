@@ -76,6 +76,13 @@ export type DemoDeps = {
   issue: Omit<IssueDeps, 'jobs' | 'keyCipher'>;
   // For every made-up account.
   password: string;
+  // The operator's real company, from their own .env and never from this file. With its .p12 it can
+  // issue against SRI's test service, which refuses the made-up ones; without, it gets a test one.
+  own?: {
+    ruc: string;
+    legalName: string;
+    certificate?: { file: Uint8Array; password: string };
+  };
   log?: (line: string) => void;
 };
 
@@ -201,9 +208,13 @@ export async function seedDemoData(deps: DemoDeps): Promise<DemoSummary> {
     ownerUserId: string,
     legalName: string,
     mainAddress: string,
-    certificateDays = 700,
+    given: {
+      certificateDays?: number;
+      ruc?: string;
+      certificate?: NonNullable<DemoDeps['own']>['certificate'];
+    } = {},
   ) => {
-    const ruc = testRuc();
+    const ruc = given.ruc ?? testRuc();
     return onboardOrganization(
       db,
       {
@@ -215,11 +226,13 @@ export async function seedDemoData(deps: DemoDeps): Promise<DemoSummary> {
         requiredAccounting: true,
         branch: { code: '001', name: 'Matriz', address: mainAddress },
         issuePointCode: '001',
-        certificate: {
+        certificate: given.certificate ?? {
           file: createTestP12({
             ruc,
             notBefore: new Date('2020-01-01'),
-            notAfter: new Date(systemClock.now().getTime() + certificateDays * 86_400_000),
+            notAfter: new Date(
+              systemClock.now().getTime() + (given.certificateDays ?? 700) * 86_400_000,
+            ),
           }),
           password: 'secret',
         },
@@ -250,6 +263,35 @@ export async function seedDemoData(deps: DemoDeps): Promise<DemoSummary> {
 
   await applyLaunchCatalog(operator, db, notice);
   log('Plans and prices: the launch catalog');
+
+  // ---- The operator's own, first so a wrong .p12 stops at once: live and ready to issue, with a
+  // small catalog on both sides and no documents, so what it sends to SRI is only what you issue. ----
+  const { own } = deps;
+  if (own) {
+    const mine = await company(operator.userId, own.legalName, 'Quito', own);
+    await plan(mine, 'ENTERPRISE');
+    const side = await actorOf(operator.userId, mine.twinTenantId);
+    for (const item of [PRODUCTS[0], PRODUCTS[5], PRODUCTS[6]])
+      await createProduct(side, db, {
+        code: item.code,
+        name: item.name,
+        kind: item.stock === null ? 'SERVICE' : 'GOOD',
+        price: money(item.cents),
+        cost: item.cost,
+        ivaRateCode: item.iva,
+        tracksStock: false,
+      });
+    await createClient(side, db, {
+      idType: '05',
+      identification: cedula('171003406'),
+      name: 'María López',
+      emails: [email('cliente1')],
+      phone: '0990000000',
+      address: 'Quito',
+    });
+    await goLive(side, db, { requireAgreements: false, copyMasterData: true });
+    log(`${own.legalName}: live, with ${own.certificate ? 'its own' : 'a test'} signature`);
+  }
 
   // ---- The full company: live, on Empresa, with a team and two and a half months of work. ----
   const cafe = await company(operator.userId, CAFE, 'Av. Amazonas N34-12, Quito');
@@ -680,7 +722,9 @@ export async function seedDemoData(deps: DemoDeps): Promise<DemoSummary> {
   // ---- Someone else's: a transfer for the operator to review, and a signature about to expire. ----
   const { id: consultant } = await account('Daniela Dueña', 'duena');
   accounts.push({ email: email('duena'), about: `Propietaria de ${CONSULTORA}` });
-  const consultora = await company(consultant, CONSULTORA, 'Av. 9 de Octubre 100, Guayaquil', 10);
+  const consultora = await company(consultant, CONSULTORA, 'Av. 9 de Octubre 100, Guayaquil', {
+    certificateDays: 10,
+  });
   await goLive(await actorOf(consultant, consultora.twinTenantId), db, {
     requireAgreements: false,
   });
@@ -703,6 +747,14 @@ export async function seedDemoData(deps: DemoDeps): Promise<DemoSummary> {
 
   return {
     companies: [
+      ...(own
+        ? [
+            {
+              name: own.legalName,
+              about: `la tuya, en producción, plan Empresa, sin comprobantes, con ${own.certificate ? 'tu firma' : 'una firma de prueba'}`,
+            },
+          ]
+        : []),
       { name: CAFE, about: 'en producción, plan Empresa, con datos de todo' },
       { name: FERRETERIA, about: 'todavía en Pruebas, plan Gratis' },
       { name: CONSULTORA, about: 'pago por revisar y firma por vencer; no es tuya' },
