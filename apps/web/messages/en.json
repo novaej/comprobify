@@ -198,8 +198,11 @@
     "environment": "Environment",
     "production": "Production",
     "test": "Test",
-    "productionBadge": "SRI Production",
-    "testBadge": "SRI Test",
+    "sriBadge": {
+      "production": "SRI Production",
+      "test": "SRI Test",
+      "simulator": "SRI Simulator"
+    },
     "productionAfterGoLive": "Your real company, available once you go live. Until then you work in the test copy.",
     "collapseSidebar": "Collapse menu",
     "lockSidebar": "Pin menu",
@@ -235,12 +238,12 @@
     "version": "Version {version}",
     "userMenu": "account menu",
     "integrations": "Integrations",
-    "productionHint": "Your real company: its own data, and documents to SRI production, with tax validity.",
-    "testHint": "A separate copy of your company to practise in: its own data, and documents to SRI test, without tax validity."
+    "productionHint": "Your real company: its own data, and {sri, select, production {documents to SRI production, with tax validity.} test {documents to SRI test on this system, without tax validity.} other {documents answered by the SRI simulator on this system, without tax validity.}}",
+    "testHint": "A separate copy of your company to practise in: its own data, and {sri, select, simulator {documents answered by the SRI simulator} other {documents to SRI test}}, without tax validity."
   },
   "shell": {
     "sandboxTitle": "You're in your company's test copy",
-    "sandboxBody": "Everything you do here stays in this copy, apart from your real company: clients, products, inventory, orders and documents. Documents go to the SRI test environment and have no tax validity.",
+    "sandboxBody": "Everything you do here stays in this copy, apart from your real company: clients, products, inventory, orders and documents. {sri, select, simulator {Documents never reach SRI, a simulator answers them,} other {Documents go to the SRI test environment}} and have no tax validity.",
     "certificateExpiredTitle": "Your electronic signature has expired",
     "certificateExpiredBody": "You can't issue documents until you renew it with your certificate authority and upload the new one.",
     "certificateExpiringTitle": "Your electronic signature expires in {days, plural, =0 {less than a day} one {# day} other {# days}}",
@@ -255,18 +258,18 @@
     "suspendedBody": "You can only view its data. Write to support to find out more.",
     "environmentLocalTitle": "Local system: not production",
     "environmentStagingTitle": "Staging system: not production",
-    "environmentBody": "The company is in production, but this system is not: documents go to SRI's test environment, have no tax validity, and emails carry a mark of the environment.",
+    "environmentBody": "The company is in production, but this system is not: {sri, select, simulator {documents never reach SRI, a simulator answers them,} other {documents go to SRI''s test environment,}} they have no tax validity, and emails carry a mark of the environment.",
     "testSide": {
       "test": {
-        "stripe": "Test copy · SRI test",
+        "stripe": "Test copy · {sri, select, simulator {SRI simulator} other {SRI test}}",
         "tab": "Test"
       },
       "local": {
-        "stripe": "Local environment · SRI test",
+        "stripe": "Local environment · {sri, select, simulator {SRI simulator} other {SRI test}}",
         "tab": "Local"
       },
       "staging": {
-        "stripe": "Staging environment · SRI test",
+        "stripe": "Staging environment · {sri, select, simulator {SRI simulator} other {SRI test}}",
         "tab": "Staging"
       }
     }
@@ -282,7 +285,7 @@
   "dashboard": {
     "description": "How your company is doing: sales, documents and what needs attention.",
     "welcomeTitle": "Your company is ready",
-    "welcomeBody": "You're in its test copy, with its own data: what you do here doesn't touch your real company, and documents go to SRI test.",
+    "welcomeBody": "You''re in its test copy, with its own data: what you do here doesn''t touch your real company, and {sri, select, simulator {an SRI simulator answers its documents} other {documents go to SRI test}}.",
     "goLiveTitle": "Ready to issue for real?",
     "goLiveBody": "When you're done testing, take your company live.",
     "goLiveAction": "Go live",

@@ -495,11 +495,11 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     // A new session keeps the company it opened in, whose idle timeout then applies (FR-USR-2).
     await expect.poll(() => sessionCompany(email)).toBe('Delta Comercial S.A. TEST');
     const nav = page.getByRole('navigation', { name: 'Navegación principal' }).last();
-    await expect(nav.getByText('SRI Pruebas')).toBeVisible();
+    await expect(nav.getByText('Simulador del SRI')).toBeVisible();
     await expect(page.getByText('Estás en la copia de pruebas de tu empresa')).toBeVisible();
     // Marked on every screen, and in the tab beside the real company's (FR-ONB-6).
     await expect(
-      page.getByText('Copia de pruebas · SRI de pruebas', { exact: true }),
+      page.getByText('Copia de pruebas · simulador del SRI', { exact: true }),
     ).toBeVisible();
     await expect(page).toHaveTitle('[Pruebas] Panel · Comprobify');
     // Production stays off until go-live (FR-ONB-5).
@@ -2208,7 +2208,9 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(page.getByText('Tu empresa está en producción')).toBeVisible();
     await expect(page.getByText('Estás en la copia de pruebas de tu empresa')).toHaveCount(0);
     const nav = page.getByRole('navigation', { name: 'Navegación principal' }).last();
-    await expect(nav.getByText('SRI Producción')).toBeVisible();
+    // Live, but the simulator answers here: the badge says who does, not which side it is.
+    await expect(nav.getByText('Simulador del SRI')).toBeVisible();
+    await expect(nav.getByText('SRI Producción')).toHaveCount(0);
     await expect(nav.getByRole('button', { name: 'Producción', exact: true })).toHaveAttribute(
       'aria-pressed',
       'true',
@@ -2866,7 +2868,9 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(page.getByRole('main').getByText('Empresa', { exact: true })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Cambiar de plan' })).toHaveCount(0);
     // The real company now, but on a local deployment: still SRI's test side.
-    await expect(page.getByText('Entorno local · SRI de pruebas', { exact: true })).toBeVisible();
+    await expect(
+      page.getByText('Entorno local · simulador del SRI', { exact: true }),
+    ).toBeVisible();
     await expect(page).toHaveTitle(/^\[Local\] /);
     await look(page, 'plan-suspended');
 
@@ -2958,7 +2962,7 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
     await expect(page).toHaveURL(/\/es\/dashboard\?welcome=1$/);
     // The new company is the active one, in its test copy, with its own name in the shell.
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Delta Norte S.A.');
-    await expect(nav.getByText('SRI Pruebas')).toBeVisible();
+    await expect(nav.getByText('Simulador del SRI')).toBeVisible();
 
     // Both are in the switcher, and the first is one click away.
     await switcher.click();

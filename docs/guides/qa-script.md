@@ -338,7 +338,7 @@ Seen signed out, so use a private window. They need no company; run them any tim
 |---|---|---|
 | 1 | Owner window: fill the company form with RUC `1712345678001`, Comercial Andina S.A., an address, the main branch `001` Matriz, issue point `001` | Fields check as you go: a RUC with a bad structure is refused. The **Correo de contacto de la empresa** is prefilled with Ana's address: keep it. Under **Avanzado** there is also "Siguiente número de factura": leave 1 here (to start the real company from another number, see K3 or M1) |
 | 2 | Upload `test-1712345678001.p12`, password `secret` (or your own file and password) | Accepted. Try once with a wrong password first: refused, clearly |
-| 3 | **Crear mi empresa** | The dashboard, "Tu empresa está lista", a yellow "ambiente de pruebas" banner, **SRI Pruebas** in the sidebar |
+| 3 | **Crear mi empresa** | The dashboard, "Tu empresa está lista", a yellow "Estás en la copia de pruebas de tu empresa" banner, **Simulador del SRI** in the sidebar (**SRI Pruebas** with `SRI_MOCK_MODE=false`) |
 | 4 | Look at the sidebar | The organization switcher, Pruebas selected; Producción disabled with "Disponible cuando tu empresa pase a producción" |
 | 5 | Open the organization switcher and choose **Nueva empresa**. In the form, type RUC `1714070046001` (Andina Norte, which you set up for real later; nothing is created here), any name and address, and upload `test-1790012345001.p12` (it belongs to a different RUC). Don't submit | Refused: the certificate's RUC doesn't match. Leave the form with the browser's back button |
 
@@ -934,7 +934,7 @@ The log has two categories (ADR-041): **Cuenta y configuración** (who signed in
 | # | Do | Expect |
 |---|---|---|
 | 1 | Owner: **Pasar a producción** (dashboard) | A page: the next number for each issue point and document, showing `1` for Factura on 001-001 (the real company's own numbering, not the test copy's 50), and "Llevar tus datos de pruebas" ticked |
-| 2 | Set Factura on 001-001 to start at **101** (a number below the current one is refused); tick "Entiendo que este paso no se puede deshacer"; **Pasar a producción** | "Tu empresa está en producción", **SRI Producción** in the sidebar, no "Estás en el ambiente de pruebas" banner. Locally (and on staging) a yellow "Sistema local: no es producción" banner stays, since only the real production system sends to SRI's production side |
+| 2 | Set Factura on 001-001 to start at **101** (a number below the current one is refused); tick "Entiendo que este paso no se puede deshacer"; **Pasar a producción** | "Tu empresa está en producción", **Producción** pressed in the sidebar's switch, no "Estás en la copia de pruebas" banner. The badge still says **Simulador del SRI**, or **SRI Pruebas** without the mock: it reads **SRI Producción** only in production. Locally (and on staging) a yellow "Sistema local: no es producción" banner stays, since only the real production system sends to SRI's production side |
 | 3 | **Productos**, **Clientes**, **Proveedores** | The test copy's ones came along; documents and stock did not |
 | 4 | The switcher: **Pruebas** | The test copy, its documents still there; switch back to **Producción** |
 | 5 | **Actividad** | "pasó la empresa a producción" |

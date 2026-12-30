@@ -184,7 +184,7 @@ The area also requires two-step verification, so set it up on that account befor
 | `WEBHOOKS_DISABLED` | worker | `true` stops every webhook delivery: they wait in the queue, and go when it is `false` again. Set on a restored copy of real data, whose endpoints are real companies' (ADR-069) |
 | `EMAIL_REDIRECT_TO` | worker | Every email to this address instead, marked with who it was for: for a copy of real data or a demo. Refused in production. Staging also marks every email as a test |
 | `EMAIL_FROM` | worker | Sender address |
-| `SRI_MOCK_MODE` | web, worker | Answers like SRI without calling it (ADR-014). Refused when `APP_ENV=production`; forced on in the local stack and CI |
+| `SRI_MOCK_MODE` | web, worker | Answers like SRI without calling it (ADR-014); the app then says **Simulador del SRI** where it would say **SRI Pruebas**. Refused when `APP_ENV=production`; forced on in the local stack and CI |
 | `SRI_TEST_URL`, `SRI_PRODUCTION_URL` | web, worker | Base URLs of SRI's services; unset means SRI's own |
 | `SRI_TIMEOUT_MS` | web, worker | Per request, `20000` by default |
 | `TEST_DATABASE_URL`, `TEST_MIGRATION_DATABASE_URL` | tests only | Database name must end in `_test` |
