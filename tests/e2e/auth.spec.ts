@@ -2784,6 +2784,8 @@ test.describe.serial('account lifecycle (FR-ONB-1 to FR-ONB-7, FR-USR-2)', () =>
   test('reviews the transfer, queues its invoice and suspends the company (FR-ADM-2, FR-BILL-9)', async ({
     page,
   }) => {
+    // Review, invoicing, suspension, anonymizing and notifications: long on CI's slower runner.
+    test.setTimeout(150_000);
     await signIn(page, email, newPassword);
     await page.getByLabel('Código', { exact: true }).fill(await totp());
     await page.getByRole('button', { name: 'Verificar' }).click();

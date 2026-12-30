@@ -23,9 +23,10 @@ overrides:
   '@sentry/cloudflare>wrangler': '-'
   # GHSA-cf2h-pxjq-68xw (high): minimatch 11.0.0 to 11.0.6 compiles long wildcard patterns in
   # quadratic time; GHSA-3924-r96c-gp9w (low): 11.0.6 to 11.0.9 lets a `__proto__` key skew its
-  # matcher cache. Sentry's bundler plugin brings 11.0.5 through glob; 11.0.10 fixes both. Remove
-  # when glob requires a fixed one.
-  'minimatch@>=11.0.0 <11.0.10': '11.0.10'
+  # matcher cache; GHSA-p9q2-3w37-w9wr (medium): before 11.0.25, repeated merge keys cost CPU at
+  # compile time. Sentry's bundler plugin (glob) and eslint's config-array bring older ones; 11.0.30
+  # fixes all three. Remove when both require a fixed one.
+  'minimatch@>=11.0.0 <11.0.30': '11.0.30'
   # GHSA-37g9-w4hg-h9qr (high): ws before 8.23.0 answers every ping, so a peer can exhaust memory.
   # Only the docs site's wrangler brings it (miniflare, its local runtime), never the app. Remove
   # when wrangler requires a fixed one.
