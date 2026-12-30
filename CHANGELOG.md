@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-30
+
 ### Added
 
 - `pnpm db:seed` (ADR-086) resets the local database and fills it with made-up companies: one live with documents, orders, stock and payments in every state, one still in Pruebas, and one with a payment to review. Super admin accounts are kept, with their password and two-step, and `SEED_COMPANY_*` in `.env` adds one's own company with its signature. The guide is `docs/guides/demo-data.md`.
