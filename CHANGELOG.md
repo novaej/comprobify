@@ -4,6 +4,8 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-12-29
+
 ### Added
 
 - After go-live, Pruebas is for the owner, admins and the members they open it to (ADR-084): other roles work only in Producción and don't see the switch, unless an owner or admin ticks **Puede usar Pruebas** for them on **Usuarios** (logged). Migration `0096` adds `memberships.test_copy_access`.
