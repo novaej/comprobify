@@ -12,7 +12,7 @@ import { TopBar } from '@/components/shell/top-bar';
 import { SkipToContent } from '@/components/skip-to-content';
 import { SideGuard } from '@/components/side-guard';
 import { UpdateNotice } from '@/components/update-notice';
-import { testSide } from '@/lib/test-side';
+import { sriSide, testSide } from '@/lib/test-side';
 import { APP_VERSION } from '@/lib/version';
 import { loadShell } from '@/server/shell';
 
@@ -44,6 +44,7 @@ export async function AppShell({ locale, children }: { locale: string; children:
     ) : null;
 
   const side = testSide(active.mode, env.APP_ENV);
+  const sri = sriSide(active.mode, env);
   const tSide = await getTranslations('shell.testSide');
 
   return (
@@ -59,7 +60,7 @@ export async function AppShell({ locale, children }: { locale: string; children:
             className="flex h-6 shrink-0 items-center justify-center gap-1.5 bg-warning text-2xs font-semibold tracking-wide text-background uppercase"
           >
             <FlaskConical className="h-3 w-3" aria-hidden />
-            {tSide(`${side}.stripe`)}
+            {tSide(`${side}.stripe`, { sri })}
           </div>
         )}
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden md:flex-row">
@@ -76,6 +77,7 @@ export async function AppShell({ locale, children }: { locale: string; children:
             )}
             activeRealTenantId={active.entry.realTenantId}
             mode={active.mode}
+            sri={{ TEST: sriSide('TEST', env), PRODUCTION: sriSide('PRODUCTION', env) }}
             permissions={actor.permissions}
             features={actor.entitlements.features}
             isSuperAdmin={session.user.isSuperAdmin}
@@ -97,10 +99,10 @@ export async function AppShell({ locale, children }: { locale: string; children:
             >
               {active.mode === 'TEST' && (
                 <Banner tone="warning" icon={FlaskConical} role="note" title={t('sandboxTitle')}>
-                  {t('sandboxBody')}
+                  {t('sandboxBody', { sri })}
                 </Banner>
               )}
-              {/* A company in production on a system that is not: documents still go to SRI's test side. */}
+              {/* A company in production on a system that is not: documents go to SRI's test side, or the simulator. */}
               {active.mode === 'PRODUCTION' && env.APP_ENV !== 'production' && (
                 <Banner
                   tone="warning"
@@ -110,7 +112,7 @@ export async function AppShell({ locale, children }: { locale: string; children:
                     env.APP_ENV === 'local' ? 'environmentLocalTitle' : 'environmentStagingTitle',
                   )}
                 >
-                  {t('environmentBody')}
+                  {t('environmentBody', { sri })}
                 </Banner>
               )}
               {/* FR-BILL-5, FR-BILL-9: core refuses the writes; this says why first. */}

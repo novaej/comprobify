@@ -10,6 +10,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 - `pnpm db:copy-production` (ADR-085) replaces the local database with a copy of production, for a problem nothing else reproduces. It brings no queued job, session or key, so nothing is sent and no company's signature opens. It refuses to run unless email, webhooks and SRI are in safe mode, and a failure leaves the local data as it was. The guide is `docs/guides/production-copy-locally.md`.
 
+### Changed
+
+- The menu's badge, the yellow stripe and the banners say who answers the documents: **Simulador del SRI** with `SRI_MOCK_MODE`, **SRI Pruebas**, or **SRI Producción**. A live company on a local or staging system used to read **SRI Producción**, though nothing there reaches it (FR-ONB-6). Production reads as before.
+
 ### Security
 
 - minimatch 11.0.30 (GHSA-p9q2-3w37-w9wr, medium): repeated merge keys cost CPU when a pattern compiles. Only eslint and Sentry's build plugin bring it, at build time.

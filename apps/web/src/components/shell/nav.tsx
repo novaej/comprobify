@@ -37,6 +37,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { guideUrl } from '@/lib/docs';
 import { LocaleSwitcher } from '../locale-switcher';
 import { Logomark, LogoLockup } from '../logo';
+import type { SriSide } from '@/lib/test-side';
 import { OrgSwitcher, type SwitcherOrganization } from './org-switcher';
 
 type NavItem = {
@@ -246,6 +247,8 @@ export type NavProps = {
   organizations: SwitcherOrganization[];
   activeRealTenantId: string;
   mode: 'TEST' | 'PRODUCTION';
+  // Who answers the documents of each side.
+  sri: Record<'TEST' | 'PRODUCTION', SriSide>;
   permissions: readonly string[];
   features: readonly string[];
   // The platform area, outside any company (ADR-010).
@@ -261,6 +264,7 @@ export function Nav({
   organizations,
   activeRealTenantId,
   mode,
+  sri,
   permissions,
   features,
   isSuperAdmin,
@@ -296,6 +300,7 @@ export function Nav({
       organizations={organizations}
       activeRealTenantId={activeRealTenantId}
       mode={mode}
+      sri={sri}
     />
   );
 

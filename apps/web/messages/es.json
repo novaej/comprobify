@@ -198,8 +198,11 @@
     "environment": "Ambiente",
     "production": "Producción",
     "test": "Pruebas",
-    "productionBadge": "SRI Producción",
-    "testBadge": "SRI Pruebas",
+    "sriBadge": {
+      "production": "SRI Producción",
+      "test": "SRI Pruebas",
+      "simulator": "Simulador del SRI"
+    },
     "productionAfterGoLive": "Tu empresa real, disponible cuando pases a producción. Hasta entonces trabajas en la copia de pruebas.",
     "collapseSidebar": "Colapsar menú",
     "lockSidebar": "Fijar menú",
@@ -235,12 +238,12 @@
     "version": "Versión {version}",
     "userMenu": "menú de la cuenta",
     "integrations": "Integraciones",
-    "productionHint": "Tu empresa real: sus propios datos, y comprobantes al SRI de producción, con validez tributaria.",
-    "testHint": "Una copia aparte de tu empresa para ensayar: sus propios datos, y comprobantes al SRI de pruebas, sin validez tributaria."
+    "productionHint": "Tu empresa real: sus propios datos, y {sri, select, production {comprobantes al SRI de producción, con validez tributaria.} test {comprobantes al SRI de pruebas en este sistema, sin validez tributaria.} other {comprobantes que responde el simulador del SRI en este sistema, sin validez tributaria.}}",
+    "testHint": "Una copia aparte de tu empresa para ensayar: sus propios datos, y {sri, select, simulator {comprobantes que responde el simulador del SRI} other {comprobantes al SRI de pruebas}}, sin validez tributaria."
   },
   "shell": {
     "sandboxTitle": "Estás en la copia de pruebas de tu empresa",
-    "sandboxBody": "Todo lo que hagas aquí queda en esta copia, aparte de tu empresa real: clientes, productos, inventario, pedidos y comprobantes. Los comprobantes van al ambiente de pruebas del SRI y no tienen validez tributaria.",
+    "sandboxBody": "Todo lo que hagas aquí queda en esta copia, aparte de tu empresa real: clientes, productos, inventario, pedidos y comprobantes. {sri, select, simulator {Los comprobantes no llegan al SRI: los responde un simulador,} other {Los comprobantes van al ambiente de pruebas del SRI}} y no tienen validez tributaria.",
     "certificateExpiredTitle": "Tu firma electrónica está vencida",
     "certificateExpiredBody": "No podrás emitir comprobantes hasta renovarla con tu entidad certificadora y subir la nueva.",
     "certificateExpiringTitle": "Tu firma electrónica vence en {days, plural, =0 {menos de un día} one {# día} other {# días}}",
@@ -255,18 +258,18 @@
     "suspendedBody": "Solo puedes consultar sus datos. Escríbenos a soporte para saber más.",
     "environmentLocalTitle": "Sistema local: no es producción",
     "environmentStagingTitle": "Sistema de staging: no es producción",
-    "environmentBody": "Aunque la empresa está en producción, este sistema no lo es: los comprobantes van al ambiente de pruebas del SRI, no tienen validez tributaria y los correos llevan una marca del ambiente.",
+    "environmentBody": "Aunque la empresa está en producción, este sistema no lo es: {sri, select, simulator {los comprobantes no llegan al SRI, los responde un simulador} other {los comprobantes van al ambiente de pruebas del SRI}}, no tienen validez tributaria y los correos llevan una marca del ambiente.",
     "testSide": {
       "test": {
-        "stripe": "Copia de pruebas · SRI de pruebas",
+        "stripe": "Copia de pruebas · {sri, select, simulator {simulador del SRI} other {SRI de pruebas}}",
         "tab": "Pruebas"
       },
       "local": {
-        "stripe": "Entorno local · SRI de pruebas",
+        "stripe": "Entorno local · {sri, select, simulator {simulador del SRI} other {SRI de pruebas}}",
         "tab": "Local"
       },
       "staging": {
-        "stripe": "Entorno de staging · SRI de pruebas",
+        "stripe": "Entorno de staging · {sri, select, simulator {simulador del SRI} other {SRI de pruebas}}",
         "tab": "Staging"
       }
     }
@@ -282,7 +285,7 @@
   "dashboard": {
     "description": "Cómo va tu empresa: ventas, documentos y lo que necesita atención.",
     "welcomeTitle": "Tu empresa está lista",
-    "welcomeBody": "Estás en su copia de pruebas, con datos propios: lo que hagas aquí no afecta a tu empresa real, y los comprobantes van al SRI de pruebas.",
+    "welcomeBody": "Estás en su copia de pruebas, con datos propios: lo que hagas aquí no afecta a tu empresa real, y {sri, select, simulator {los comprobantes los responde un simulador del SRI} other {los comprobantes van al SRI de pruebas}}.",
     "goLiveTitle": "¿Listo para emitir de verdad?",
     "goLiveBody": "Cuando termines de probar, pasa tu empresa a producción.",
     "goLiveAction": "Pasar a producción",

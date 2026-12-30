@@ -8,7 +8,7 @@ Staging is off most of the time. Turn it on when something needs a real server, 
 | Prove something against SRI's own test service | B. Your company, with its real signature | `false` |
 | Find a problem only production's data shows, or do the restore drill | C. A fork of production | **`true`, always** |
 
-**Staging never issues a valid document.** Ambiente is always test there, whatever the company's mode (FR-ONB-6). `SRI_MOCK_MODE` only decides who answers: our mock, or SRI's test service.
+**Staging never issues a valid document.** Ambiente is always test there, whatever the company's mode (FR-ONB-6). `SRI_MOCK_MODE` only decides who answers: our mock, or SRI's test service. The badge under the company's name says which: **Simulador del SRI** or **SRI Pruebas**.
 
 ## Turn it on
 
@@ -67,7 +67,7 @@ Your real signature is then stored on staging, encrypted with staging's key. Del
    - both database URLs: the fork's private host, with production's database name and passwords;
    - `AUTH_SECRET` and `CERT_ENCRYPTION_KEY`: **staging's own**. No company's signature can be opened, which finding a problem doesn't need.
 5. If the fork's CA certificate differs, update `DATABASE_CA_CERT` for staging.
-6. Run **Deploy to staging**, and check the yellow banner before anything else.
+6. Run **Deploy to staging**, and check that the badge says **Simulador del SRI** before anything else.
 7. Sign in with your production password. The platform area asks you to set up two-step again.
 
 ## Turn it off

@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { switchOrganizationAction } from '@/app/[locale]/(app)/(shell)/actions';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
+import type { SriSide } from '@/lib/test-side';
 
 export type SwitcherOrganization = {
   realTenantId: string;
@@ -23,10 +24,12 @@ export function OrgSwitcher({
   organizations,
   activeRealTenantId,
   mode,
+  sri,
 }: {
   organizations: SwitcherOrganization[];
   activeRealTenantId: string;
   mode: 'TEST' | 'PRODUCTION';
+  sri: Record<'TEST' | 'PRODUCTION', SriSide>;
 }) {
   const t = useTranslations('nav');
   const router = useRouter();
@@ -81,12 +84,12 @@ export function OrgSwitcher({
           <span
             className={cn(
               'mt-1 inline-flex items-center rounded px-1.5 py-0.5 text-2xs leading-none font-medium',
-              mode === 'PRODUCTION'
+              sri[mode] === 'production'
                 ? 'bg-success-soft text-success'
                 : 'bg-warning-soft text-warning',
             )}
           >
-            {mode === 'PRODUCTION' ? t('productionBadge') : t('testBadge')}
+            {t(`sriBadge.${sri[mode]}`)}
           </span>
           {/* After the visible text, so the accessible name starts with what is seen. */}
           <span className="sr-only">, {t('switchOrganization')}</span>
@@ -110,7 +113,11 @@ export function OrgSwitcher({
             type="button"
             aria-pressed={mode === 'PRODUCTION'}
             disabled={pending || !active.live}
-            title={active.live ? t('productionHint') : t('productionAfterGoLive')}
+            title={
+              active.live
+                ? t('productionHint', { sri: sri.PRODUCTION })
+                : t('productionAfterGoLive')
+            }
             onClick={() => switchTo(active.realTenantId)}
             className={cn(
               'rounded px-2 py-1 transition-colors disabled:cursor-not-allowed disabled:opacity-50',
@@ -125,7 +132,7 @@ export function OrgSwitcher({
             type="button"
             aria-pressed={mode === 'TEST'}
             disabled={pending || !active.twinTenantId}
-            title={t('testHint')}
+            title={t('testHint', { sri: sri.TEST })}
             onClick={() => switchTo(active.twinTenantId)}
             className={cn(
               'rounded px-2 py-1 transition-colors',

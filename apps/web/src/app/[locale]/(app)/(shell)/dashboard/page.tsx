@@ -19,6 +19,7 @@ import {
 } from '@/components/stack-table';
 import { ToneBadge, type Tone } from '@/components/tone-badge';
 import { Link } from '@/i18n/navigation';
+import { sriSide } from '@/lib/test-side';
 import { pageTitle } from '@/server/page-title';
 import { getRuntime } from '@/server/runtime';
 import { loadShell } from '@/server/shell';
@@ -48,7 +49,7 @@ export default async function DashboardPage({
   const [{ locale }, { welcome, live }] = await Promise.all([params, searchParams]);
   setRequestLocale(locale);
   const { active, actor } = await loadShell(locale);
-  const { db } = await getRuntime();
+  const { db, env } = await getRuntime();
   const t = await getTranslations('dashboard');
   const tDocs = await getTranslations('documents');
   const figures =
@@ -73,7 +74,7 @@ export default async function DashboardPage({
       <div>
         {welcome && (
           <Banner tone="success" icon={CheckCircle2} role="note" title={t('welcomeTitle')}>
-            {t('welcomeBody')}
+            {t('welcomeBody', { sri: sriSide(active.mode, env) })}
           </Banner>
         )}
         {live && (
