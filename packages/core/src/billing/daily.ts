@@ -78,6 +78,48 @@ async function openRenewalOf(tx: Tx['db'], tenantId: string) {
   return row ?? null;
 }
 
+// Nothing more is owed for a period that is over, nor for a change to it. A pack stays open: its
+// documents are still worth buying. A reported transfer stays too, for the operator to settle.
+async function cancelUnpaid(tx: Tx['db'], realTenantId: string, now: Date): Promise<void> {
+  await tx
+    .update(schema.payments)
+    .set({ status: 'CANCELLED', cancelledAt: now })
+    .where(
+      and(
+        eq(schema.payments.tenantId, realTenantId),
+        inArray(schema.payments.status, ['PENDING', 'REJECTED']),
+        ne(schema.payments.purpose, 'DOCUMENT_PACK'),
+      ),
+    );
+}
+
+// ADR-087: nobody renews a complimentary company's paid period, so once it's over it is closed and
+// the company is unbilled, as if it had never paid: its quota renews monthly again, it isn't held
+// past due, and taking complimentary away later moves it to Gratis instead of dunning it for an old
+// date. A period still running stays, since it was paid for.
+export async function endComplimentaryPeriod(
+  tx: Tx['db'],
+  company: CompanyTenants,
+  now: Date,
+): Promise<boolean> {
+  const subscription = await subscriptionOf(tx, company.realTenantId);
+  const end = subscription.periodEnd;
+  if (subscription.billing !== 'COMPLIMENTARY' || end === null || ecuadorDate(now) < end)
+    return false;
+  await cancelUnpaid(tx, company.realTenantId, now);
+  await applySubscriptionTerm(tx, company, {
+    ...termOf(subscription),
+    interval: 'MONTHLY',
+    status: 'ACTIVE',
+    periodStart: end,
+    periodEnd: null,
+    pendingPlanId: null,
+    pendingInterval: null,
+    pendingSeats: null,
+  });
+  return true;
+}
+
 // One company's day, in its own transaction: what it reached, or null.
 async function runCompany(deps: BillingDayDeps, realTenantId: string): Promise<Step | null> {
   const now = deps.clock.now();
@@ -87,12 +129,16 @@ async function runCompany(deps: BillingDayDeps, realTenantId: string): Promise<S
     if (await applyDueRenewal(tx.db, realTenantId, now)) return null;
     const subscription = await subscriptionOf(tx.db, realTenantId);
     const end = subscription.periodEnd;
-    if (subscription.billing === 'COMPLIMENTARY' || end === null) return null;
+    if (end === null) return null;
     const row = await companyRow(tx.db, realTenantId);
     const company: CompanyTenants = {
       realTenantId: row.realTenantId,
       twinTenantId: row.twinTenantId,
     };
+    if (subscription.billing === 'COMPLIMENTARY') {
+      await endComplimentaryPeriod(tx.db, company, now);
+      return null;
+    }
     const record = (action: AuditAction, details: Record<string, string>) =>
       recordAudit(tx.db, { tenantId: realTenantId, actorUserId: null, action, details });
 
@@ -101,18 +147,7 @@ async function runCompany(deps: BillingDayDeps, realTenantId: string): Promise<S
         .select({ id: schema.plans.id })
         .from(schema.plans)
         .where(eq(schema.plans.key, DEFAULT_PLAN_KEY));
-      // Nothing more is owed for a period that is over, nor for a change to it. A pack stays
-      // open: its documents are still worth buying on the free plan.
-      await tx.db
-        .update(schema.payments)
-        .set({ status: 'CANCELLED', cancelledAt: now })
-        .where(
-          and(
-            eq(schema.payments.tenantId, realTenantId),
-            inArray(schema.payments.status, ['PENDING', 'REJECTED']),
-            ne(schema.payments.purpose, 'DOCUMENT_PACK'),
-          ),
-        );
+      await cancelUnpaid(tx.db, realTenantId, now);
       // From the old end, so the free quota's months stay on the same day.
       await applySubscriptionTerm(tx.db, company, {
         ...termOf(subscription),
@@ -295,11 +330,8 @@ export async function runBillingDay(deps: BillingDayDeps): Promise<BillingDayRes
         .from(schema.subscriptions)
         .innerJoin(schema.tenants, eq(schema.tenants.id, schema.subscriptions.tenantId))
         .where(
-          and(
-            isNull(schema.tenants.twinOf),
-            isNotNull(schema.subscriptions.periodEnd),
-            eq(schema.subscriptions.billing, 'PAID'),
-          ),
+          // Complimentary ones too: their paid period is closed when it ends (ADR-087).
+          and(isNull(schema.tenants.twinOf), isNotNull(schema.subscriptions.periodEnd)),
         ),
   );
   // First, so a renewal opened today is already at the new rate.

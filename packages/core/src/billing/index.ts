@@ -73,7 +73,7 @@ export {
 } from './changes';
 export type { ChangeQuote, ChangeResult, KeepableModule, PlanChangeInput } from './changes';
 export { consumePack, packBalance } from './packs';
-export { BILLING_DAYS, runBillingDay } from './daily';
+export { BILLING_DAYS, endComplimentaryPeriod, runBillingDay } from './daily';
 export type { BillingDayDeps, BillingDayResult } from './daily';
 export {
   applyCardAttempt,

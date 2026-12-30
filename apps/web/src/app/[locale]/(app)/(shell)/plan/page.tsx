@@ -1,5 +1,6 @@
 import { numberFormat } from '@comprobify/core/format';
 import {
+  addDays,
   billingOverview,
   companyUsage,
   getPayment,
@@ -73,6 +74,8 @@ export default async function PlanPage({ params }: { params: Promise<{ locale: s
     key === 'DOCUMENT_QUOTA' ? quota.limit : overview.limits[key];
   const day = (iso: string) => iso.split('-').reverse().join('/');
   const billed = overview.subscription.periodEnd !== null;
+  const paysToRenew =
+    billed && overview.billing !== 'COMPLIMENTARY' && overview.subscription.status !== 'CANCELLED';
   // Suspended, the company only reads (FR-BILL-9): nothing to offer it here.
   const canManage = actor.permissions.includes('billing.manage') && actor.standing !== 'SUSPENDED';
   const flags = {
@@ -124,7 +127,13 @@ export default async function PlanPage({ params }: { params: Promise<{ locale: s
 
       <SectionCard
         title={t('limitsTitle')}
-        description={t('quotaWindow', { start: day(quota.start), end: day(quota.end) })}
+        description={t('quotaWindow', {
+          start: day(quota.start),
+          last: day(addDays(quota.end, -1)),
+          reset: day(quota.end),
+          // A paid period's count starts again when it's renewed, never by itself (ADR-028).
+          renews: String(paysToRenew),
+        })}
       >
         <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SHOWN_LIMITS.map((key) => {

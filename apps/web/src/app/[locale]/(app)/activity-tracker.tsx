@@ -14,7 +14,11 @@ export function ActivityTracker() {
       const now = Date.now();
       if (now - last < THROTTLE_MS) return;
       last = now;
-      void recordActivityAction();
+      // Lost while a deploy replaces the web, or on a page another tab left behind (ADR-084): the
+      // next input sends it again, so it's no error to show or report.
+      recordActivityAction().catch(() => {
+        last = 0;
+      });
     };
     for (const event of EVENTS) window.addEventListener(event, onInput, { passive: true });
     return () => {

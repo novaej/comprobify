@@ -4,6 +4,18 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- **Plan** says when the document count starts again: its last day, and the day it goes back to zero, or that it does when the plan is renewed.
+
+- The worker refuses to start when `EMAIL_FROM` or `EMAIL_FROM_DOCUMENTS` isn't an address on `MAILGUN_DOMAIN`. From another domain, Mailgun shows a sender of its own and the mail lands in spam: production's account emails went out that way. `EMAIL_FROM` now defaults to `no-reply@mg.comprobify.com`.
+
+### Fixed
+
+- The background signal that keeps a session alive no longer reaches Sentry as an error when it's lost, as during a deploy: the next input sends it again.
+
+- A company made complimentary after paying for a period (ADR-087): its document quota never renewed again, turning complimentary off later treated the old date as an unpaid renewal, and a past due company stayed blocked. The paid period is now closed when it ends, and at once if it already had.
+
 ## [1.7.0] - 2026-12-30
 
 ### Added

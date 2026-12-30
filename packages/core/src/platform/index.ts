@@ -21,7 +21,7 @@ import {
   type CompanyTenants,
   type SubscriptionSummary,
 } from '../entitlements';
-import { repriceAndTell } from '../billing';
+import { endComplimentaryPeriod, repriceAndTell } from '../billing';
 import type { NotifyDeps } from '../notifications';
 import { assertSuperAdmin } from '../identity';
 import { startOfEcuadorDay, type PlatformActor } from '../kernel';
@@ -141,6 +141,8 @@ export const setBilling = (
     'super admin: set how a company is billed',
     async (tx, c) => {
       const { movedToFree } = await applyBilling(tx, c, input);
+      // At once when the paid period is already over, so an overdue company isn't left blocked.
+      if (input.complimentary) await endComplimentaryPeriod(tx, c, actor.clock.now());
       if (movedToFree)
         await recordAudit(tx, {
           tenantId: c.realTenantId,
