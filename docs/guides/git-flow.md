@@ -77,7 +77,7 @@ Production stays live once it is up. Staging is temporary: it was up for the cut
 ### Staging off and on
 
 - **Off**, after the first production release and whenever it's no longer needed: run the Infrastructure workflow (staging, `destroy`), then set `STAGING_INFRA_ENABLED=false`. From then on, a merge to `main` runs E2E only. The database cluster isn't Terraform's: delete it in DigitalOcean, or keep it for the next time.
-- **On again:** create the cluster if it was deleted (`docs/deployment.md`, "Database roles on a new server"), set `STAGING_INFRA_ENABLED=true`, then run the Infrastructure workflow (staging, `apply`). Update `DROPLET_IP` with the new reserved IP and add the droplet to the cluster's trusted sources, then run Deploy to staging. Production keeps running throughout.
+- **On again:** create the cluster if it was deleted (`docs/deployment.md`, "Database roles on a new server"), set `STAGING_INFRA_ENABLED=true`, then run the Infrastructure workflow (staging, `apply`). Update `DROPLET_IP` with the new reserved IP and add the droplet to the cluster's trusted sources, then run Deploy to staging. Production keeps running throughout. What data to put there, and the settings each kind needs, is in [Data on staging](staging-data.md).
 
 Versions follow semantic versioning: the major for a change companies must act on, the minor for features, the patch for fixes. The first production release is `v1.0.0`, at cutover.
 

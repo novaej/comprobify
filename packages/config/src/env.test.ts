@@ -8,6 +8,7 @@ import {
   loadE2eEnv,
   loadMigrateEnv,
   loadPerfEnv,
+  loadSeedEnv,
   loadTestEnv,
   loadWebEnv,
   loadWorkerEnv,
@@ -346,6 +347,38 @@ describe('loadPerfEnv', () => {
     );
     expect(() => loadPerfEnv({ ...perf, APP_ENV: 'production' })).toThrow(
       /APP_ENV: must not be production/,
+    );
+  });
+});
+
+// ADR-086: made-up data, and a public password, never reach a real deployment.
+describe('loadSeedEnv', () => {
+  const seed = {
+    ...web,
+    MIGRATION_DATABASE_URL: worker.DATABASE_URL,
+    APP_URL: 'http://localhost:3000',
+    SRI_MOCK_MODE: 'true',
+  };
+
+  it('refuses production, a real SRI, and the default password outside local', () => {
+    expect(loadSeedEnv(seed).SEED_PASSWORD).toBe('comprobify-demo');
+    expect(failure(() => loadSeedEnv({ ...seed, APP_ENV: 'production' }))).toMatch(/APP_ENV/);
+    expect(failure(() => loadSeedEnv({ ...seed, SRI_MOCK_MODE: 'false' }))).toMatch(
+      /SRI_MOCK_MODE: must be true/,
+    );
+    expect(failure(() => loadSeedEnv({ ...seed, APP_ENV: 'staging' }))).toMatch(
+      /SEED_PASSWORD: is required outside local/,
+    );
+  });
+
+  it('takes the operator’s own company whole, or not at all', () => {
+    const own = { SEED_COMPANY_RUC: '1712345678001', SEED_COMPANY_NAME: 'Mi Empresa' };
+    expect(loadSeedEnv({ ...seed, ...own })).toMatchObject(own);
+    expect(failure(() => loadSeedEnv({ ...seed, SEED_COMPANY_RUC: own.SEED_COMPANY_RUC }))).toMatch(
+      /set together/,
+    );
+    expect(failure(() => loadSeedEnv({ ...seed, ...own, SEED_COMPANY_P12: 'firma.p12' }))).toMatch(
+      /SEED_COMPANY_P12: needs/,
     );
   });
 });
