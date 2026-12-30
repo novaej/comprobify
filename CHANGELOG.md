@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Security
+
+- minimatch 11.0.30 (GHSA-p9q2-3w37-w9wr, medium): repeated merge keys cost CPU when a pattern compiles. Only eslint and Sentry's build plugin bring it, at build time.
+
 ## [1.6.0] - 2026-12-29
 
 ### Added
