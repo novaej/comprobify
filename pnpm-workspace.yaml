@@ -27,10 +27,11 @@ overrides:
   # compile time. Sentry's bundler plugin (glob) and eslint's config-array bring older ones; 11.0.30
   # fixes all three. Remove when both require a fixed one.
   'minimatch@>=11.0.0 <11.0.30': '11.0.30'
-  # GHSA-37g9-w4hg-h9qr (high): ws before 8.23.0 answers every ping, so a peer can exhaust memory.
+  # GHSA-37g9-w4hg-h9qr, GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and
+  # GHSA-8862-65x6-997w (all high): ws before 8.23.4 lets a peer exhaust memory or stop the process.
   # Only the docs site's wrangler brings it (miniflare, its local runtime), never the app. Remove
   # when wrangler requires a fixed one.
-  'ws@>=8.0.0 <8.23.0': '8.23.0'
+  'ws@>=8.0.0 <8.23.4': '8.23.4'
   # GHSA-ghv9-86vm-4v8m (critical, Windows only): cross-spawn before 7.1.0 lets an argument to a batch
   # file break out of its quotes. eslint still resolved 7.0.6; 7.1.2 is within its range. A security
   # fix, so it skips the 14-day cooldown as Dependabot's own security updates do.

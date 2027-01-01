@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Security
+
+- ws 8.23.4 for the docs site's deploy tool (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w, high), and glob 14.0.9 for Sentry's build plugin (GHSA-hp5p-9wvv-f553 and GHSA-c2rc-mfgr-7g6v, medium). Neither serves a request in the app.
+
 ## [1.7.1] - 2026-12-30
 
 ### Changed
