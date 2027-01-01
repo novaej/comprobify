@@ -61,6 +61,7 @@ CI fails on a high or critical finding in a production dependency (`pnpm audit -
 | esbuild ≤0.24, any site can read its dev server (moderate) | better-auth → drizzle-kit → `@esbuild-kit` | The flaw is in esbuild's dev server, which nothing here starts. `@esbuild-kit` is abandoned, so overriding its esbuild could break `db:generate` |
 | vite ≤6.4.3, several dev-server file and editor flaws (1 high, 7 moderate) | vitepress, the docs site | Dev only, on a developer's machine; the published site is static files. vitepress 1.6 is built for vite 5 |
 | minimatch 10, denial of service through glob patterns, and `escape()` matching more or less than its input (moderate, GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4) | shadcn → ts-morph | Dev tool; it reads only this repo's own patterns. The fix is in minimatch 11, a major ts-morph doesn't support |
+| glob 14, `ignore` rules that leak or hide files (moderate, GHSA-ph72-6qx5-m2gq, and low, GHSA-w4g8-mp59-hhc3) | @sentry/nextjs and @sentry/node → Sentry's bundler plugins | Build time only, over our own build's files, never input from a request. The fixes are in glob 15, a major the plugins don't accept yet |
 
 ## Releasing to production
 
