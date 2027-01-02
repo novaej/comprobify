@@ -432,6 +432,7 @@ export async function productSummary(
 export type OrderProduct = {
   id: string;
   code: string;
+  auxiliaryCode: string | null;
   name: string;
   unit: string | null;
   kind: string;
@@ -440,7 +441,7 @@ export type OrderProduct = {
   active: boolean;
 };
 
-// The products on a purchase order, read in its transaction (FR-PUR-1).
+// The products on a purchase or sale order, read in its transaction (FR-PUR-1).
 export async function productsForOrder(tx: Tx, ids: string[]): Promise<OrderProduct[]> {
   if (ids.length === 0) return [];
   const { products } = schema;
@@ -448,6 +449,7 @@ export async function productsForOrder(tx: Tx, ids: string[]): Promise<OrderProd
     .select({
       id: products.id,
       code: products.code,
+      auxiliaryCode: products.auxiliaryCode,
       name: products.name,
       unit: products.unit,
       kind: products.kind,

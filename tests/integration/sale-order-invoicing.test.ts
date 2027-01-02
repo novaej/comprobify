@@ -14,6 +14,7 @@ import {
   createProduct,
   createSaleOrder,
   createSriClient,
+  documentXml,
   companySettings,
   fixedClock,
   getDocument,
@@ -64,10 +65,11 @@ describe('invoicing a sale order', () => {
     resolveActor(db, { userId: ownerId, tenantId: tenantId(), clock });
   const ref = (document: { id: string }) => ({ tenantId: tenantId(), documentId: document.id });
 
-  const product = async (opening = '10') => {
+  const product = async (opening = '10', auxiliaryCode: string | null = null) => {
     const actor = await owner();
     const { id } = await createProduct(actor, db, {
       code: `P-${randomUUID().slice(0, 8)}`,
+      auxiliaryCode,
       name: 'Café molido',
       kind: 'GOOD',
       price: '5',
@@ -334,6 +336,29 @@ describe('invoicing a sale order', () => {
       '0.34',
       '0.33',
     ]);
+  });
+
+  it("carries the product's auxiliary code, where the GTIN goes, and keeps it when corrected", async () => {
+    const coffee = await product('10', '7861234567898');
+    const created = await order(coffee, '10');
+    const lineId = (await view(created.id)).lines[0]!.id;
+    const document = await invoice(created.id, lineId, '4');
+    const xml = async () => (await documentXml(await owner(), db, document.id)).content;
+    const gtin = '<codigoAuxiliar>7861234567898</codigoAuxiliar>';
+    expect(await xml()).toContain(gtin);
+
+    await sendDocument(deps, ref(document));
+    mock.queue('authorization', { kind: 'notAuthorized', code: '46', message: 'RUC no existe' });
+    await checkAuthorization(deps, ref(document));
+    await correctOrderInvoice(
+      await owner(),
+      db,
+      document.id,
+      { lines: [{ orderLineId: lineId, quantity: '3' }], payments: payment(15) },
+      issueDeps,
+    );
+    expect(await xml()).toContain('<cantidad>3');
+    expect(await xml()).toContain(gtin);
   });
 
   it('retries with the same key without covering the order twice', async () => {

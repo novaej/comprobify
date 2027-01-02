@@ -5,12 +5,24 @@
 En **Productos**, pulsa **Nuevo producto**:
 
 - **Código** (único en tu empresa) y **descripción**.
+- **Código auxiliar**, opcional. Si el producto tiene GTIN, escríbelo aquí ([más abajo](#gtin-el-codigo-de-barras)).
 - Si es un **bien** o un **servicio**.
 - El **precio** sin IVA, el **costo** y la tarifa de **IVA**.
 - **Controla inventario**, para los bienes cuyas existencias llevas en Comprobify, con su unidad. Un servicio no lleva inventario.
 - Hasta tres **detalles adicionales**, que salen en el comprobante, por ejemplo "Origen: Loja".
 
 Un producto que ya no vendes se **desactiva**: deja de ofrecerse al facturar, pero sigue en tus comprobantes y reportes. Puedes reactivarlo cuando quieras. Nada se borra.
+
+### GTIN (el código de barras)
+
+El GTIN es el número del código de barras de un producto. La resolución NAC-DGERCGC26-00000059 del SRI pide incluirlo en cada línea de las facturas y notas de crédito que venden bienes:
+
+- Desde el **1 de febrero de 2027**, para los productos que ya lo tienen.
+- Desde el **1 de julio de 2027**, para los que no lo tenían: hay plazo hasta el 30 de junio para incorporarlo.
+
+Lo solicita y lo coloca el fabricante o el importador. Si revendes el producto sin cambiarlo, usas ese mismo número. No se pide para servicios ni para los bienes que exceptúa el artículo 5 de la resolución, como los que por su naturaleza no pueden llevarlo. Si tienes dudas sobre tu caso, consulta a tu contador.
+
+En Comprobify, escríbelo en el **código auxiliar** del producto, o en la columna `codigo_auxiliar` al importar tu lista. Sale en cada factura que lo venda, también en las de una orden de venta o de un lote, y en sus notas de crédito. El SRI todavía no publica la ficha técnica con el detalle de este requisito; si cambia algo, actualizaremos esta página.
 
 ## Clientes
 

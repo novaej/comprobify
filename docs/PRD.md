@@ -10,7 +10,7 @@ This document specifies a **new system, built from scratch in a new repository**
 
 - Build in the order of section 15 (Delivery plan). Each milestone has acceptance gates; don't start the next one until the gates pass.
 - The previous two systems (an API and a web app) were the knowledge source. What was worth keeping has been carried into this repository, adapted to TypeScript and this architecture (Appendix A); their two-system machinery was left behind (Appendix B). This repository stands alone: nothing in it depends on them.
-  - SRI technical spec: Ficha Técnica, esquema offline, v2.34 (July 2026). The owner has the PDF; ask for it before implementing a new document type.
+  - SRI technical spec: Ficha Técnica, esquema offline, v2.35 (December 2026). The owner has the PDF; ask for it before implementing a new document type.
 - When this document is silent, decide, and record the decision and its reasons in an ADR.
 - Every requirement has an id (`FR-…`, `NFR-…`). Reference ids in commits, tests and ADRs.
 - Write `CLAUDE.md` for the new repo in the first milestone (section 13) and keep it current; it is the primary guide for every later session.
@@ -267,7 +267,8 @@ Verified against the Ficha Técnica v2.32 unless marked.
 15. The RIDE is a frozen representation of the authorized XML (old bug: RIDE drifted after builder fixes).
 16. "RUC Proveedor" (software provider) printed as a campo adicional from `OPERATOR_RUC`. Required by Anexo 26 of v2.34 (resolution NAC-DGERCGC26-00000027), so `OPERATOR_RUC` is mandatory in production.
 17. Error 33 ("IP sancionada") is not in v2.32; still pace sends.
-18. Open: chronological-order trade-off when re-issuing across a month boundary (accountant), legal consumidor-final cap, resolutions 14/17 texts.
+18. **GTIN** on each line of invoices, credit notes and liquidaciones that sell goods (resolution NAC-DGERCGC26-00000059, 30 December 2026): from 2027-02-01, or 2027-07-01 for a product that had none. Services and the goods in its article 5 are exempt. It leaves the field to the Ficha, and v2.35 names none, so it goes in the auxiliary code (`codigoAuxiliar`; `codigoAdicional` on a credit note) until a newer Ficha says otherwise: the owner's decision, 2027-01-01, from a post of SRI's.
+19. Open: chronological-order trade-off when re-issuing across a month boundary (accountant), legal consumidor-final cap, resolutions 14/17 texts.
 
 ---
 

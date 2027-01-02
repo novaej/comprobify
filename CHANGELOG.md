@@ -4,6 +4,14 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Changed
+
+- The product form says the GTIN (the barcode's number) goes in the auxiliary code, and the user guide explains SRI's new rule (resolution NAC-DGERCGC26-00000059).
+
+### Fixed
+
+- Invoices made from a sale order, one by one or in bulk, now carry each product's auxiliary code. They left it empty, so the RIDE and the XML had none.
+
 ### Security
 
 - ws 8.23.4 for the docs site's deploy tool (GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-25qv-j4h4-x525 and GHSA-8862-65x6-997w, high), and glob 14.0.9 for Sentry's build plugin (GHSA-hp5p-9wvv-f553 and GHSA-c2rc-mfgr-7g6v, medium). Neither serves a request in the app.
