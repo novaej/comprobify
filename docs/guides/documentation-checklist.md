@@ -22,4 +22,5 @@ A change isn't done until its docs are. Update these in the same piece of work.
 | A screen, button, menu or status a user sees changes | Its page of the user guide, `apps/docs/guia/` (ADR-057) |
 | New key file | `CLAUDE.md` key files |
 | Deploy, infra or Docker change | `docs/deployment.md` |
+| A new SRI resolution or Ficha, or a change in what Comprobify does about one | `apps/docs/guia/normativa-sri.md`, with its review date |
 | SRI behaviour | `docs/domain/sri.md` (from Milestone 3) |

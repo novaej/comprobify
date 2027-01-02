@@ -13,7 +13,7 @@ Los nombres de botones, menús y estados aparecen **en negrita**, tal como los v
 3. [Facturar](facturar): tu primera factura, en el ambiente de pruebas.
 4. [Pasar a producción](produccion): cuando todo esté listo, empieza a facturar con validez tributaria.
 
-Si tienes una duda sobre un comprobante, revisa [Estados del SRI y preguntas frecuentes](estados-sri).
+Si tienes una duda sobre un comprobante, revisa [Estados del SRI y preguntas frecuentes](estados-sri). Para saber qué pide cada resolución del SRI, [Normativa del SRI](normativa-sri).
 
 ## Las dos copias de tu empresa
 

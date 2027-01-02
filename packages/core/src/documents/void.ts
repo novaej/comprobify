@@ -19,7 +19,8 @@ import { documentWebhook } from './webhooks';
 // FR-DOC-8: SRI has no service to void; the company voids on SRI's portal, and the
 // document is marked VOIDED here once Consulta de validez says so.
 
-// The 7th of the month after the issue date (verify the resolution's text, PRD 17 q4).
+// The 7th of the month after the issue date (NAC-DGERCGC25-00000014, article 3). SRI allows the
+// next working day when it's a holiday; the earlier date is the safe one to show.
 export function voidDeadline(issueDate: string): string {
   const [year, month] = issueDate.split('-').map(Number) as [number, number];
   const next = month === 12 ? { year: year + 1, month: 1 } : { year, month: month + 1 };

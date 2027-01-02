@@ -255,12 +255,12 @@ Verified against the Ficha Técnica v2.32 unless marked.
 3. **Reception codes:** 43 clave acceso registrada, 45 secuencial registrado, 65 fecha de emisión extemporánea, 70 clave en procesamiento (don't resend or re-issue for up to 24 h). 43 and 70 mean SRI holds the document.
 4. A **rejected document is corrected and resent with the same key and sequential**. DEVUELTA documents are not stored by SRI. One key may have several NO AUTORIZADO answers and one AUTORIZADO.
 5. Keep documents in **chronological and sequential order**, no duplicate sequentials or keys, avoid unnecessary resends.
-6. **Issue date = transmission day** from 2026-01-01 (Res. NAC-DGERCGC25-00000017, verify text). All date decisions in **Ecuador time (UTC-5, no DST)**; servers run UTC.
+6. **Issue date = transmission day** from 2026-01-01: resolution NAC-DGERCGC25-00000014 removed the four working days allowed for sending, and NAC-DGERCGC25-00000017 set the date. All date decisions in **Ecuador time (UTC-5, no DST)**; servers run UTC.
 7. **Access key:** `ddmmyyyy` + doc type (2) + RUC (13) + ambiente (1) + series (6) + sequential (9) + numeric code (8) + emission type `1` (1) + Module 11 check digit. Port `helpers/access-key-generator.js` with its tests.
 8. **Signature:** XAdES-BES enveloped, RSA-SHA1/SHA-256 as SRI requires (port `helpers/signer.js`, ADR-004). Validate XSD with `xmllint` before signing (ADR-003). XSDs: factura 2.1.0, nota de crédito 1.1.0, plus guía, retención, liquidación (get from the ficha's annexes).
 9. **Sequentials:** `SELECT … FOR UPDATE` inside the creating transaction; per issue point and type (the twin has its own counters because they are its own rows); can only move forward (manual set for migrations).
-10. **Consumidor final** `9999999999999` / idType 07: amount cap (config); not allowed on credit notes, debit notes, retenciones; consumidor-final invoices can't be voided (2026 rule, verify).
-11. **Voiding** happens on SRI's portal (no SOAP cancel); deadline until the 7th of the following month (verify).
+10. **Consumidor final** `9999999999999` / idType 07: amount cap (config); not allowed on credit notes, debit notes, retenciones; consumidor-final invoices can't be voided (resolution NAC-DGERCGC25-00000014, article 3).
+11. **Voiding** happens on SRI's portal (no SOAP cancel); deadline until the 7th of the following month, or the next working day when it's a holiday or day of rest (NAC-DGERCGC25-00000014, article 3, as amended by 00000017). After it, only a credit note. The issuer must tell the recipient of any change to a document's status.
 12. **Two addresses** on every document: main (`dirMatriz`) and branch (`dirEstablecimiento`), both always present.
 13. **Element order matters** for XSD validation (e.g. `detallesAdicionales` between `precioTotalSinImpuesto` and `impuestos`).
 14. Line tax amounts are computed from `rate`, never from a non-existent field (old bug produced `NaN` in the DB).
@@ -268,7 +268,7 @@ Verified against the Ficha Técnica v2.32 unless marked.
 16. "RUC Proveedor" (software provider) printed as a campo adicional from `OPERATOR_RUC`. Required by Anexo 26 of v2.34 (resolution NAC-DGERCGC26-00000027), so `OPERATOR_RUC` is mandatory in production.
 17. Error 33 ("IP sancionada") is not in v2.32; still pace sends.
 18. **GTIN** on each line of invoices, credit notes and liquidaciones that sell goods (resolution NAC-DGERCGC26-00000059, 30 December 2026): from 2027-02-01, or 2027-07-01 for a product that had none. Services and the goods in its article 5 are exempt. It leaves the field to the Ficha, and v2.35 names none, so it goes in the auxiliary code (`codigoAuxiliar`; `codigoAdicional` on a credit note) until a newer Ficha says otherwise: the owner's decision, 2027-01-01, from a post of SRI's.
-19. Open: chronological-order trade-off when re-issuing across a month boundary (accountant), legal consumidor-final cap, resolutions 14/17 texts.
+19. Open: chronological-order trade-off when re-issuing across a month boundary (accountant), legal consumidor-final cap.
 
 ---
 
@@ -584,8 +584,8 @@ Order rationale: the SRI engine (3) comes before ERP modules because every sales
 
 1. ~~Document packs: sizes, prices, expiry vs rollover; which plans can buy them~~: decided, they roll over until used, any plan with a quota buys them, and sizes and prices start as placeholders the operator replaces (ADR-031).
 2. ~~Add-ons or whole plans only~~: decided, modules as add-ons and a negotiated Personalizado (ADR-011). Prices per plan and module: Milestone 8.
-3. Accountant: month-boundary re-issue and chronological order; consumidor-final cap; void deadline; retention period; which IVA rates beyond 0%, 15%, 5%, not subject and exempt a product may carry (the 13% by decree, the differentiated rate; ADR-012).
-4. Verify resolutions NAC-DGERCGC25-00000014/17 texts.
+3. Accountant: month-boundary re-issue and chronological order; consumidor-final cap; retention period; which IVA rates beyond 0%, 15%, 5%, not subject and exempt a product may carry (the 13% by decree, the differentiated rate; ADR-012).
+4. ~~Verify resolutions NAC-DGERCGC25-00000014/17 texts~~: read 2027-01-01 (section 6, rules 6, 10 and 11).
 5. ~~Is "RUC Proveedor" campo adicional still required?~~ Yes: Anexo 26 of Ficha v2.34 (ADR-013).
 6. Costing method: weighted average (proposed) vs FIFO.
 7. ~~Auth library~~: decided, Better Auth (ADR-009).

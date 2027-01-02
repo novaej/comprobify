@@ -28,9 +28,13 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
      - **Conexión con IA** (`MCP_READ`, and `MCP_WRITE` to operate) included in the top plan and sold as an add-on to the others, Integración included (decided 2026-12-27; in the launch catalog, ADR-077); the MCP server's rate limit is the plan's `API_RATE_LIMIT`;
      - the Integración plans out of draft, and last, **Integración API** and **Conexión con IA** from coming soon to available (their plans, limits and prices are in the launch catalog, ADR-077). The landing's cards for them and the pricing page follow on their own, within 30 seconds.
 
+## Before other companies issue
+
+- **Tell the buyer when a document is voided.** Resolution NAC-DGERCGC25-00000014 (first reform, to article 5 of NAC-DGERCGC18-00000233) asks issuers to inform recipients of any change to a document's status; `voidDocument` sends the buyer nothing. Until it does, the user guide asks the company to do it (`normativa-sri.md`, `otros-comprobantes.md`).
+
 ## Waiting on something
 
-- **When SRI publishes the Ficha after v2.35** (look weekly until 2027-02-01, when the rule starts): where the GTIN goes on each line (resolution NAC-DGERCGC26-00000059). Until then it travels in the product's auxiliary code (PRD section 6). If the Ficha confirms it, decide whether products get a GTIN field of their own, with its check digit validated; if it names another field, the builders, the form's hint and the user guide change.
+- **When SRI publishes the Ficha after v2.35** (look weekly until 2027-02-01, when the rule starts): where the GTIN goes on each line (resolution NAC-DGERCGC26-00000059). Until then it travels in the product's auxiliary code (PRD section 6). If the Ficha confirms it, decide whether products get a GTIN field of their own, with its check digit validated; if it names another field, the builders, the form's hint and the user guide change (`normativa-sri.md` too, with its review date).
 - **When picomatch ships a fix:** remove the `auditConfig.ignoreGhsas` entry for GHSA-fc5q-39xc-vjpf from `pnpm-workspace.yaml` (ReDoS through extglobs; only build and file-watching tooling reaches it), and run `pnpm audit --prod --audit-level high`. Checked 2026-12-27: no patched release yet (4.0.7 is affected).
 - **When English-speaking companies sign up:** the user guide in English, page for page under `apps/docs/en/guide/`, which today points to the Spanish one (ADR-057). Links from each screen to its own page of the guide can come one screen at a time.
 - **When VitePress 2 is stable:** move the docs site to it, and drop the `vitepress>vite` override in `pnpm-workspace.yaml` with the root's `vite` dev dependency that keeps the tests on vite 8. 1.6.4 asks for vite 5, which has no fix for GHSA-p4f5-76q4-ffq7, so it runs on 6.4.6.

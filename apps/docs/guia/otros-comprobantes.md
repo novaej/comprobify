@@ -33,10 +33,12 @@ Completa el **Transporte**: el punto de partida, la identificación y el nombre 
 
 El SRI no recibe anulaciones por sistema: la factura se anula en su portal, **SRI en línea**, y después se marca aquí.
 
-1. Anula la factura en SRI en línea. Hay un plazo: hasta el día 7 del mes siguiente a la emisión.
+1. Anula la factura en SRI en línea. Hay un plazo: hasta el día 7 del mes siguiente a la emisión, o el siguiente día hábil si cae en feriado o descanso.
 2. En Comprobify, abre la factura y pulsa **Anular**. El diálogo te recuerda el plazo.
 3. Pulsa **Marcar como anulada**. Comprobify consulta al SRI y, si la factura ya figura anulada, la marca **Anulado**. Si había salido mercadería, regresa al inventario.
 
 Si el SRI no responde, Comprobify te pide confirmar que la anulaste en el portal (**Confirmo que la anulé en el portal**).
+
+Avisa al comprador que la anulaste: el SRI pide informarle y Comprobify todavía no lo hace por ti. Ver [Normativa del SRI](normativa-sri#anulacion-de-comprobantes).
 
 Una factura a **Consumidor final** no se puede anular. Una factura anulada sigue contando en el cupo de tu plan.
