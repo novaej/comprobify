@@ -263,7 +263,7 @@ function ProductDialog({
             />
           )}
         </FormField>
-        <FormField label={t('auxiliaryCode')}>
+        <FormField label={t('auxiliaryCode')} hint={t('auxiliaryCodeHint')}>
           {(props) => (
             <Input
               {...props}

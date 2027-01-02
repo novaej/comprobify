@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { and, asc, eq, inArray, schema, type Database, type Tx } from '@comprobify/db';
 import { z } from 'zod';
 import { auditActor, recordAudit } from '../audit';
+import { productsForOrder } from '../catalog';
 import { returnHoldToOrder, transferOrderHold } from '../inventory';
 import {
   amountInput,
@@ -78,8 +79,13 @@ export type OrderInvoiceCorrectionInput = z.input<typeof orderInvoiceCorrectionI
 type Requested = z.output<typeof orderInvoiceCorrectionInput>['lines'];
 
 // The invoice's lines from the order's, at the order's prices. A line's discount is shared out
-// by quantity, and rounded so the parts of a line add up to its discount (FR-SAL-3).
-function invoiceLines(coverage: LineCoverage[], requested: Requested) {
+// by quantity, and rounded so the parts of a line add up to its discount (FR-SAL-3). The order
+// keeps no auxiliary code, so each line takes its product's as it is now.
+async function invoiceLines(tx: Tx, coverage: LineCoverage[], requested: Requested) {
+  const products = await productsForOrder(tx, [
+    ...new Set(coverage.map((entry) => entry.line.productId)),
+  ]);
+  const auxiliaryCodes = new Map(products.map((product) => [product.id, product.auxiliaryCode]));
   const byId = new Map(coverage.map((entry) => [entry.line.id, entry]));
   const seen = new Set<string>();
   const lines: ParsedInvoice['lines'] = [];
@@ -110,7 +116,7 @@ function invoiceLines(coverage: LineCoverage[], requested: Requested) {
     lines.push({
       productId: line.productId,
       code: line.code,
-      auxiliaryCode: null,
+      auxiliaryCode: auxiliaryCodes.get(line.productId) ?? null,
       name: line.name,
       unit: line.unit,
       quantity: given.quantity,
@@ -197,7 +203,7 @@ async function invoiceOrderIn(
 
   const { order, lines: coverage } = await orderForInvoicing(tx, input.orderId);
   await assertIssuePointOfWarehouse(tx, input.issuePointId, order.warehouseId);
-  const built = invoiceLines(coverage, input.lines);
+  const built = await invoiceLines(tx, coverage, input.lines);
   const content = invoiceInput.parse({
     issuePointId: input.issuePointId,
     clientId: order.clientId,
@@ -293,7 +299,7 @@ export async function correctOrderInvoice(
       if (!orderId)
         throw new DomainError('NOT_ORDER_INVOICE', 'This invoice was not made from an order');
       const { order, lines: coverage } = await orderForInvoicing(tx, orderId, row.id);
-      const built = invoiceLines(coverage, input.lines);
+      const built = await invoiceLines(tx, coverage, input.lines);
       const composed = await composeInvoice(
         ctx,
         tx,

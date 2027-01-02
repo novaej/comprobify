@@ -1607,6 +1607,7 @@
     "code": "Code",
     "codeHint": "Unique in your company, up to 25 characters.",
     "auxiliaryCode": "Auxiliary code",
+    "auxiliaryCodeHint": "Optional. If it has a GTIN (barcode), put it here.",
     "name": "Name",
     "nameHint": "As it shows on the document.",
     "kind": "Type",

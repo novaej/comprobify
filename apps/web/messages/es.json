@@ -1607,6 +1607,7 @@
     "code": "Código",
     "codeHint": "Único en tu empresa, hasta 25 caracteres.",
     "auxiliaryCode": "Código auxiliar",
+    "auxiliaryCodeHint": "Opcional. Si tiene GTIN (código de barras), va aquí.",
     "name": "Nombre",
     "nameHint": "Así aparece en el comprobante.",
     "kind": "Tipo",

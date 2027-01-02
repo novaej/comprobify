@@ -10,6 +10,7 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 - [ ] Owner: read the privacy policy and the terms in **Administración → Documentos legales** and publish them: `/privacy` and `/terms` go public, whatever `AGREEMENTS_ENABLED` says (ADR-076). The DPA can wait for the legal review, but acceptance needs all three published. Mailgun's request below asks for the privacy policy's address, `https://comprobify.com/es/privacy`.
 - [ ] Owner: register `comprobify.com` and `docs.comprobify.com` in Google Search Console (a TXT record in Cloudflare), submit both `sitemap.xml`, and ask it to remove results that still show the previous system's pages (ADR-063).
 - [ ] Owner: ask Mailgun to lift the account's probation (100 emails an hour per domain). One 1,000-invoice batch emails 1,000 buyers' copies.
+- [ ] Owner, before the first client: an establishment of its own in the RUC with activity J62021002, for those who develop invoicing software to sell it (resolution NAC-DGERCGC26-00000027, articles 2 and 3). SRI publishes the list of registered providers each month.
 - [ ] Owner: then `SIGN_UP_OPEN=true` in production's `RUNTIME_ENV`, and deploy (ADR-059).
 
 ## After go-live
@@ -29,10 +30,11 @@ Production is live for the operator's own company since 2026-12-17 (`v1.0.0`), w
 
 ## Waiting on something
 
+- **When SRI publishes the Ficha after v2.35** (look weekly until 2027-02-01, when the rule starts): where the GTIN goes on each line (resolution NAC-DGERCGC26-00000059). Until then it travels in the product's auxiliary code (PRD section 6). If the Ficha confirms it, decide whether products get a GTIN field of their own, with its check digit validated; if it names another field, the builders, the form's hint and the user guide change.
 - **When picomatch ships a fix:** remove the `auditConfig.ignoreGhsas` entry for GHSA-fc5q-39xc-vjpf from `pnpm-workspace.yaml` (ReDoS through extglobs; only build and file-watching tooling reaches it), and run `pnpm audit --prod --audit-level high`. Checked 2026-12-27: no patched release yet (4.0.7 is affected).
 - **When English-speaking companies sign up:** the user guide in English, page for page under `apps/docs/en/guide/`, which today points to the Spanish one (ADR-057). Links from each screen to its own page of the guide can come one screen at a time.
 - **When VitePress 2 is stable:** move the docs site to it, and drop the `vitepress>vite` override in `pnpm-workspace.yaml` with the root's `vite` dev dependency that keeps the tests on vite 8. 1.6.4 asks for vite 5, which has no fix for GHSA-p4f5-76q4-ffq7, so it runs on 6.4.6.
-- **When transport operators sign up:** the vehicle plate on their invoices, excluding taxis (Anexo 25, Ficha v2.33).
+- **When transport operators sign up:** the vehicle plate on their invoices, excluding taxis, and the word CONTRATO in the description when a contract uses several vehicles (Anexo 25, Ficha v2.35).
 - **When a list grows:** keyset paging for the smaller lists still on OFFSET (sale and purchase orders, bulk batches, the catalog, the platform's log and notices), each in its turn (ADR-047).
 
 ## Not scheduled

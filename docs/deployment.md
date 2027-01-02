@@ -63,6 +63,8 @@ Done once per environment by the owner, in this order. Names in `backticks` are 
 
 **In Cloudflare, by hand** (not Terraform's): a rate-limiting rule, `API per address`, blocks an address for 10 seconds past 100 requests in 10 seconds to `/v1/*` or `/mcp*`, so a flood or bad keys never reach the database's counter (ADR-067). The Free plan matches on the path only, not the host; those paths are the API host's, and the app host answers them 404 anyway. A plan's own API limit, at most 120 a minute, stays well under it.
 
+Also by hand: `www.comprobify.com`, a proxied CNAME to `comprobify.com`, and the redirect rule `www to root`, which answers it with a 301 to the same path on `comprobify.com`. It never reaches the droplet, so it isn't in `hostnames`.
+
 ## Release order
 
 `.github/workflows/deploy.yml` does this on staging and production; locally, `pnpm stack:up` does.
