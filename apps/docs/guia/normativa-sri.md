@@ -9,15 +9,14 @@ Las resoluciones recientes del SRI que cambian cómo se emiten los comprobantes 
 
 Última revisión: **1 de enero de 2027**, con la Ficha Técnica de Comprobantes Electrónicos versión 2.35.
 
-| Tema | Desde | En Comprobify |
-|---|---|---|
-| [GTIN en cada producto](#gtin-en-cada-producto) | 1 de febrero de 2027 | Listo: tú escribes el código en el producto |
-| [RUC Proveedor](#ruc-proveedor) | Septiembre de 2026 | Automático |
-| [Envío el mismo día de la emisión](#envio-el-mismo-dia-de-la-emision) | 1 de enero de 2026 | Automático |
-| [Anulación de comprobantes](#anulacion-de-comprobantes) | 1 de agosto de 2025 | Lo haces en SRI en línea y lo marcas aquí; avisas tú al comprador |
-| [Placa en facturas de transporte](#placa-en-facturas-de-transporte) | 2026 | Todavía no disponible |
+| Tema | Desde | Qué hace Comprobify | Qué haces tú |
+|---|---|---|---|
+| [GTIN en cada producto](#gtin-en-cada-producto) | 1 de febrero de 2027 | Lo incluye en cada línea de tus facturas y notas de crédito | Escribes el código en cada producto |
+| [RUC Proveedor](#ruc-proveedor) | Septiembre de 2026 | Lo agrega a todos tus comprobantes | Nada |
+| [Envío el mismo día de la emisión](#envio-el-mismo-dia-de-la-emision) | 1 de enero de 2026 | Envía al SRI en segundos y reintenta si no responde | Emites el día de la venta |
+| [Anulación de comprobantes](#anulacion-de-comprobantes) | 1 de agosto de 2025 | Te recuerda el plazo y comprueba la anulación con el SRI | Anulas en SRI en línea, lo marcas aquí y avisas al comprador |
 
-Esta página es un resumen y no reemplaza el texto de las resoluciones. Si tienes dudas sobre tu caso, consulta a tu contador.
+Esta página es un resumen y no reemplaza el texto de las resoluciones. Si tienes dudas sobre tu caso, consulta a tu contador. Si tu empresa es una operadora de transporte terrestre comercial, [escríbenos](https://comprobify.com/es/support) antes de empezar a facturar: sus facturas tienen requisitos propios.
 
 ## GTIN en cada producto
 
@@ -78,13 +77,3 @@ Las mismas resoluciones, **NAC-DGERCGC25-00000014** y **NAC-DGERCGC25-00000017**
 **Qué hace Comprobify.** Te recuerda la fecha límite, consulta al SRI antes de marcar un comprobante como **Anulado**, y no deja anular ni acreditar una factura a consumidor final.
 
 **Qué te toca a ti.** Anular en **SRI en línea**, porque el SRI no recibe anulaciones desde otros sistemas, y después [marcarla en Comprobify](otros-comprobantes#anular-una-factura). **Avisa también al comprador**: Comprobify todavía no le envía ese aviso.
-
-## Placa en facturas de transporte
-
-**Resolución [NAC-DGERCGC26-00000024](https://www.sri.gob.ec/o/sri-portlet-biblioteca-alfresco-internet/descargar?id=dcd1c43e-1384-4ca1-8e1f-a80c27aa4681&nombre=NAC-DGERCGC26-00000024.pdf)**, del 10 de julio de 2026, y Anexo 25 de la ficha técnica.
-
-**Qué pide.** Que las operadoras de transporte terrestre comercial, excepto taxis, pongan en sus facturas la placa del vehículo que prestó el servicio. Tuvieron 90 días para adaptarse, desde su publicación en el Registro Oficial.
-
-**Qué hace Comprobify.** Todavía no incluye la placa en las facturas. Si tu empresa es una operadora de transporte, [escríbenos](https://comprobify.com/es/support) antes de empezar a facturar.
-
-**Qué te toca a ti.** Nada, si no eres una operadora de transporte. Las guías de remisión no cambian con esta regla: ya llevan la placa.
