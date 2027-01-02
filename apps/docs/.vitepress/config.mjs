@@ -23,6 +23,7 @@ const guide = [
       { text: 'Notas de crédito, guías y anulaciones', link: '/guia/otros-comprobantes' },
       { text: 'Estados del SRI y preguntas frecuentes', link: '/guia/estados-sri' },
       { text: 'Facturación masiva', link: '/guia/facturacion-masiva' },
+      { text: 'Normativa del SRI', link: '/guia/normativa-sri' },
     ],
   },
   {

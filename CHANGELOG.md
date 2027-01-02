@@ -4,6 +4,10 @@ All notable changes are documented here. The format follows [Keep a Changelog](h
 
 ## [Unreleased]
 
+### Added
+
+- The user guide has a page on SRI's recent resolutions (`guia/normativa-sri`): what each asks, from when, what Comprobify does and what is left to the company.
+
 ### Changed
 
 - The product form says the GTIN (the barcode's number) goes in the auxiliary code, and the user guide explains SRI's new rule (resolution NAC-DGERCGC26-00000059).
